@@ -1,0 +1,15 @@
+supplierNumber;name;city;country;qualificationStatus_code
+100411;Bodensee Präzisionsteile GmbH;Friedrichshafen;DE;APPROVED
+100436;Weserland Industriebau GmbH & Co. KG;Bremen;DE;APPROVED
+100458;Taunus Datentechnik AG;Wiesbaden;DE;APPROVED
+100482;Nordwind Metall GmbH;Kiel;DE;APPROVED
+100497;Salzach Anlagentechnik GmbH;Hallein;AT;APPROVED
+100504;Emmental Feinmechanik AG;Burgdorf;CH;APPROVED
+100517;Rheintal Logistik AG;Dornbirn;AT;APPROVED
+100526;Spreewald Gebäudeservice GmbH;Lübbenau;DE;APPROVED
+100533;Alpenblick Verpackung KG;Rosenheim;DE;APPROVED
+100549;Lechtal Kunststoffverpackungen GmbH;Landsberg am Lech;DE;IN_APPROVAL
+100561;Hansekontor Elektronik GmbH;Hamburg;DE;APPROVED
+100572;Mainfranken Ingenieurbüro GmbH;Würzburg;DE;APPROVED
+100588;Nordsee Spedition KG;Cuxhaven;DE;APPROVED
+100593;Inntal Elektrotechnik GmbH;Kufstein;AT;IN_APPROVAL

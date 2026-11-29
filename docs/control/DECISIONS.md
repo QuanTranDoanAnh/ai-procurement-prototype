@@ -6,19 +6,29 @@ Status values: `proposed` (waiting for the project owner), `approved`, `rejected
 
 A decision that changes the data model, the screen structure, the demo script or a tool version needs approval. To add one, append a row and, below the table, a short section with the same ID that gives the context, the options considered and the reason.
 
-| ID    | Decision                                                                                                                                                                                                                                        | Slice | Status     | Date       |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ---------- | ---------- |
-| D-001 | Build the prototype as a CAP service with SAP Fiori elements apps, run locally in a launchpad sandbox; no static HTML mock-up                                                                                                                   | S0    | approved   | 2026-11-28 |
-| D-002 | Simulate every external system and the AI: seeded draft scores, scripted assistant, simulated SAP Ariba write-back                                                                                                                              | S0    | approved   | 2026-11-28 |
-| D-003 | Use SAPUI5 1.136 and load it from the SAP content delivery network; the demo then needs internet access                                                                                                                                         | S0    | approved   | 2026-11-28 |
-| D-004 | Demo scope is Flow A (onboarding review with second reviewer) and Flow B (assistant with confirmed action); performance evaluation is not built. Replaced by D-007                                                                              | S0    | superseded | 2026-11-29 |
-| D-005 | Two apps and two tiles: `app/review` (worklist, case review, conversation) and `app/confirm` (confirmation queue and detail). Replaced by the four tiles of brief version 2, section 6                                                          | S0    | superseded | 2026-11-29 |
-| D-006 | How the assistant pane is placed beside a SAP Fiori elements page (purchase order): to be proposed after a spike in the slice that builds the pane                                                                                              | S2    | open       | 2026-11-29 |
-| D-007 | Rescope the prototype to WP1 supplier qualification readiness and WP2 supplier inquiry, following the customer intent description. The AI scoring workspace, the four-eyes confirmation and the agent action catalogue of version 1 are dropped | S0    | approved   | 2026-11-29 |
-| D-008 | WP1 is shown on a simulated purchase order, not on a purchase requisition, a contract or in FUTURA Smart                                                                                                                                        | S0    | approved   | 2026-11-29 |
-| D-009 | The readiness check is real rule code on illustrative rule data; explanations, classifications and drafts are prepared texts                                                                                                                    | S0    | approved   | 2026-11-29 |
-| D-010 | WP2 is shown in a simulated mailbox built with SAP Fiori controls, not in Outlook or Copilot                                                                                                                                                    | S0    | approved   | 2026-11-29 |
-| D-011 | The confirmation of an exception by the responsible function is shown as a simulated inbox task                                                                                                                                                 | S0    | approved   | 2026-11-29 |
+| ID | Decision | Slice | Status | Date |
+|---|---|---|---|---|
+| D-001 | Build the prototype as a CAP service with SAP Fiori elements apps, run locally in a launchpad sandbox; no static HTML mock-up | S0 | approved | 2026-11-29 |
+| D-002 | Simulate every external system and the AI: seeded draft scores, scripted assistant, simulated SAP Ariba write-back. Replaced by D-009 and by section 5 of brief version 2 | S0 | superseded | 2026-11-29 |
+| D-003 | Use SAPUI5 1.136 and load it from the SAP content delivery network; the demo then needs internet access | S0 | superseded | 2026-11-29 |
+| D-004 | Demo scope is Flow A (onboarding review with second reviewer) and Flow B (assistant with confirmed action); performance evaluation is not built. Replaced by D-007 | S0 | superseded | 2026-11-29 |
+| D-005 | Two apps and two tiles: `app/review` (worklist, case review, conversation) and `app/confirm` (confirmation queue and detail). Replaced by the four tiles of brief version 2, section 6 | S0 | superseded | 2026-11-29 |
+| D-006 | How the assistant pane is placed beside a SAP Fiori elements page (purchase order): to be proposed after a spike in the slice that builds the pane | S2 | open | 2026-11-29 |
+| D-007 | Rescope the prototype to WP1 supplier qualification readiness and WP2 supplier inquiry, following the customer intent description. The AI scoring workspace, the four-eyes confirmation and the agent action catalogue of version 1 are dropped | S0 | approved | 2026-11-29 |
+| D-008 | WP1 is shown on a simulated purchase order, not on a purchase requisition, a contract or in FUTURA Smart | S0 | approved | 2026-11-29 |
+| D-009 | The readiness check is real rule code on illustrative rule data; explanations, classifications and drafts are prepared texts | S0 | approved | 2026-11-29 |
+| D-010 | WP2 is shown in a simulated mailbox built with SAP Fiori controls, not in Outlook or Copilot | S0 | approved | 2026-11-29 |
+| D-011 | The confirmation of an exception by the responsible function is shown as a simulated inbox task | S0 | approved | 2026-11-29 |
+| D-012 | Serve SAPUI5 1.136 locally through `cds-plugin-ui5`, with the exact 1.136.x patch pinned in the `ui5.yaml` of every app and the plugin pinned in `package-lock.json`; nothing loaded from another host, no fallback to the content delivery network. Replaces D-003 | S0 | approved | 2026-11-29 |
+| D-013 | Seed data: undated data (code lists, requirements, rules, suppliers) in `db/data/*.csv`; dated data in `db/seed/data.js` as day offsets, loaded by `db/seed/index.js` when the service is served (`srv/server.js`), so every date is relative to the start of the service | S0 | made | 2026-11-30 |
+| D-014 | `npm start` runs `cds watch --port 4004 --livereload false`: the service restarts on every change; the browser live-reload script of `cds watch` is switched off because it is served from another port, which PF-C09 and condition 2 of D-012 forbid | S0 | made | 2026-11-30 |
+| D-015 | Launchpad sandbox at `app/launchpad.html` (URL `/launchpad.html`); it loads SAPUI5 from `/orders/resources/`, the mount path of the app `orders` in `cds-plugin-ui5`; tile texts in `app/launchpad/i18n/` (English, German), applied by `app/launchpad/launchpad.js` before the sandbox boots; no inline script | S0 | made | 2026-11-30 |
+| D-016 | Tests run with `node --test` and `@cap-js/cds-test` 1.0.2 (`npm test`) | S0 | made | 2026-11-30 |
+| D-017 | `PurchaseOrders` is draft-enabled from S0, so that the order URLs (`PurchaseOrders(orderNumber='…',IsActiveEntity=true)`) do not change when S1 adds editing | S0 | made | 2026-11-30 |
+| D-018 | Texts that people wrote in the seed data (justifications, conditions, reasons of rejection) and item short texts are stored in English only; code lists and requirement names exist in English and German | S0 | made | 2026-11-30 |
+| D-019 | SAP Fiori elements variants are stored in the browser (`LocalStorageConnector`), because there is no layered repository; manifest of `ws.orders` migrated to version 2.0.0 as the UI5 linter requires | S0 | made | 2026-11-30 |
+
+Approvals of 29 November 2026: the project owner confirmed version 2 of the brief and the demo script, including the positions C1 to C7, and the decisions D-001, D-003 and D-007 to D-011. The confirmation was given in the working session in which these documents were prepared, and was entered here on the owner's instruction.
 
 ## D-003
 
@@ -26,7 +36,7 @@ Context: the screens must render with the real SAPUI5 libraries, including SAP F
 
 ## D-007
 
-Context: the customer reviewed the solution documents and the prototype idea and stated that the scoring workspace is not what was asked for. The customer intent description (`docs/standards/procurement-ai-customer-intent.md`) is now the leading document. Consequence: `PROTOTYPE-ARCHITECTURE.md`, `DATA-SPEC.md`, the slice specifications S0 to S5, the required screens in `guardrails.json`, the routing targets in `ws-ui.config.json` and parts of `CLAUDE.md`, `.claude/rules/service.md` and the fidelity rules still describe version 1 and must be rewritten before slice S0 starts.
+Context: the customer reviewed the solution documents and the prototype idea and stated that the scoring workspace is not what was asked for. The customer intent description (`docs/standards/procurement-ai-customer-intent.md`) is now the leading document. Consequence: `PROTOTYPE-ARCHITECTURE.md`, `DATA-SPEC.md`, the slice specifications S0 to S5, the required screens in `guardrails.json`, the routing targets in `ws-ui.config.json` and parts of `CLAUDE.md`, `.claude/rules/service.md` and the fidelity rules still describe version 1 and must be rewritten before slice S0 starts. Done on 29 November 2026.
 
 ## D-008
 
@@ -35,3 +45,24 @@ Context: the customer wants the warning where the award or purchase decision is 
 ## D-010
 
 Context: the inquiry arrives in Outlook and the customer asked to explore Outlook and its existing Copilot. Options: a simulated mailbox inside this prototype, or a separate demonstration in a real Outlook and Copilot Studio environment. Recommendation: simulated mailbox for the leadership demo, so that both work packages are shown in one place and no tenant is needed; the real channel is a topic of the proof of concept. The simulated mailbox must not imitate the look of Outlook.
+
+## D-012
+
+Context: question Q-002. D-003 loads SAPUI5 from the SAP content delivery network, but the UI fidelity check PF-C09 reports every script, style or font from another host as an error, and `allowedAssetHosts` in `ui-fidelity.config.json` is empty. Options: keep D-003 with a deviation that allows the SAPUI5 host, or serve SAPUI5 locally. The project owner chose local serving in the answer to Q-002 on 29 November 2026, with these conditions:
+
+1. The exact 1.136.x patch is pinned in the `ui5.yaml` of every app; `cds-plugin-ui5` is pinned in `package-lock.json`, and the lockfile is committed with `package.json`.
+2. Nothing is loaded from another host at run time and there is no fallback to the content delivery network. `allowedAssetHosts` stays empty.
+3. One launchpad sandbox carries the tiles of all apps. If `app/launchpad.html` cannot get the SAPUI5 resources from the plugin, the sandbox is placed where it can; the location is recorded as a decision with status `made` and its URL is used in `ui-fidelity.config.json`.
+4. If the plugin does not work with SAP Fiori elements and the sandbox after three attempts, Claude Code stops and raises it, and does not switch to the content delivery network.
+
+Versions found on 29 November 2026: the latest 1.136 patch of the SAPUI5 libraries on npm is 1.136.25; the latest `cds-plugin-ui5` is 0.17.5. The versions actually installed are stated in the S0 handover.
+
+Note of 30 November 2026 on D-012: version 1.136.25 named above exists only for single library packages. The UI5 tooling resolves the framework through `@sapui5/distribution-metadata`, whose latest 1.136 patch on npm is 1.136.24, and failed with "No matching version found for @sapui5/distribution-metadata@1.136.25". The pinned patch is therefore 1.136.24.
+
+## D-014
+
+Context: S0 asks that `npm start` runs the service "with live reload". `cds watch` injects its browser live-reload script from its own port (`http://[::1]:<port>/livereload.js`); the UI fidelity check reported it as PF-C09 "Style, script or font loaded from another host", and D-012 condition 2 keeps `allowedAssetHosts` empty. `cds watch` cannot serve the script from the service's own port. With `--livereload false` the service still restarts on every change of a model, service, data or app file; only the automatic refresh of an open browser tab is lost. If the project owner reads "live reload" as the browser refresh, this needs a different decision.
+
+## D-015
+
+Context: `cds-plugin-ui5` serves the SAPUI5 resources under the mount path of each UI5 app (`/orders/resources/`), not at the root. `app/launchpad.html` is served by CAP at the root and loads `orders/resources/sap-ui-core.js` and `orders/test-resources/sap/ushell/bootstrap/sandbox.js` from the same server, so condition 3 of D-012 is met at the requested URL. The other three apps are added to the same sandbox in S3 and S4 and load from the same SAPUI5 version. `sap-ui-core.js` cannot be inserted by script (it writes to the document while booting), so the script tags are static and `launchpad.js` holds the sandbox boot task until the i18n texts are loaded. The shell is placed with `sap/ushell/Container.createRendererInternal`, which replaces the deprecated `createRenderer` from 1.120 on; it is marked private in the API, and is what the SAP Fiori tools preview uses.

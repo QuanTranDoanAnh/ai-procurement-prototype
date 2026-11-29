@@ -8,3 +8,46 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 
 | ID | Question | Slice | Blocks | Status | Date |
 |---|---|---|---|---|---|
+| Q-001 | S0 specification describes version 1 (Cases, 28 evaluation cases, tile "Supplier Evaluations"), but approved D-007 rescopes to WP1/WP2 and says S0 must not start before the v1 documents are rewritten. Which scope does S0 build? | S0 | Data model, seed data, app, tile, S0-02, S0-06 | open | 2026-11-29 |
+| Q-002 | Decision D-003 loads SAPUI5 from the SAP content delivery network, but the UI fidelity check PF-C09 reports every script, style or font from another host as an error, and its list allowedAssetHosts is empty. How is SAPUI5 loaded? | S0 | S0-05 | open | 2026-11-29 |
+| Q-003 | ws-ui.config.json registers the routing target RequirementResultPage for ws.orders, guardrails.json requires three targets for ws.orders, and the lint rule manifest-fe-templates then requires the target in the manifest. The target shows a readiness result, which is built in S1 (ReadinessResults is left out of S0). How does S0 pass this? | S0 | S0-04 (ESLint) | open | 2026-11-30 |
+
+## Q-001
+
+Context: `docs/slices/S0.md`, `docs/brief/PROTOTYPE-ARCHITECTURE.md` and `docs/brief/DATA-SPEC.md` describe the version 1 scoring workspace: entities Cases, Criteria, CriterionScores, Evidence; 28 cases with `CASE-1001` to `CASE-1004`; app `app/review`; tile "Supplier Evaluations"; S0-06 asks for D-001 to D-005 to be approved, but D-004 and D-005 are superseded. Brief version 2 and decision D-007 (approved) drop that scope and say these documents, `guardrails.json` (required screens), `ws-ui.config.json` (`feTemplates`) and parts of `CLAUDE.md` and `.claude/rules/` must be rewritten before S0 starts. All of these are protected files, so Claude Code cannot rewrite them. There is no version 2 data specification (entities, volumes, seed content for purchase orders, product groups, requirements, tasks, messages).
+
+Options:
+1. Build S0 as written (version 1 entities and seed data). Meets the acceptance criteria literally, but builds a data model that D-007 has dropped; S1 would replace it.
+2. The project owner rewrites S0, the architecture and the data specification for version 2 first; Claude Code then plans S0 again.
+3. Build now only what does not depend on the scope: CAP project in `package.json`, mock users `anna`, `jonas`, `miriam`, launchpad sandbox with `sap_horizon`, one SAP Fiori elements list report and object page, a service test and `npm test`, all gates running on real files. The entity and the seed data are a minimal version 2 shape (for example Suppliers and PurchaseOrders, tile "Purchase Orders (simulated)") proposed by Claude Code as a decision and approved before code. S0-02 and S0-06 are replaced by the project owner.
+
+Recommendation: option 2, or option 3 if the owner wants progress before the rewrite. Option 3 still needs the owner to amend S0-02 and S0-06 and the entity names, because the acceptance criteria are the basis of acceptance.
+
+Blocked until the answer: `db/` entities and seed data, the app and tile names, `ws-ui.config.json` routing targets, S0-02, S0-06.
+
+## Q-002
+
+Context: D-003 (approved) loads SAPUI5 1.136 from the SAP content delivery network. `tools/ws-ui-lint/prototype/fidelity-check.mjs` (PF-C09) treats only the page host and `allowedAssetHosts` as own hosts; the default of `allowedAssetHosts` is empty. With the content delivery network every UI5 script and theme file is reported as an error, so S0-05 cannot pass. Adding the host to `ui-fidelity.config.json` is a key that overrides a default of the check, which WORKFLOW.md section 5 forbids without approval.
+
+Options:
+1. Keep D-003 and approve setting `allowedAssetHosts` to the SAPUI5 host (for example `ui5.sap.com`) in `ui-fidelity.config.json`, recorded as a deviation in `docs/control/DEVIATIONS.md`.
+2. Replace D-003: serve SAPUI5 1.136 from the local service through the UI5 tooling (`cds-plugin-ui5` with the SAPUI5 framework libraries from npm). All assets come from localhost; PF-C09 passes without a change; the demo runs without internet once the libraries are installed. Costs: more set-up and a larger install.
+
+Recommendation: option 2. It meets PF-C09 and CLAUDE.md rule 4 as written and removes the internet dependency of the demo that D-003 named as its risk. Option 1 is quicker if the demo room has reliable internet.
+
+Blocked until the answer: how the launchpad sandbox and the app load SAPUI5, and S0-05. Everything else in S0 can be built first.
+
+## Q-003
+
+Context: `ws-ui.config.json` names three routing targets for `ws.orders`: `PurchaseOrderList`, `PurchaseOrderPage` and `RequirementResultPage`. `guardrails.json` (`requiredApps.ws.orders.minFeTemplates: 3`) keeps all three registered. The ESLint rule `ws-ui/manifest-fe-templates` reports: "Routing target RequirementResultPage is missing. It must use sap.fe.templates.ObjectPage" in `app/orders/webapp/manifest.json`. S0 builds a list report and an object page with default content; the requirement detail shows a readiness result (rule, state, link to SAP Ariba (simulated)), and the project owner decided that `ReadinessResults` is left out of S0 and its form is decided in S1. There is nothing in S0 for the target to show.
+
+Options:
+1. The project owner lowers `requiredApps.ws.orders.minFeTemplates` to 2 for S0 (or makes it apply from S1), and Claude Code removes `RequirementResultPage` from `ws-ui.config.json` until S1 adds the screen.
+2. Claude Code adds the target in S0 as an object page on an entity that exists now, for example the supplier's state of a requirement (`SupplierQualifications`), reached from the order page. S1 then replaces its entity with the readiness result. This builds a screen S0 does not ask for and that S1 changes.
+3. Claude Code adds the target to the manifest without a route that reaches it. Not recommended: it exists only to satisfy the lint rule (CLAUDE.md rule 6).
+
+Recommendation: option 1. It keeps S0 within its scope and the check meaningful; S1 registers the target together with the screen.
+
+Blocked until the answer: `npm run verify` (ESLint step) and with it S0-04. All other S0 work continues.
+
+Answer of 30 November 2026: the project owner approved option 1. Claude Code removed `RequirementResultPage` from `ws-ui.config.json`; ESLint now passes. `npm run verify` still fails on the guardrail "app \"ws.orders\" must name at least 3 routing targets", because `requiredApps.ws.orders.minFeTemplates` in the protected `docs/control/guardrails.json` is still 3. Waiting for the project owner to change it to 2 (or make it apply from S1). The status stays `open` for the owner to set.

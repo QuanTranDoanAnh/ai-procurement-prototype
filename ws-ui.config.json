@@ -1,23 +1,60 @@
 {
   "minUI5Version": "1.136.0",
-  "locales": ["en", "de"],
+  "locales": [
+    "en",
+    "de"
+  ],
   "i18nBase": "webapp/i18n/i18n.properties",
   "classPrefix": "ws",
-  "allowedThemes": ["sap_horizon", "sap_horizon_dark", "sap_horizon_hcb", "sap_horizon_hcw"],
+  "allowedThemes": [
+    "sap_horizon",
+    "sap_horizon_dark",
+    "sap_horizon_hcb",
+    "sap_horizon_hcw"
+  ],
   "customerTheme": "customer_horizon",
-  "feTemplates": {
-    "Worklist": "sap.fe.templates.ListReport",
-    "CaseReview": "sap.fe.templates.ObjectPage",
-    "ConfirmationQueue": "sap.fe.templates.ListReport",
-    "ConfirmationDetail": "sap.fe.templates.ObjectPage",
-    "RubricList": "sap.fe.templates.ListReport",
-    "RubricDetail": "sap.fe.templates.ObjectPage",
-    "AuditList": "sap.fe.templates.ListReport"
+  "feTemplates": {},
+  "apps": {
+    "ws.orders": {
+      "feTemplates": {
+        "PurchaseOrderList": "sap.fe.templates.ListReport",
+        "PurchaseOrderPage": "sap.fe.templates.ObjectPage"
+      },
+      "flexibleColumnLayout": true
+    },
+    "ws.inbox": {
+      "feTemplates": {
+        "ExceptionTaskList": "sap.fe.templates.ListReport",
+        "ExceptionTaskPage": "sap.fe.templates.ObjectPage"
+      },
+      "flexibleColumnLayout": false
+    },
+    "ws.rules": {
+      "feTemplates": {
+        "QualificationRuleList": "sap.fe.templates.ListReport",
+        "QualificationRulePage": "sap.fe.templates.ObjectPage"
+      },
+      "flexibleColumnLayout": false
+    },
+    "ws.mailbox": {
+      "feTemplates": {
+        "InquiryMessageList": "sap.fe.templates.ListReport",
+        "InquiryMessagePage": "sap.fe.templates.ObjectPage"
+      },
+      "flexibleColumnLayout": false
+    }
   },
   "requireFlexibleColumnLayout": true,
   "aiActionKeyPrefix": "aiAction",
-  "aiLabelForbiddenWords": ["AI", "KI"],
-  "terminology": { "vendor": "supplier", "Kreditor": "Lieferant" },
+  "aiLabelForbiddenWords": [
+    "AI",
+    "KI"
+  ],
+  "terminology": {
+    "vendor": "supplier",
+    "Kreditor": "Lieferant",
+    "waiver": "exception"
+  },
   "confirmComponentPattern": "ActionConfirmation",
   "aiWebcWrapperPath": "control/ai/"
 }
