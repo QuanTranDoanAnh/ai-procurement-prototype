@@ -1,0 +1,12 @@
+{
+  "name": "prototype-mcp-servers",
+  "version": "1.0.0",
+  "description": "SAP MCP servers used by Claude Code in this repository. Installed apart from the prototype so that their dependencies do not mix with the prototype's own. Install with: npm run mcp:install",
+  "private": true,
+  "dependencies": {
+    "@cap-js/mcp-server": "0.1.0",
+    "@sap-ux/fiori-mcp-server": "1.18.1",
+    "@ui5/mcp-server": "0.3.3"
+  },
+  "engines": { "node": ">=22.9" }
+}

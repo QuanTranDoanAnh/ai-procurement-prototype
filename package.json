@@ -15,7 +15,9 @@
     "status": "node scripts/status.mjs show",
     "review": "node scripts/review-summary.mjs",
     "accept": "node scripts/accept.mjs",
-    "reject": "node scripts/accept.mjs --reject"
+    "reject": "node scripts/accept.mjs --reject",
+    "mcp:install": "npm ci --prefix tools/mcp",
+    "mcp:check": "node scripts/mcp-check.mjs"
   },
   "devDependencies": {
     "@ui5/linter": "^1.23.10",
@@ -24,5 +26,7 @@
     "playwright": "^1.50.0",
     "stylelint": "^18.1.0"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

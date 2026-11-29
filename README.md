@@ -27,16 +27,29 @@ This file is for the project owner. Claude Code reads `CLAUDE.md`.
 
 ## Set-up, once
 
-Requirements: Node.js 20 or later, git, Claude Code, a Chromium browser for the UI check.
+Requirements: Node.js 22.9 or later (the SAP MCP servers need it), git, Claude Code, a Chromium browser for the UI check.
 
 1. Create the repository and install the tools:
 
    ```sh
    git init -b main
-   npm install
+   npm ci
+   npm run mcp:install
+   npm run mcp:check
    npx playwright install chromium
    git add -A && git commit -m "Prototype repository: specifications, checks and control documents"
    ```
+
+   `npm ci` installs exactly the versions recorded in `package-lock.json`, the versions the checks
+   were run with. Use `npm install` only to add or update a dependency on purpose, and commit the
+   changed `package-lock.json` with it. If an install stops with `E404` for a package file, a new
+   version of that package was published minutes before and its file is not yet served; `npm ci`
+   avoids this because it does not look for newer versions.
+
+   `npm run mcp:install` installs the three SAP MCP servers into `tools/mcp/node_modules`, from the
+   versions recorded in `tools/mcp/package-lock.json` (about 1 GB; allow several minutes and do not
+   interrupt it). `npm run mcp:check` starts each server of `.mcp.json` and reports `PASS` when it
+   answers. See "MCP servers" below if a server fails.
 
 2. Check that the gates run on the empty repository:
 
@@ -50,7 +63,22 @@ Requirements: Node.js 20 or later, git, Claude Code, a Chromium browser for the 
 4. Set the decisions D-001 to D-005 in `docs/control/DECISIONS.md` to `approved` (or change them).
 5. Put the reference images into `docs/reference/` (list in its README).
 6. Commit these changes.
-7. Start Claude Code in this folder. Approve the three MCP servers of `.mcp.json` when asked. Check with `/hooks` that the four hooks are loaded and with `/status` that the state is printed.
+7. Start Claude Code in this folder (the paths in `.mcp.json` are relative to it). Approve the three MCP servers of `.mcp.json` when asked, and check with `/mcp` that they are connected. Check with `/hooks` that the four hooks are loaded and with `/status` that the state is printed.
+
+## MCP servers
+
+`.mcp.json` starts the servers with `node` from `tools/mcp/node_modules`. It does not use `npx`:
+`npx` downloads a server into a shared cache folder when Claude Code starts it, and an interrupted
+or simultaneous download leaves that folder incomplete. The symptom is an error such as
+`ERR_MODULE_NOT_FOUND` or `ERR_UNSUPPORTED_DIR_IMPORT` with a path below `npm-cache/_npx`.
+
+| Situation | What to do |
+|---|---|
+| `npm run mcp:check` reports `FAIL` with a missing file below `tools/mcp/node_modules` | The install is incomplete. Close Claude Code and the editor, delete `tools/mcp/node_modules`, run `npm run mcp:install` again and let it finish. |
+| The same file is missing again after a complete install | Something removes or blocks files during the install, often the virus scanner. Check its log for the file name, or install with the scanner's exclusion for this folder if your organisation allows that. |
+| `npm run mcp:install` fails on Linux x64 in the step `onnxruntime-node` | That step downloads GPU files from `api.nuget.org`, which the servers do not need. Run `npm ci --prefix tools/mcp --onnxruntime-node-install=skip`. Windows and macOS download nothing in that step. |
+| `npm run mcp:check` passes but `/mcp` in Claude Code shows a server as failed | Check that Claude Code was started in the repository folder. Run `claude --debug` and read the lines of that server. |
+| A server is to be updated | Change its version in `tools/mcp/package.json`, run `npm install --prefix tools/mcp`, then `npm run mcp:check`, and commit both files of `tools/mcp/`. |
 
 ## Daily use
 
@@ -85,7 +113,7 @@ Requirements: Node.js 20 or later, git, Claude Code, a Chromium browser for the 
 - Tested outside Claude Code with simulated inputs: the guard hook (22 cases), the lint hook, the stop hook, the session-start hook, the guardrail check, `verify`, `status` and `review`, and the start, ready, reject and accept flow. After that test, `accept` and `reject` were changed to record the decision in its own commit and to refuse an uncommitted working tree; that last change was syntax-checked but not run again. Run `npm run accept` once on slice S0 and check that the commit and the tag `accepted-S0` exist.
 - The branch rule was tested with simulated inputs: the branch script (naming, numbering per day, refusals) and the guard hook (11 cases). The step in which `status start` records the branch of a slice was not run end to end, because it needs approved decisions; check on slice S0 that `docs/control/status.json` shows the branch.
 - The specifications in `docs/brief/PROTOTYPE-ARCHITECTURE.md`, `docs/brief/DATA-SPEC.md` and `docs/slices/` still describe version 1 of the prototype and are being rewritten (decision D-007). Do not start a slice before that.
-- The three MCP servers in `.mcp.json` were not started in the environment where this repository was prepared. Package names and versions were checked on npm.
+- The three MCP servers were installed from `tools/mcp/package-lock.json` and answered `npm run mcp:check` on Linux with Node.js 22. They were not run on Windows, and not connected from inside a Claude Code session. On Linux the GPU download of `onnxruntime-node` was skipped (see "MCP servers").
 - The UI fidelity check has been run on SAPUI5 freestyle pages, not yet on screens generated by SAP Fiori elements. Expect to adjust selectors in `ui-fidelity.config.json` in slice S0.
 - The versions of the SAP MCP servers are early releases. If one fails to start, Claude Code is told to continue without it and to say so.
 - Do not run Claude Code with permission checks bypassed in this repository; that mode skips the prompts the controls rely on.

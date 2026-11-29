@@ -1,7 +1,7 @@
 {
   "mcpServers": {
-    "cds-mcp": { "command": "npx", "args": ["-y", "@cap-js/mcp-server"] },
-    "ui5-mcp": { "command": "npx", "args": ["-y", "@ui5/mcp-server"] },
-    "fiori-mcp": { "command": "npx", "args": ["-y", "@sap-ux/fiori-mcp-server"] }
+    "cds-mcp": { "command": "node", "args": ["${CLAUDE_PROJECT_DIR:-.}/tools/mcp/node_modules/@cap-js/mcp-server/index.js"] },
+    "ui5-mcp": { "command": "node", "args": ["${CLAUDE_PROJECT_DIR:-.}/tools/mcp/node_modules/@ui5/mcp-server/bin/ui5mcp.js"] },
+    "fiori-mcp": { "command": "node", "args": ["${CLAUDE_PROJECT_DIR:-.}/tools/mcp/node_modules/@sap-ux/fiori-mcp-server/dist/index.js"] }
   }
 }

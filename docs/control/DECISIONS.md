@@ -6,19 +6,19 @@ Status values: `proposed` (waiting for the project owner), `approved`, `rejected
 
 A decision that changes the data model, the screen structure, the demo script or a tool version needs approval. To add one, append a row and, below the table, a short section with the same ID that gives the context, the options considered and the reason.
 
-| ID | Decision | Slice | Status | Date |
-|---|---|---|---|---|
-| D-001 | Build the prototype as a CAP service with SAP Fiori elements apps, run locally in a launchpad sandbox; no static HTML mock-up | S0 | proposed | 2026-11-28 |
-| D-002 | Simulate every external system and the AI: seeded draft scores, scripted assistant, simulated SAP Ariba write-back | S0 | proposed | 2026-11-28 |
-| D-003 | Use SAPUI5 1.136 and load it from the SAP content delivery network; the demo then needs internet access | S0 | proposed | 2026-11-28 |
-| D-004 | Demo scope is Flow A (onboarding review with second reviewer) and Flow B (assistant with confirmed action); performance evaluation is not built. Replaced by D-007 | S0 | superseded | 2026-11-29 |
-| D-005 | Two apps and two tiles: `app/review` (worklist, case review, conversation) and `app/confirm` (confirmation queue and detail). Replaced by the four tiles of brief version 2, section 6 | S0 | superseded | 2026-11-29 |
-| D-006 | How the assistant pane is placed beside a SAP Fiori elements page (purchase order): to be proposed after a spike in the slice that builds the pane | S2 | open | 2026-11-29 |
-| D-007 | Rescope the prototype to WP1 supplier qualification readiness and WP2 supplier inquiry, following the customer intent description. The AI scoring workspace, the four-eyes confirmation and the agent action catalogue of version 1 are dropped | S0 | proposed | 2026-11-29 |
-| D-008 | WP1 is shown on a simulated purchase order, not on a purchase requisition, a contract or in FUTURA Smart | S0 | proposed | 2026-11-29 |
-| D-009 | The readiness check is real rule code on illustrative rule data; explanations, classifications and drafts are prepared texts | S0 | proposed | 2026-11-29 |
-| D-010 | WP2 is shown in a simulated mailbox built with SAP Fiori controls, not in Outlook or Copilot | S0 | proposed | 2026-11-29 |
-| D-011 | The confirmation of an exception by the responsible function is shown as a simulated inbox task | S0 | proposed | 2026-11-29 |
+| ID    | Decision                                                                                                                                                                                                                                        | Slice | Status     | Date       |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ---------- | ---------- |
+| D-001 | Build the prototype as a CAP service with SAP Fiori elements apps, run locally in a launchpad sandbox; no static HTML mock-up                                                                                                                   | S0    | approved   | 2026-11-28 |
+| D-002 | Simulate every external system and the AI: seeded draft scores, scripted assistant, simulated SAP Ariba write-back                                                                                                                              | S0    | approved   | 2026-11-28 |
+| D-003 | Use SAPUI5 1.136 and load it from the SAP content delivery network; the demo then needs internet access                                                                                                                                         | S0    | approved   | 2026-11-28 |
+| D-004 | Demo scope is Flow A (onboarding review with second reviewer) and Flow B (assistant with confirmed action); performance evaluation is not built. Replaced by D-007                                                                              | S0    | superseded | 2026-11-29 |
+| D-005 | Two apps and two tiles: `app/review` (worklist, case review, conversation) and `app/confirm` (confirmation queue and detail). Replaced by the four tiles of brief version 2, section 6                                                          | S0    | superseded | 2026-11-29 |
+| D-006 | How the assistant pane is placed beside a SAP Fiori elements page (purchase order): to be proposed after a spike in the slice that builds the pane                                                                                              | S2    | open       | 2026-11-29 |
+| D-007 | Rescope the prototype to WP1 supplier qualification readiness and WP2 supplier inquiry, following the customer intent description. The AI scoring workspace, the four-eyes confirmation and the agent action catalogue of version 1 are dropped | S0    | approved   | 2026-11-29 |
+| D-008 | WP1 is shown on a simulated purchase order, not on a purchase requisition, a contract or in FUTURA Smart                                                                                                                                        | S0    | approved   | 2026-11-29 |
+| D-009 | The readiness check is real rule code on illustrative rule data; explanations, classifications and drafts are prepared texts                                                                                                                    | S0    | approved   | 2026-11-29 |
+| D-010 | WP2 is shown in a simulated mailbox built with SAP Fiori controls, not in Outlook or Copilot                                                                                                                                                    | S0    | approved   | 2026-11-29 |
+| D-011 | The confirmation of an exception by the responsible function is shown as a simulated inbox task                                                                                                                                                 | S0    | approved   | 2026-11-29 |
 
 ## D-003
 

@@ -8,3 +8,4 @@ dist/
 docs/control/last-verify.json
 # Local Claude Code settings of each person
 .claude/settings.local.json
+claude_session.txt
