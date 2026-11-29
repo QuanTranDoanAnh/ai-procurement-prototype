@@ -29,7 +29,15 @@
     };
   }
 
-  function shellConfig(t) {
+  // The signed-in user, shown in the user menu of the shell (avatar and name)
+  async function currentUser() {
+    const response = await fetch("odata/v4/readiness/currentUser()");
+    if (!response.ok) throw new Error(`currentUser: HTTP ${response.status}`);
+    const { id, firstName, lastName } = await response.json();
+    return { id, firstName, lastName, fullName: `${firstName} ${lastName}` };
+  }
+
+  function shellConfig(t, user) {
     const applications = {
       "PurchaseOrder-manage": application("ws.orders", "orders"),
     };
@@ -46,6 +54,9 @@
         },
       },
       services: {
+        Container: {
+          adapter: { config: user },
+        },
         LaunchPage: {
           adapter: {
             config: {
@@ -80,8 +91,8 @@
     };
   }
 
-  const ready = texts(language()).then((t) => {
-    window["sap-ushell-config"] = shellConfig(t);
+  const ready = Promise.all([texts(language()), currentUser()]).then(([t, user]) => {
+    window["sap-ushell-config"] = shellConfig(t, user);
   });
 
   const config = window["sap-ui-config"];

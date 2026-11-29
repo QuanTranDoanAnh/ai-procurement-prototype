@@ -47,6 +47,18 @@ describe("S0-03 mock users", () => {
   it("refuses a request without sign-in", async () => {
     assert.equal(await status(GET("/odata/v4/readiness/Suppliers?$top=1")), 401);
   });
+
+  // Names of the demo script, shown in the user menu of the launchpad sandbox
+  for (const [user, firstName, lastName] of [
+    ["anna", "Anna", "Becker"],
+    ["jonas", "Jonas", "Weber"],
+    ["miriam", "Miriam", "Scholz"],
+  ]) {
+    it(`returns the name of ${user} as the current user`, async () => {
+      const { data } = await GET("/odata/v4/readiness/currentUser()", as(user));
+      assert.deepEqual({ id: data.id, firstName: data.firstName, lastName: data.lastName }, { id: user, firstName, lastName });
+    });
+  }
 });
 
 describe("S0-02 seeded purchase orders", () => {

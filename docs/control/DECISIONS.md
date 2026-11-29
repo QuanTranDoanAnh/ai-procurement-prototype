@@ -27,6 +27,7 @@ A decision that changes the data model, the screen structure, the demo script or
 | D-017 | `PurchaseOrders` is draft-enabled from S0, so that the order URLs (`PurchaseOrders(orderNumber='…',IsActiveEntity=true)`) do not change when S1 adds editing | S0 | made | 2026-11-30 |
 | D-018 | Texts that people wrote in the seed data (justifications, conditions, reasons of rejection) and item short texts are stored in English only; code lists and requirement names exist in English and German | S0 | made | 2026-11-30 |
 | D-019 | SAP Fiori elements variants are stored in the browser (`LocalStorageConnector`), because there is no layered repository; manifest of `ws.orders` migrated to version 2.0.0 as the UI5 linter requires | S0 | made | 2026-11-30 |
+| D-020 | The launchpad sandbox shows the signed-in user (initials and name) in the shell bar: the mock users carry `firstName` and `lastName` as attributes in `package.json`, `ReadinessService` offers the function `currentUser()`, and `app/launchpad/launchpad.js` passes the result to the sandbox container adapter before the shell boots | S0 | made | 2026-11-30 |
 
 Approvals of 29 November 2026: the project owner confirmed version 2 of the brief and the demo script, including the positions C1 to C7, and the decisions D-001, D-003 and D-007 to D-011. The confirmation was given in the working session in which these documents were prepared, and was entered here on the owner's instruction.
 
@@ -66,3 +67,7 @@ Context: S0 asks that `npm start` runs the service "with live reload". `cds watc
 ## D-015
 
 Context: `cds-plugin-ui5` serves the SAPUI5 resources under the mount path of each UI5 app (`/orders/resources/`), not at the root. `app/launchpad.html` is served by CAP at the root and loads `orders/resources/sap-ui-core.js` and `orders/test-resources/sap/ushell/bootstrap/sandbox.js` from the same server, so condition 3 of D-012 is met at the requested URL. The other three apps are added to the same sandbox in S3 and S4 and load from the same SAPUI5 version. `sap-ui-core.js` cannot be inserted by script (it writes to the document while booting), so the script tags are static and `launchpad.js` holds the sandbox boot task until the i18n texts are loaded. The shell is placed with `sap/ushell/Container.createRendererInternal`, which replaces the deprecated `createRenderer` from 1.120 on; it is marked private in the API, and is what the SAP Fiori tools preview uses.
+
+## D-020
+
+Context: the visual review of S0 (V1) found the avatar "DU" (the sandbox default user "Default User") although the check signs in as `anna`. The sandbox takes the user from `services.Container.adapter.config` (`sap/ushell/adapters/local/ContainerAdapter.js`), and the launchpad page cannot see who signed in to the service. Options: fixed names per launchpad URL, or ask the service. The service is asked, so the shell shows whoever signed in. The function returns only the id and the names; it reads no data and changes nothing. Test: "returns the name of … as the current user" in `test/seed.test.js`.

@@ -72,3 +72,19 @@ Next:
 
 Gates: verify pass, verify:ui not run
 Open: DEF-001, Q-003 (status for the owner to set)
+
+## 2026-11-30 S0 Walking skeleton: verified and handed over
+
+Done:
+- `/slice-verify`: all eight acceptance criteria met. S0-01 checked on a clean checkout; `npm ci` failed first because the `orders` workspace was missing in `package-lock.json`, fixed.
+- Visual review round 1: needs changes. Fixed: user in the shell bar (D-020), sort by order date, column widths of Supplier and Order Date. Not changed: focus frame on the shell title (standard shell behaviour). Round 2: passes on desktop and tablet; V7 (status column) is S1 scope.
+- Handover report `docs/control/handovers/S0.md`.
+
+In progress:
+- Nothing.
+
+Next:
+- Review of S0 by the project owner. Owner items: statuses of Q-001, Q-002, Q-003, D-012, D-003; confirm D-014.
+
+Gates: verify pass, verify:ui pass
+Open: DEF-001, Q-001, Q-002, Q-003 (answered; statuses for the owner)

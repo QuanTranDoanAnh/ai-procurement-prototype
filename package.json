@@ -55,20 +55,30 @@
             "roles": [
               "Purchaser",
               "Buyer"
-            ]
+            ],
+            "attr": {
+              "firstName": "Anna",
+              "lastName": "Becker"
+            }
           },
           "jonas": {
             "roles": [
               "FunctionRepresentative"
             ],
             "attr": {
-              "function": "HSE"
+              "function": "HSE",
+              "firstName": "Jonas",
+              "lastName": "Weber"
             }
           },
           "miriam": {
             "roles": [
               "SlmProcessOwner"
-            ]
+            ],
+            "attr": {
+              "firstName": "Miriam",
+              "lastName": "Scholz"
+            }
           },
           "*": false
         }

@@ -39,4 +39,13 @@ service ReadinessService @(path: '/odata/v4/readiness') {
 
   @readonly
   entity Functions              as projection on db.Functions;
+
+  /** The signed-in user, for the user menu of the launchpad sandbox */
+  type User {
+    id        : String(20);
+    firstName : String(40);
+    lastName  : String(40);
+  }
+
+  function currentUser() returns User;
 }

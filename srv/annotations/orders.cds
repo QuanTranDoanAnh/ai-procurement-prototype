@@ -23,10 +23,23 @@ annotate service.PurchaseOrders with @(
     Title         : {Value: orderNumber},
     Description   : {Value: supplier.name}
   },
+  UI.PresentationVariant: {
+    SortOrder     : [{
+      Property  : orderDate,
+      Descending: true
+    }],
+    Visualizations: ['@UI.LineItem']
+  },
   UI.LineItem  : [
     {Value: orderNumber},
-    {Value: supplier_supplierNumber},
-    {Value: orderDate},
+    {
+      Value               : supplier_supplierNumber,
+      @HTML5.CssDefaults: {width: '24rem'}
+    },
+    {
+      Value               : orderDate,
+      @HTML5.CssDefaults: {width: '9rem'}
+    },
     {Value: netValue},
     {Value: createdBy}
   ],
