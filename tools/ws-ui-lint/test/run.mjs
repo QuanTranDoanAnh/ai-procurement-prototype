@@ -36,6 +36,23 @@ const silent = expected.filter((r) => !fired.has(r));
 check(silent.length === 0, `ESLint: bad fixture triggers all ${expected.length} rules`, `not triggered: ${silent.join(", ")}`);
 check(!bad.some((m) => m.fatal), "ESLint: no parsing errors", bad.filter((m) => m.fatal).map((m) => `${m.file}: ${m.message}`).join("; "));
 
+// A project with several apps: targets and the flexible column layout are checked per app.
+async function manifestFindings(wsUi) {
+  const cwd = fixture("good");
+  const eslint = new ESLint({ cwd, overrideConfigFile: true, overrideConfig: recommended({ cwd, settings: wsUi }) });
+  const results = await eslint.lintFiles(["webapp/manifest.json"]);
+  return results.flatMap((r) => r.messages.map((m) => `${m.ruleId}: ${m.message}`));
+}
+const goodAppId = JSON.parse(fs.readFileSync(path.join(fixture("good"), "webapp/manifest.json"), "utf8"))["sap.app"].id;
+const ownApp = { [goodAppId]: { feTemplates: settings.feTemplates, flexibleColumnLayout: true } };
+const otherApp = { "ws.other": { feTemplates: { OtherList: "sap.fe.templates.ListReport" }, flexibleColumnLayout: true } };
+const perApp = await manifestFindings({ apps: { ...ownApp, ...otherApp } });
+check(perApp.length === 0, "Several apps: a manifest is checked against its own targets only", perApp.join("\n      "));
+const unregistered = await manifestFindings({ apps: otherApp });
+check(unregistered.some((m) => m.includes("is not registered")), "Several apps: a manifest of an unregistered app is reported", unregistered.join("\n      "));
+const wrongTarget = await manifestFindings({ apps: { [goodAppId]: { feTemplates: { Missing: "sap.fe.templates.ListReport" } } } });
+check(wrongTarget.some((m) => m.includes('"Missing" is missing')), "Several apps: a missing target of the own app is reported", wrongTarget.join("\n      "));
+
 const goodCss = await stylelintRun("good");
 check(goodCss.length === 0, "Stylelint: good fixture has no findings", goodCss.map((w) => w.text).join("; "));
 const badCss = new Set((await stylelintRun("bad")).map((w) => w.rule));

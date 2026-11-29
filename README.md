@@ -1,4 +1,4 @@
-# AI Workspace for Supplier Evaluation: prototype repository
+# AI in procurement prototype: repository for supplier qualification readiness and supplier inquiries
 
 This repository is the working environment in which Claude Code builds the interactive prototype. It contains the specifications, the rules, the automated checks and the control documents. It does not yet contain application code: Claude Code creates it slice by slice, starting with S0.
 
@@ -59,8 +59,8 @@ Requirements: Node.js 22.9 or later (the SAP MCP servers need it), git, Claude C
 
    All steps pass; the UI5 linter and the tests are reported as skipped because there is no app yet.
 
-3. Read and confirm the four documents in `docs/brief/`. They are drafts. Change what is not right.
-4. Set the decisions D-001 to D-005 in `docs/control/DECISIONS.md` to `approved` (or change them).
+3. Read the four documents in `docs/brief/` and the slice specifications in `docs/slices/`. The brief and the demo script are confirmed. The prototype architecture, the data specification and the slices were written from them and are drafts until you have read them. Change what is not right.
+4. Check `docs/control/DECISIONS.md`: the decisions for slice S0 are approved; D-006 stays open until the spike of slice S2.
 5. Put the reference images into `docs/reference/` (list in its README).
 6. Commit these changes.
 7. Start Claude Code in this folder (the paths in `.mcp.json` are relative to it). Approve the three MCP servers of `.mcp.json` when asked, and check with `/mcp` that they are connected. Check with `/hooks` that the four hooks are loaded and with `/status` that the state is printed.
@@ -99,7 +99,7 @@ or simultaneous download leaves that folder incomplete. The symptom is an error 
 | Code that breaks the UI standards | Lint hook after every edit; full lint in `npm run verify` |
 | Screens that do not look like SAP Fiori | UI fidelity check on the rendered screens; independent visual review; your review of the screenshots |
 | Checks being weakened to pass | Protected files and blocked commands (guard hook and permission rules); guardrail check on limits, required screens and suppressed rules; `npm run review` lists every change to a protected file |
-| Mixed or untraceable changes | One branch per slice, named `<feature|docs>/YYYYMMDD_NN_<summary>` by a script; commits on `main` and badly named branches are blocked |
+| Mixed or untraceable changes | One branch per slice, named `<feature\|docs>/YYYYMMDD_NN_<summary>` by a script; commits on `main` and badly named branches are blocked |
 | Work drifting from the specification | One slice at a time; plan approval before code; acceptance criteria checked one by one in the handover report |
 | A slice built on a flawed slice | A slice starts only after the previous one is accepted; acceptance is a command only you run |
 | Lost context between sessions | State printed at every session start; progress log required before Claude Code stops |
@@ -111,8 +111,10 @@ or simultaneous download leaves that folder incomplete. The symptom is an error 
 - The guard hook and the permission rules prevent mistakes. They are not a security boundary: a shell command can be written in a form the patterns do not catch. `npm run review` shows changes to protected files after the fact, which is why step 1 of the review matters.
 - The hooks, skills and the subagent were written against the Claude Code documentation and tested by feeding them the documented inputs. They have not been run inside a Claude Code session in this repository. Check them once during set-up (step 7).
 - Tested outside Claude Code with simulated inputs: the guard hook (22 cases), the lint hook, the stop hook, the session-start hook, the guardrail check, `verify`, `status` and `review`, and the start, ready, reject and accept flow. After that test, `accept` and `reject` were changed to record the decision in its own commit and to refuse an uncommitted working tree; that last change was syntax-checked but not run again. Run `npm run accept` once on slice S0 and check that the commit and the tag `accepted-S0` exist.
-- The branch rule was tested with simulated inputs: the branch script (naming, numbering per day, refusals) and the guard hook (11 cases). The step in which `status start` records the branch of a slice was not run end to end, because it needs approved decisions; check on slice S0 that `docs/control/status.json` shows the branch.
-- The specifications in `docs/brief/PROTOTYPE-ARCHITECTURE.md`, `docs/brief/DATA-SPEC.md` and `docs/slices/` still describe version 1 of the prototype and are being rewritten (decision D-007). Do not start a slice before that.
+- The branch rule was tested with simulated inputs: the branch script (naming, numbering per day, refusals) and the guard hook (11 cases). With the decisions for slice S0 approved, `status start S0` was run in a test copy of the repository: it refused on `main`, started on a conforming `feature` branch and recorded the branch in `docs/control/status.json`.
+- The prototype architecture, the data specification and the six slices were rewritten for version 2 of the brief. They have not been tried by building: expect slice S0 and S1 to show where a specification needs a correction, and expect Claude Code to raise it in `docs/control/QUESTIONS.md`.
+- The lint rules for `manifest.json` now check each app against its own routing targets (`apps` in `ws-ui.config.json`). This was tested with the lint self-test, not yet on a generated SAP Fiori elements app.
+- The UI check signs in as a mock user (`users` in `ui-fidelity.config.json`). This was tested against a small server with basic authentication, not yet against the CAP service.
 - The three MCP servers were installed from `tools/mcp/package-lock.json` and answered `npm run mcp:check` on Linux with Node.js 22. They were not run on Windows, and not connected from inside a Claude Code session. On Linux the GPU download of `onnxruntime-node` was skipped (see "MCP servers").
 - The UI fidelity check has been run on SAPUI5 freestyle pages, not yet on screens generated by SAP Fiori elements. Expect to adjust selectors in `ui-fidelity.config.json` in slice S0.
 - The versions of the SAP MCP servers are early releases. If one fails to start, Claude Code is told to continue without it and to say so.

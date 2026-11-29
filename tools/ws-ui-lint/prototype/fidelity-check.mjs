@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// UI fidelity check for the Workspace prototype.
+// UI fidelity check for the prototype.
 // Opens each screen of the running prototype in a browser, checks that it is rendered the way an
 // SAP Fiori app is rendered (theme, font, shell, floorplan, standard controls, theme colours),
 // and saves a screenshot per screen for the visual review.
@@ -33,6 +33,9 @@ const DEFAULTS = {
   ],
   ignoreFailedRequests: ["fioriSandboxConfig\\.json", "_[a-z]{2}(_[A-Z]{2})?\\.properties", "favicon\\.ico"],
   settleMs: 800,
+  // Mock users of the prototype service: name and password. A screen names its user with "user".
+  users: {},
+  defaultUser: "",
   screens: [],
 };
 
@@ -266,7 +269,10 @@ if (!screens.length) { console.error(only ? `No screen named "${only}" in the co
 
 for (const screen of screens) {
   for (const viewport of config.viewports) {
-    const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, locale: screen.locale ?? "en-US" });
+    // Mock sign-in: "user" of the screen, or "defaultUser" of the config, with the password from "users".
+    const user = screen.user ?? config.defaultUser;
+    const httpCredentials = user ? { username: user, password: config.users?.[user] ?? "" } : undefined;
+    const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, locale: screen.locale ?? "en-US", httpCredentials });
     const page = await context.newPage();
     const findings = []; const consoleErrors = []; const failed = [];
     page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(m.text().slice(0, 160)); });

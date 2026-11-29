@@ -1,6 +1,8 @@
 # Prototype UI fidelity rules
 
-These rules apply to the interactive prototype of the AI Workspace for Supplier Evaluation. Their purpose is one thing: a person who knows SAP S/4HANA and Joule must take the prototype for a real SAP app at first sight.
+These rules apply to the interactive prototype for supplier qualification readiness (WP1) and the supplier inquiry assistant (WP2). Their purpose is one thing: a person who knows SAP S/4HANA and Joule must take the prototype for a real SAP app at first sight.
+
+The prototype has four apps: Purchase Orders (simulated), My Inbox (simulated), Qualification Requirements and Supplier Mailbox (simulated). `docs/brief/PROTOTYPE-BRIEF.md` describes them.
 
 They add to the document *UI Design Standards and Requirements* (requirements `UI-…`) and to the lint set. Where a rule here is stricter, the rule here applies to the prototype.
 
@@ -17,10 +19,10 @@ The second cause of a fake look is the content: empty tables, placeholder text, 
 | ID | Rule | Checked by |
 |---|---|---|
 | PF-01 | Run every screen inside the launchpad sandbox with the theme `sap_horizon`. Never open a screen as a standalone page, in a demo or in a check. | PF-C01, PF-C04 |
-| PF-02 | Generate the worklist, the case review, the confirmation queue and detail, the rubric screens and the audit list with SAP Fiori elements from CDS annotations. Do not rebuild a list report or an object page by hand. Use the SAP Fiori MCP server for generation where it is available. | PF-C05, lint `manifest-fe-templates` |
-| PF-03 | Write custom UI only for the conversation pane, the action confirmation, the AI notice and the evidence panel. Add it as a custom section, custom page or fragment of SAP Fiori elements. At most six project control types appear on one screen. | PF-C06 |
+| PF-02 | Generate every list and every page with SAP Fiori elements from CDS annotations: the purchase order list and page, the requirement detail, the exception task list and page, the qualification rule list and page, the message list and page. Do not rebuild a list report or an object page by hand. Use the SAP Fiori MCP server for generation where it is available. | PF-C05, lint `manifest-fe-templates` |
+| PF-03 | Write custom UI only for the assistant pane on the purchase order, the assistant panel on the message, the action confirmation, the AI notice and, if annotations cannot place it, the warning above the purchase order. Add it as a custom section, custom header facet or fragment of SAP Fiori elements. At most six project control types appear on one screen. | PF-C06 |
 | PF-04 | Use only controls of the SAPUI5 libraries. No HTML elements in views, no `sap.ui.core.HTML`, no third-party UI library, CSS framework, web font or icon set. | PF-C06, PF-C09 |
-| PF-05 | Put no appearance into code. No inline styles. Custom CSS only for the layout of the conversation pane, at most 80 declarations in total, with theme parameters only. Use the SAP margin and padding classes (`sapUi…Margin…`) for spacing. | PF-C07, PF-C08, PF-C13, Stylelint |
+| PF-05 | Put no appearance into code. No inline styles. Custom CSS only for the layout of the assistant pane and the assistant panel, at most 80 declarations in total, with theme parameters only. Use the SAP margin and padding classes (`sapUi…Margin…`) for spacing. | PF-C07, PF-C08, PF-C13, Stylelint |
 | PF-06 | Take font, colours and icons from the theme: the font "72", icons from `sap-icon://`, status through the semantic states of the controls. No emoji. | PF-C02, PF-C08, PF-C10 |
 | PF-07 | Use compact density on desktop. Each screen works at 1440 × 900 and at 1024 × 768 without horizontal scrolling. | PF-C03, PF-C11 |
 
@@ -28,32 +30,34 @@ The second cause of a fake look is the content: empty tables, placeholder text, 
 
 | ID | Rule | Checked by |
 |---|---|---|
-| PF-08 | List report: a filter bar with at least four filters, among them status and evaluation type; variant management visible; a table title with the number of entries; a status column with semantic state and text; row navigation. | Visual review |
-| PF-09 | Object page: the supplier name as title and the supplier number as subtitle; header facets with draft score, final score, status and due date; sections reachable through the anchor bar; decisions in the footer bar; evidence in the second column of the flexible column layout. | PF-C05, visual review |
+| PF-08 | List report: a filter bar with at least four filters, among them the status of the list (qualification readiness, task status, requirement type or message state); variant management visible; a table title with the number of entries; a status column with semantic state and text; row navigation. | Visual review |
+| PF-09 | Object page. Purchase order: the order number as title and the supplier as subtitle; header facets with supplier, net value, qualification readiness and the existing status display; sections reachable through the anchor bar; Save in the footer bar while editing; the requirement detail in the next column of the flexible column layout. Exception task: the request in the order of fields that UI-CNV-06 fixes; the two decisions in the footer bar. Message: the message as received on the left, the assistant panel on the right. | PF-C05, visual review |
 | PF-10 | One emphasized action per toolbar, footer or dialog. All others are standard or transparent buttons. | PF-C15, lint `xml-single-emphasized` |
 | PF-11 | Use the standard feedback of SAP Fiori: message toast after success, message box for decisions, message strip for information, illustrated message for empty states, busy indicator while waiting. | Visual review, lint `no-alert` |
-| PF-12 | Show AI content as the standards require: AI notice with the AI icon, AI draft and final value side by side, a written reason for each flag. | Lint `xml-ai-notice`, `xml-ai-button`, `xml-status-text`; visual review |
+| PF-12 | Keep rule results and AI content apart, as the standards require. The readiness section says "Determined by rule" with the rule version and the time of the data, and carries no AI notice. Explanations, drafted justifications, classifications and drafted replies carry the AI notice with the AI icon. Each gap states its reason in words. | Lint `xml-ai-notice`, `xml-ai-button`, `xml-status-text`; visual review |
 
-## 4. Conversation pane: what makes it look like Joule Work
+## 4. Assistant pane and assistant panel
 
-The pane follows the Conversations layout of Joule Work: the work content in the focus area, the conversation in a pane on the right. It does not use the Joule Work theme, the Joule name or the Joule logo.
+The assistant pane on the purchase order follows the Conversations layout of Joule Work: the work content in the focus area, the conversation in a pane on the right. It does not use the Joule Work theme, the Joule name or the Joule logo.
+
+The assistant panel on a message is not a conversation. It shows what the assistant prepared for this message and has no prompt input. It sits on the right like the pane and uses the same cards and the same AI notice.
 
 | ID | Rule | Checked by |
 |---|---|---|
-| PF-13 | The pane is on the right. The work content stays the larger part. The pane can be collapsed and reopened from the page header. | PF-C14 |
-| PF-14 | From top to bottom the pane has: a header with the title of the conversation and the collapse action; the messages; quick prompts; the prompt input at the bottom, fully visible. | PF-C14, visual review |
-| PF-15 | The user's messages are aligned right, the agent's left. Results, confirmations and warnings are cards (`sap.f.Card`) of the types insight, action and alert. Each agent answer carries the AI notice and one line with source and time. | PF-C14, visual review |
-| PF-16 | The agent is called "Assistant" until a name is agreed. No Joule name, logo or colours of the Joule Work theme. | Visual review |
-| PF-17 | The pane behaves like a live agent: after a prompt, a working state is visible for 0.6 to 1.5 seconds before the scripted answer appears. Nothing appears instantly and nothing waits longer than 2 seconds. | Visual review |
+| PF-13 | The pane and the panel are on the right. The work content stays the larger part. The pane can be collapsed and reopened from the page header. | PF-C14 |
+| PF-14 | From top to bottom the pane has: a header with the title of the conversation and the collapse action; the messages; quick prompts; the prompt input at the bottom, fully visible. From top to bottom the panel has: what the message was recognised as, with the phrases that led to it; the attachment that was read; the knowledge sources; the drafted reply with the language switch; the actions. | PF-C14, visual review |
+| PF-15 | In the pane, the user's messages are aligned right, the assistant's left. Results, confirmations and warnings are cards (`sap.f.Card`) of the types insight, action and alert. Each answer of the assistant carries the AI notice and one line with source and time. | PF-C14, visual review |
+| PF-16 | The assistant is called "Assistant" until a name is agreed. No Joule name, logo or colours of the Joule Work theme. The mailbox is built with SAP Fiori controls and does not imitate Outlook: no Outlook, Copilot or Microsoft name, logo, colour or layout. | Visual review |
+| PF-17 | The pane behaves like a live assistant: after a prompt, a working state is visible for 0.6 to 1.5 seconds before the prepared answer appears. Nothing appears instantly and nothing waits longer than 2 seconds. | Visual review |
 
 ## 5. Content and behaviour
 
 | ID | Rule | Checked by |
 |---|---|---|
-| PF-18 | Use data a German customer would recognise: company names with legal form, six-digit supplier numbers, real criteria and evidence texts, dates within the last 90 days, a mix of all statuses, at least 25 cases in the worklist. No placeholder text. | PF-C10, visual review |
+| PF-18 | Use data a German customer would recognise: company names with legal form, six-digit supplier numbers, ten-digit purchase order numbers, product groups and questionnaires a purchaser knows, e-mails that read like a supplier wrote them, dates within the last 90 days, a mix of all states. Volumes follow `docs/brief/DATA-SPEC.md`. No placeholder text. | PF-C10, visual review |
 | PF-19 | No dead ends. Every visible button, link and tab does something, or it is not shown. State survives navigation. One command resets the data. | Demo run |
-| PF-20 | German and English are complete. `sap-language=de` switches every text, including the scripted answers of the agent. | Lint `i18n-locale-parity`, demo run |
-| PF-21 | The note "Prototype with illustrative data" appears once, in the title of the launchpad tile or app. Simulated systems are named as simulated where a result is shown, for example "Written back to SAP Ariba (simulated)". | Visual review |
+| PF-20 | German and English are complete. `sap-language=de` switches every text, including the prepared explanations and the reply template. An e-mail of a supplier stays in the language it was written in. | Lint `i18n-locale-parity`, demo run |
+| PF-21 | The note "Prototype with illustrative data" appears once per app, in the subtitle of the launchpad tile. Simulated systems are named as simulated where a result is shown, for example "Sent (simulated)" or "Open in SAP Ariba (simulated)". | Visual review |
 | PF-22 | No failed requests, no console errors caused by the app, no technical values such as `undefined` or an untranslated key on the screen. | PF-C10, PF-C12 |
 
 ## 6. Runtime checks
@@ -75,7 +79,7 @@ The pane follows the Conversations layout of Joule Work: the work content in the
 | PF-C11 | No horizontal scrolling |
 | PF-C12 | No failed requests (error); console errors (warning) |
 | PF-C13 | Custom CSS within the budget |
-| PF-C14 | Conversation pane on the right, not wider than 45 % of the window; prompt input at the bottom and fully visible; a card and an AI notice present |
+| PF-C14 | Assistant pane on the right, not wider than 45 % of the window; prompt input at the bottom and fully visible; a card and an AI notice present |
 | PF-C15 | At most one emphasized button per bar |
 
 The check also saves one screenshot per screen and viewport in `ui-fidelity/shots/`. They are the input for the visual review.
@@ -111,6 +115,6 @@ The visual review compares against images in `docs/reference/`. The project owne
 | `fiori-object-page.png` | An object page with header facets and flexible column layout | Same |
 | `joule-work-conversation.png` | The Conversations view of Joule Work | SAP design system, Engagement Layer pages |
 | `joule-work-cards.png` | Insight and action cards of Joule Work | Same |
-| `wireframe-*.png` | The four screen sketches of the document *User Journeys* | Project documents |
+| `wireframe-*.png` | The three screen sketches of the document *User Journeys*: purchase order with readiness, exception task, inquiry with draft | Project documents |
 
 The references show structure, density and proportions. They are not to be copied pixel by pixel, and no SAP logo or Joule artwork is taken from them.

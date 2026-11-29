@@ -64,7 +64,8 @@ The values delivered here are placeholders. Set them before the first run.
 | `customerTheme` | ID of the customer's corporate theme (UI-THM-01) | `customer_horizon`, placeholder |
 | `allowedThemes` | Themes allowed in local test pages | The four Horizon themes |
 | `feTemplates` | Routing target and the floorplan it must use (UI-FLP-01) | Five targets of the administration app from the floorplan mapping; rename to the real targets |
-| `requireFlexibleColumnLayout` | Evidence opens in a second column (UI-FLP-02) | `true` |
+| `requireFlexibleColumnLayout` | A detail opens in a second column (UI-FLP-02) | `true` |
+| `apps` | For a project with several apps: one entry per app, keyed by `sap.app/id`, each with its own `feTemplates` and, where it differs from `requireFlexibleColumnLayout`, `flexibleColumnLayout`. When `apps` is used, a manifest of an app that is not listed is reported | Empty: the top-level `feTemplates` apply to every manifest |
 | `locales`, `i18nBase` | Languages and base translation file (UI-TXT-02) | `en`, `de` |
 | `classPrefix` | Prefix of custom CSS classes (UI-THM-06) | `ws`. The Stylelint pattern in `stylelint.config.mjs` must match. |
 | `aiActionKeyPrefix`, `aiLabelForbiddenWords` | Labels of AI actions (UI-AI-04) | `aiAction`; `AI`, `KI` |
@@ -157,7 +158,7 @@ Tested with Node.js 22, ESLint 10.16, Stylelint 18.1 and UI5 linter 1.23. The co
 
 ## Prototype UI fidelity kit (`prototype/`)
 
-The lint set checks source code. For the interactive prototype, a second layer checks the rendered screens, so that the prototype looks like a real SAP Fiori app and its conversation pane like Joule Work.
+The lint set checks source code. For the interactive prototype, a second layer checks the rendered screens, so that the prototype looks like a real SAP Fiori app and its assistant pane like Joule Work.
 
 | File | Purpose |
 |---|---|
@@ -174,7 +175,7 @@ npm install --save-dev playwright
 npx playwright install chromium
 ```
 
-1. Copy `prototype/ui-fidelity.config.json` to the project root and set `baseUrl`, the screen URLs and the selectors.
+1. Copy `prototype/ui-fidelity.config.json` to the project root and set `baseUrl`, the screen URLs and the selectors. If the service asks for a sign-in, list the mock users with their passwords under `users`, set `defaultUser`, and name the user of a screen with `user` where it differs.
 2. Add the scripts:
 
    ```json
