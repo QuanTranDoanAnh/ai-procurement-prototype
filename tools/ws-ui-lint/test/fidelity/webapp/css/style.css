@@ -1,0 +1,12 @@
+.wsWorkspace { height: 100%; }
+.wsWorkArea { height: 100%; min-width: 0; }
+.wsConversationPane {
+  width: 22rem;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 1rem;
+  background-color: var(--sapGroup_ContentBackground);
+  border-left: 0.0625rem solid var(--sapGroup_ContentBorderColor);
+  color: var(--sapTextColor);
+}
+.wsConversationMessages { overflow-y: auto; }

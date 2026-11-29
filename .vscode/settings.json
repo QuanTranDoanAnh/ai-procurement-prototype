@@ -1,0 +1,5 @@
+{
+  "eslint.validate": ["javascript", "typescript", "xml", "json", "properties", "html", "cds"],
+  "stylelint.validate": ["css"],
+  "eslint.run": "onType"
+}

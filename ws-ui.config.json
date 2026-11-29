@@ -1,0 +1,23 @@
+{
+  "minUI5Version": "1.136.0",
+  "locales": ["en", "de"],
+  "i18nBase": "webapp/i18n/i18n.properties",
+  "classPrefix": "ws",
+  "allowedThemes": ["sap_horizon", "sap_horizon_dark", "sap_horizon_hcb", "sap_horizon_hcw"],
+  "customerTheme": "customer_horizon",
+  "feTemplates": {
+    "Worklist": "sap.fe.templates.ListReport",
+    "CaseReview": "sap.fe.templates.ObjectPage",
+    "ConfirmationQueue": "sap.fe.templates.ListReport",
+    "ConfirmationDetail": "sap.fe.templates.ObjectPage",
+    "RubricList": "sap.fe.templates.ListReport",
+    "RubricDetail": "sap.fe.templates.ObjectPage",
+    "AuditList": "sap.fe.templates.ListReport"
+  },
+  "requireFlexibleColumnLayout": true,
+  "aiActionKeyPrefix": "aiAction",
+  "aiLabelForbiddenWords": ["AI", "KI"],
+  "terminology": { "vendor": "supplier", "Kreditor": "Lieferant" },
+  "confirmComponentPattern": "ActionConfirmation",
+  "aiWebcWrapperPath": "control/ai/"
+}

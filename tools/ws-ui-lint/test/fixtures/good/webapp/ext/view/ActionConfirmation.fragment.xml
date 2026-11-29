@@ -1,0 +1,17 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Dialog title="{i18n>confirmTitle}">
+    <VBox class="sapUiSmallMargin">
+      <Title id="actionName" text="{action>/name}"/>
+      <Text id="actionSystem" text="{action>/system}"/>
+      <Text id="actionObject" text="{action>/object}"/>
+      <Text id="actionActor" text="{action>/actor}"/>
+      <Text id="actionChange" text="{action>/change}"/>
+      <Text id="actionEffect" text="{action>/effect}"/>
+    </VBox>
+    <buttons>
+      <Button id="actionCancel" text="{i18n>cancel}" press=".onCancel"/>
+      <Button id="actionEdit" text="{i18n>edit}" press=".onEdit"/>
+      <Button id="actionConfirm" text="{i18n>confirm}" type="Emphasized" press=".onConfirm"/>
+    </buttons>
+  </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Prototype: verify (lint and guardrails)", "type": "shell", "command": "npm run verify", "group": "test", "problemMatcher": ["$eslint-stylish"] },
+    { "label": "Prototype: verify with UI check (app must be running)", "type": "shell", "command": "npm run verify:ui", "group": "test", "problemMatcher": [] },
+    { "label": "Prototype: review summary", "type": "shell", "command": "npm run review", "problemMatcher": [] }
+  ]
+}

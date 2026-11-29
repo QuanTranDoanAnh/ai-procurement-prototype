@@ -1,0 +1,109 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run lint *)",
+      "Bash(npm run lint)",
+      "Bash(npm run lint:all)",
+      "Bash(npm run lint:css)",
+      "Bash(npm run lint:ui5)",
+      "Bash(npm run verify)",
+      "Bash(npm run verify:ui)",
+      "Bash(npm run ui:check *)",
+      "Bash(npm run ui:check)",
+      "Bash(npm run status)",
+      "Bash(npm start)",
+      "Bash(npm test *)",
+      "Bash(npm test)",
+      "Bash(node scripts/status.mjs *)",
+      "Bash(node scripts/verify.mjs *)",
+      "Bash(node scripts/check-guardrails.mjs)",
+      "Bash(npx cds *)",
+      "Bash(git status *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git diff)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(node scripts/branch.mjs *)",
+      "Bash(git branch --show-current)",
+      "Bash(git branch --list *)"
+    ],
+    "deny": [
+      "Edit(/tools/**)",
+      "Edit(/scripts/**)",
+      "Edit(/.claude/**)",
+      "Edit(/docs/standards/**)",
+      "Edit(/docs/brief/**)",
+      "Edit(/docs/slices/**)",
+      "Edit(/docs/process/**)",
+      "Edit(/docs/reference/**)",
+      "Edit(/docs/control/ACCEPTANCE.md)",
+      "Edit(/docs/control/guardrails.json)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/.mcp.json)",
+      "Edit(/eslint.config.mjs)",
+      "Edit(/stylelint.config.mjs)",
+      "Edit(/ui5lint.config.mjs)",
+      "Read(./.env)",
+      "Bash(git push *)",
+      "Bash(git push)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(git tag *)",
+      "Bash(npm run accept *)",
+      "Bash(npm run reject *)",
+      "Bash(node scripts/accept.mjs *)",
+      "Bash(git merge *)",
+      "Bash(git rebase *)",
+      "Bash(git branch -d *)",
+      "Bash(git branch -D *)",
+      "Bash(git branch -m *)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-start.mjs"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.mjs"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/lint-on-edit.mjs"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop-gate.mjs"
+          }
+        ]
+      }
+    ]
+  }
+}

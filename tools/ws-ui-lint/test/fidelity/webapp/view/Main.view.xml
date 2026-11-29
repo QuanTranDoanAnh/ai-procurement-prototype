@@ -1,0 +1,67 @@
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f" xmlns:card="sap.f.cards" xmlns:core="sap.ui.core" height="100%" displayBlock="true">
+  <HBox class="wsWorkspace" renderType="Bare" height="100%">
+    <f:DynamicPage class="wsWorkArea" id="worklistPage">
+      <f:layoutData><FlexItemData growFactor="1" minWidth="0"/></f:layoutData>
+      <f:title>
+        <f:DynamicPageTitle>
+          <f:heading><Title text="Supplier Evaluations"/></f:heading>
+        </f:DynamicPageTitle>
+      </f:title>
+      <f:content>
+        <Table id="cases">
+          <headerToolbar>
+            <OverflowToolbar>
+              <Title text="Cases (3)"/>
+              <ToolbarSpacer/>
+              <Button text="Assign to Me"/>
+              <Button text="Open Case" type="Emphasized"/>
+            </OverflowToolbar>
+          </headerToolbar>
+          <columns>
+            <Column><Text text="Supplier"/></Column>
+            <Column><Text text="Type"/></Column>
+            <Column><Text text="Status"/></Column>
+            <Column hAlign="End"><Text text="Draft Score"/></Column>
+          </columns>
+          <items>
+            <ColumnListItem>
+              <ObjectIdentifier title="Nordwind Metall GmbH" text="100482"/>
+              <Text text="Onboarding"/>
+              <ObjectStatus text="In Review" state="Information"/>
+              <ObjectNumber number="72" unit="of 100"/>
+            </ColumnListItem>
+            <ColumnListItem>
+              <ObjectIdentifier title="Rheintal Logistik AG" text="100517"/>
+              <Text text="Performance"/>
+              <ObjectStatus text="Pending Confirmation" state="Warning" icon="sap-icon://alert"/>
+              <ObjectNumber number="64" unit="of 100"/>
+            </ColumnListItem>
+            <ColumnListItem>
+              <ObjectIdentifier title="Alpenblick Verpackung KG" text="100533"/>
+              <Text text="Onboarding"/>
+              <ObjectStatus text="Finalized" state="Success"/>
+              <ObjectNumber number="88" unit="of 100"/>
+            </ColumnListItem>
+          </items>
+        </Table>
+      </f:content>
+    </f:DynamicPage>
+    <VBox id="conversationPane" class="wsConversationPane" renderType="Bare">
+      <Title text="Assistant" class="sapUiSmallMarginBottom"/>
+      <VBox class="wsConversationMessages" renderType="Bare">
+        <layoutData><FlexItemData growFactor="1"/></layoutData>
+        <f:Card class="sapUiSmallMarginBottom">
+          <f:header><card:Header title="Three criteria are flagged" subtitle="Nordwind Metall GmbH" iconSrc="sap-icon://ai"/></f:header>
+          <f:content>
+            <VBox class="sapUiSmallMargin">
+              <Text text="The information security policy has no certificate attached."/>
+              <ObjectStatus id="aiNotice" text="Created with AI" icon="sap-icon://ai" state="Information" class="sapUiTinyMarginTop"/>
+              <Text text="Source: Workspace case, today 09:12" class="sapUiTinyMarginTop"/>
+            </VBox>
+          </f:content>
+        </f:Card>
+      </VBox>
+      <TextArea id="promptInput" placeholder="Ask a question or say what you want done" width="100%" rows="2" ariaLabelledBy="conversationPane"/>
+    </VBox>
+  </HBox>
+</mvc:View>

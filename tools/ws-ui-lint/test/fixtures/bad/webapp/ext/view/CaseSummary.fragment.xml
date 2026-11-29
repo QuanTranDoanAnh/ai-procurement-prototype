@@ -1,0 +1,17 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core"
+  xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+  <VBox class="caseSummary" width="640px" style="color: red">
+    <Text text="{case>/draftRationale}" app:aiGenerated="true"/>
+    <ObjectStatus state="Error"/>
+    <core:HTML content="{case>/evidenceHtml}"/>
+    <FormattedText htmlText="{case>/supplierAnswer}" app:supplierContent="true"/>
+    <TextArea value="{case>/overrideReason}"/>
+    <Text text="{i18n>missingKey}"/>
+    <OverflowToolbar>
+      <Button text="Draft with AI" app:aiAction="true" type="Emphasized" press=".onDraftReason"/>
+      <Button icon="sap-icon://refresh" press=".onRefresh"/>
+      <Button text="{i18n>approve}" type="Emphasized" press=".onApprove"/>
+    </OverflowToolbar>
+    <Image src="{case>/logo}"/>
+  </VBox>
+</core:FragmentDefinition>

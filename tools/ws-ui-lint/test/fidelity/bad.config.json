@@ -1,0 +1,11 @@
+{
+  "baseUrl": "http://localhost:8766",
+  "projectNamespace": "ws.fid",
+  "cssGlobRoot": "webapp",
+  "customCssBudget": 3,
+  "viewports": [{ "name": "desktop", "width": 1440, "height": 900, "density": "sapUiSizeCompact" }],
+  "screens": [
+    { "name": "bad", "url": "/bad.html", "waitFor": ".sapMTB", "expect": [".sapFDynamicPage"],
+      "conversation": { "pane": "[id$='conversationPane']", "input": "[id$='promptInput']", "card": ".sapFCard", "notice": "[id$='aiNotice']" } }
+  ]
+}

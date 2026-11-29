@@ -1,0 +1,28 @@
+{
+  "name": "supplier-evaluation-workspace-prototype",
+  "version": "0.1.0",
+  "description": "Interactive prototype of the AI Workspace for Supplier Evaluation. Simulated systems, illustrative data.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "lint:css": "stylelint \"app/**/*.css\" --allow-empty-input",
+    "lint:ui5": "node scripts/verify.mjs --only ui5lint",
+    "lint:all": "node scripts/verify.mjs --only guardrails,eslint,stylelint,ui5lint",
+    "ui:check": "node tools/ws-ui-lint/prototype/fidelity-check.mjs",
+    "verify": "node scripts/verify.mjs",
+    "verify:ui": "node scripts/verify.mjs --ui",
+    "status": "node scripts/status.mjs show",
+    "review": "node scripts/review-summary.mjs",
+    "accept": "node scripts/accept.mjs",
+    "reject": "node scripts/accept.mjs --reject"
+  },
+  "devDependencies": {
+    "@ui5/linter": "^1.23.10",
+    "eslint": "^10.16.0",
+    "eslint-plugin-ws-ui": "file:tools/ws-ui-lint",
+    "playwright": "^1.50.0",
+    "stylelint": "^18.1.0"
+  },
+  "engines": { "node": ">=20" }
+}

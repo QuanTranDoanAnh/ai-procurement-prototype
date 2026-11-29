@@ -1,0 +1,39 @@
+{
+  "baseUrl": "http://localhost:4004",
+  "projectNamespace": "ws",
+  "classPrefix": "ws",
+  "cssGlobRoot": "app",
+  "customCssBudget": 80,
+  "maxProjectControlTypes": 6,
+  "requireShell": true,
+  "allowedThemes": [
+    "sap_horizon",
+    "sap_horizon_dark",
+    "sap_horizon_hcb",
+    "sap_horizon_hcw"
+  ],
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900,
+      "density": "sapUiSizeCompact"
+    },
+    {
+      "name": "tablet",
+      "width": 1024,
+      "height": 768
+    }
+  ],
+  "screens": [
+    {
+      "name": "worklist",
+      "url": "/review/webapp/test/flpSandbox.html#SupplierEvaluation-review",
+      "waitFor": ".sapFDynamicPage",
+      "expect": [
+        ".sapFDynamicPage",
+        ".sapUiMdcTable"
+      ]
+    }
+  ]
+}

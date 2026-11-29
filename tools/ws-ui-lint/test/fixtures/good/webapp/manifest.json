@@ -1,0 +1,22 @@
+{
+  "_version": "2.0.0",
+  "sap.app": {
+    "id": "ws.review", "type": "application", "i18n": "i18n/i18n.properties",
+    "crossNavigation": { "inbounds": { "review": { "semanticObject": "SupplierEvaluation", "action": "review", "signature": { "parameters": {}, "additionalParameters": "allowed" } } } }
+  },
+  "sap.ui": { "technology": "UI5", "deviceTypes": { "desktop": true, "tablet": true, "phone": false } },
+  "sap.ui5": {
+    "flexEnabled": true,
+    "dependencies": { "minUI5Version": "1.136.0", "libs": { "sap.fe.templates": {} } },
+    "contentDensities": { "compact": true, "cozy": true },
+    "models": { "i18n": { "type": "sap.ui.model.resource.ResourceModel", "settings": { "bundleName": "ws.review.i18n.i18n", "supportedLocales": ["en", "de"], "fallbackLocale": "en" } } },
+    "routing": {
+      "config": { "routerClass": "sap.f.routing.Router", "flexibleColumnLayout": { "defaultTwoColumnLayoutType": "TwoColumnsMidExpanded" } },
+      "routes": [],
+      "targets": {
+        "Worklist": { "type": "Component", "id": "Worklist", "name": "sap.fe.templates.ListReport" },
+        "CaseReview": { "type": "Component", "id": "CaseReview", "name": "sap.fe.templates.ObjectPage" }
+      }
+    }
+  }
+}

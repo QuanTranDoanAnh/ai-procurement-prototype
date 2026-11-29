@@ -1,0 +1,19 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:wsai="ws.review.control.ai"
+  xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+  <VBox class="sapUiSmallMargin wsCaseSummary">
+    <wsai:AINotice/>
+    <Text text="{case>/draftRationale}" app:aiGenerated="true"/>
+    <ObjectStatus text="{i18n>flagNearPassMark}" state="Warning"/>
+    <Text text="{case>/evidenceText}" app:supplierContent="true"/>
+    <Label text="{i18n>overrideReason}" labelFor="overrideReason"/>
+    <TextArea id="overrideReason" value="{case>/overrideReason}"/>
+    <OverflowToolbar>
+      <Button text="{i18n>aiActionDraftReason}" icon="sap-icon://ai" app:aiAction="true" press=".onDraftReason"/>
+      <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      <Button text="{i18n>approve}" type="Emphasized" press=".onApprove"/>
+    </OverflowToolbar>
+    <Image src="{case>/logo}" decorative="true"/>
+    <!-- eslint-disable-next-line ws-ui/xml-no-fixed-width -- DEV-001 chart needs a fixed canvas -->
+    <VBox width="320px"/>
+  </VBox>
+</core:FragmentDefinition>

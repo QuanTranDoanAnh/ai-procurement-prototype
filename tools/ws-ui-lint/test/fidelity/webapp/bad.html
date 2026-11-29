@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"><title>Bad sample</title>
+<link rel="stylesheet" href="http://127.0.0.1:9/fonts/roboto.css">
+<style>
+.wsBanner { background-color: #ff00aa; color: #123456; font-size: 19px; border: 2px solid #00ff00; }
+.wsLeftPane { width: 60%; }
+#content { font-family: "Comic Sans MS", Verdana, sans-serif; }
+</style>
+<script id="sap-ui-bootstrap" src="resources/sap-ui-core.js" data-sap-ui-theme="sap_fiori_3" data-sap-ui-libs="sap.m" data-sap-ui-async="true" data-sap-ui-compat-version="edge"></script>
+<script>
+sap.ui.require(["sap/ui/core/Core", "sap/ui/core/mvc/XMLView"], function (Core, XMLView) {
+  Core.ready(function () {
+    XMLView.create({ definition:
+      '<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:html="http://www.w3.org/1999/xhtml">' +
+      '<HBox>' +
+      '<VBox id="conversationPane" class="wsLeftPane"><TextArea id="promptInput" value="Ask"/><Text text="Lorem ipsum dolor sit amet"/></VBox>' +
+      '<VBox>' +
+      '<html:div style="color:#e91e63;width:2400px">Hand-made header 🚀 {supplierName}</html:div>' +
+      '<core:HTML content="&lt;p&gt;raw paragraph&lt;/p&gt;"/>' +
+      '<Text text="Status: undefined" class="wsBanner"/>' +
+      '<Toolbar><Button text="Save" type="Emphasized"/><Button text="Send" type="Emphasized"/></Toolbar>' +
+      '</VBox></HBox></mvc:View>'
+    }).then(function (v) { v.placeAt("content"); });
+  });
+});
+</script>
+</head>
+<body class="sapUiBody"><div id="content"></div><div id="loose">Loose text outside UI5</div></body>
+</html>

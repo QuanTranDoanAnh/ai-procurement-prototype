@@ -1,0 +1,9 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Dialog title="{i18n>approve}">
+    <Text id="actionName" text="{action>/name}"/>
+    <buttons>
+      <Button id="actionCancel" text="{i18n>approve}" type="Emphasized" press=".onCancel"/>
+      <Button id="actionConfirm" text="{i18n>approve}" press=".onConfirm"/>
+    </buttons>
+  </Dialog>
+</core:FragmentDefinition>

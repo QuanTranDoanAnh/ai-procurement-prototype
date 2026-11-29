@@ -1,0 +1,10 @@
+node_modules/
+gen/
+dist/
+*.log
+.env
+.DS_Store
+# Machine state of the last verification run. The handover report records the result.
+docs/control/last-verify.json
+# Local Claude Code settings of each person
+.claude/settings.local.json

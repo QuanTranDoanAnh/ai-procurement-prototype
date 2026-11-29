@@ -1,0 +1,89 @@
+{
+  "comment": "Limits that Claude Code must not loosen. Checked by scripts/check-guardrails.mjs on every verify. Protected file: only the project owner changes it.",
+  "fidelity": {
+    "customCssBudgetMax": 80,
+    "maxProjectControlTypesMax": 6,
+    "requireShell": true,
+    "allowedThemes": [
+      "sap_horizon",
+      "sap_horizon_dark",
+      "sap_horizon_hcb",
+      "sap_horizon_hcw"
+    ],
+    "requiredViewports": [
+      "desktop",
+      "tablet"
+    ],
+    "desktopDensity": "sapUiSizeCompact"
+  },
+  "lint": {
+    "minUI5VersionAtLeast": "1.136.0",
+    "locales": [
+      "en",
+      "de"
+    ],
+    "requireFlexibleColumnLayout": true,
+    "classPrefix": "ws",
+    "minFeTemplates": 2
+  },
+  "requiredScreens": {
+    "S0": [
+      "worklist"
+    ],
+    "S1": [
+      "worklist"
+    ],
+    "S2": [
+      "case-review",
+      "case-evidence"
+    ],
+    "S3": [
+      "confirmation-queue",
+      "confirmation-detail"
+    ],
+    "S4": [
+      "conversation",
+      "action-confirmation"
+    ],
+    "S5": []
+  },
+  "requiredScripts": {
+    "lint": "eslint .",
+    "lint:all": "node scripts/verify.mjs --only guardrails,eslint,stylelint,ui5lint",
+    "ui:check": "node tools/ws-ui-lint/prototype/fidelity-check.mjs",
+    "verify": "node scripts/verify.mjs",
+    "verify:ui": "node scripts/verify.mjs --ui"
+  },
+  "protectedPaths": [
+    "tools/",
+    "scripts/",
+    ".claude/",
+    "docs/standards/",
+    "docs/brief/",
+    "docs/slices/",
+    "docs/process/",
+    "docs/reference/",
+    "docs/control/ACCEPTANCE.md",
+    "docs/control/guardrails.json",
+    "CLAUDE.md",
+    ".mcp.json",
+    "eslint.config.mjs",
+    "stylelint.config.mjs",
+    "ui5lint.config.mjs"
+  ],
+  "codeRoots": [
+    "app",
+    "srv",
+    "db",
+    "test"
+  ],
+  "maxFixAttempts": 3,
+  "scriptManagedFiles": [
+    "docs/control/status.json",
+    "docs/control/last-verify.json"
+  ],
+  "git": {
+    "defaultBranch": "main",
+    "branchConvention": "<feature|docs>/YYYYMMDD_NN_<summary>"
+  }
+}

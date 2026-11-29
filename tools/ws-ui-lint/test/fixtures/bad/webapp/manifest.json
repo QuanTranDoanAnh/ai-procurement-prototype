@@ -1,0 +1,13 @@
+{
+  "sap.app": { "id": "ws.review", "type": "application" },
+  "sap.ui": { "technology": "UI5", "deviceTypes": { "desktop": true, "tablet": false } },
+  "sap.ui5": {
+    "dependencies": { "minUI5Version": "1.108.0" },
+    "contentDensities": { "compact": true, "cozy": false },
+    "models": { "i18n": { "type": "sap.ui.model.resource.ResourceModel", "settings": { "bundleName": "ws.review.i18n.i18n", "supportedLocales": ["en"] } } },
+    "routing": {
+      "config": {},
+      "targets": { "Worklist": { "type": "XML", "id": "Worklist", "name": "ws.review.view.Worklist" } }
+    }
+  }
+}
