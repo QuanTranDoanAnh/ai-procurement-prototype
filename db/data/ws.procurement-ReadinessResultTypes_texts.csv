@@ -1,0 +1,5 @@
+locale;code;name
+de;MET;Erfüllt
+de;GAP_MISSING;Lücke: fehlt
+de;GAP_IN_PROGRESS;Lücke: in Bearbeitung
+de;GAP_EXPIRED;Lücke: abgelaufen

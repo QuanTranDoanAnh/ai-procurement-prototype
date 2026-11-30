@@ -1,0 +1,5 @@
+code;name
+NONE;No exception requested
+REQUESTED;Exception requested
+CONFIRMED;Exception confirmed
+REJECTED;Exception rejected

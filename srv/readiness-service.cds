@@ -4,10 +4,54 @@ using {ws.procurement as db} from '../db/schema';
 @requires: 'authenticated-user'
 service ReadinessService @(path: '/odata/v4/readiness') {
 
+  // Orders are edited, never created or deleted (review of S0)
   @odata.draft.enabled
-  entity PurchaseOrders         as projection on db.PurchaseOrders;
+  @Capabilities: {
+    InsertRestrictions.Insertable: false,
+    DeleteRestrictions.Deletable : false
+  }
+  entity PurchaseOrders         as projection on db.PurchaseOrders {
+        *,
+        // Texts in the language of the request, computed when read (srv/readiness-service.js)
+        virtual null as readinessText : String(40),
+        virtual null as warningText   : String(600),
+        virtual null as noRulesText   : String(300)
+      };
 
+  // Only the product group of an item can be changed; items are not added or removed
+  @Capabilities: {
+    InsertRestrictions.Insertable: false,
+    DeleteRestrictions.Deletable : false
+  }
   entity PurchaseOrderItems     as projection on db.PurchaseOrderItems;
+
+  // Written by the service from the readiness check only
+  @readonly
+  entity ReadinessResults       as projection on db.ReadinessResults {
+        *,
+        virtual null as stateText : String(120)
+      } actions {
+        /** Says what the real solution would open in SAP Ariba; changes nothing (simulated) */
+        action openInAriba();
+      };
+
+  @readonly
+  entity ReadinessStatuses      as projection on db.ReadinessStatuses;
+
+  @readonly
+  entity ReadinessResultTypes   as projection on db.ReadinessResultTypes;
+
+  @readonly
+  entity ExceptionStates        as projection on db.ExceptionStates;
+
+  @readonly
+  entity SlpStates              as projection on db.SlpStates;
+
+  @readonly
+  entity SupplierStatuses       as projection on db.SupplierStatuses;
+
+  @readonly
+  entity HistoryEvents          as projection on db.HistoryEvents;
 
   @readonly
   entity Suppliers              as projection on db.Suppliers;
