@@ -105,3 +105,21 @@ Next:
 
 Gates: verify not run, verify:ui not run
 Open: DEF-001
+
+## 2026-11-30 S1 Purchase order with qualification readiness: built, before verification
+
+Done:
+- DEF-001 fixed (D-021, approved): first load 3.0 s / 93 requests instead of 32.7 s / 1,815; `verify:ui` 25 s instead of 72 s for one screen.
+- Readiness check `srv/readiness/check.js` with 25 tests; stored results and summary (D-022); recalculation in the draft, save with warning and history, create and delete refused (D-025); "Open in SAP Ariba (simulated)".
+- Order app: list with the four filters and the readiness column; order page with warning strip (D-023), header, sections General Information, Items, Qualification Readiness, History; requirement detail in the third column (D-024). Texts in English and German.
+- Screens `orders-list`, `orders-list-filtered`, `order-readiness`, `order-requirement`, `order-complete` registered; `npm run verify:ui` passes (0 errors).
+- Three leftover server processes ended with the project owner's consent (PIDs 36340, 22652, 5032); they took port 4004 after file changes and caused PF-C09 and stale results. Stopping a background `npm start` leaves its server child running; it has to be ended as well before a new start.
+
+In progress:
+- Nothing.
+
+Next:
+- `/slice-verify`, then `/slice-handover`.
+
+Gates: verify pass, verify:ui pass
+Open: none new

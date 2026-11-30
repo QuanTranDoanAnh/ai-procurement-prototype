@@ -18,7 +18,8 @@
     "ws.orders": {
       "feTemplates": {
         "PurchaseOrderList": "sap.fe.templates.ListReport",
-        "PurchaseOrderPage": "sap.fe.templates.ObjectPage"
+        "PurchaseOrderPage": "sap.fe.templates.ObjectPage",
+        "RequirementResultPage": "sap.fe.templates.ObjectPage"
       },
       "flexibleColumnLayout": true
     },

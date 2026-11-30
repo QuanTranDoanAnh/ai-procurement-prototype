@@ -26,7 +26,7 @@ function readinessText(order, locale) {
 
 export default class ReadinessService extends cds.ApplicationService {
   init() {
-    const { PurchaseOrders, PurchaseOrderItems, ReadinessResults } = this.entities;
+    const { PurchaseOrders, PurchaseOrderItems, ReadinessResults, HistoryEntries } = this.entities;
 
     // Name of the signed-in user, from the mock users in package.json (cds.requires.auth.users)
     this.on("currentUser", (req) => ({
@@ -130,6 +130,25 @@ export default class ReadinessService extends cds.ApplicationService {
     };
     this.after("READ", ReadinessResults, addStateText);
     this.after("READ", ReadinessResults.drafts, addStateText);
+
+    // History detail: check runs store "<status> <open gaps>", warnings and saves the open gaps
+    this.after("READ", HistoryEntries, async (rows, req) => {
+      if (!wanted(req, "detailText")) return;
+
+      for (const r of [rows].flat().filter(Boolean)) {
+        const row = await stored(r, HistoryEntries, { ID: r.ID }, ["event_code", "detail"], req);
+        if (row.detail == null) continue;
+        const [first, second] = String(row.detail).split(" ");
+        if (row.event_code === "CHECK_RUN" && second !== undefined) {
+          const o = { readinessStatus_code: first, openGapCount: Number(second) };
+          r.detailText = readinessText(o, req.locale) ?? (await statusName(o, req.locale));
+        } else if (["WARNING_ISSUED", "ORDER_SAVED"].includes(row.event_code) && /^\d+$/.test(row.detail)) {
+          r.detailText = readinessText({ readinessStatus_code: "GAPS", openGapCount: Number(row.detail) }, req.locale);
+        } else {
+          r.detailText = row.detail;
+        }
+      }
+    });
 
     // Recalculate in the draft: when editing starts and when an item changes (rule "Recalculate")
     this.after("EDIT", PurchaseOrders, async (result) => {

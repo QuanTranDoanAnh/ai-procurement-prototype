@@ -66,7 +66,14 @@ service ReadinessService @(path: '/odata/v4/readiness') {
   entity ExceptionRequests      as projection on db.ExceptionRequests;
 
   @readonly
-  entity HistoryEntries         as projection on db.HistoryEntries;
+  entity HistoryEntries         as projection on db.HistoryEntries {
+        *,
+        // The detail in the language of the request, for example "2 gaps" for a check run. Based on
+        // the stored detail rather than virtual: CAP leaves a virtual element without a value out of
+        // the response, and SAP Fiori elements then logs an error for the missing property.
+        // srv/readiness-service.js replaces the value when it is read.
+        detail as detailText : String(200)
+      };
 
   // Rules are read-only (architecture section 4.1)
   @readonly

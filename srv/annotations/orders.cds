@@ -1,28 +1,105 @@
 using ReadinessService as service from '../readiness-service';
 
-// Default content of the app "Purchase Orders (simulated)". Columns, filters and the
-// content of the order page are built in slice S1.
+// App "Purchase Orders (simulated)": list, order page and requirement detail (slice S1).
+// Readiness values are rule results: "Determined by Rule", rule version and time of the data;
+// no AI notice. Gaps use the critical state with text, never the error state.
+
+// ---------------------------------------------------------------------------
+// Purchase order
+// ---------------------------------------------------------------------------
 
 annotate service.PurchaseOrders with {
-  orderNumber     @title: '{i18n>OrderNumber}';
-  supplier        @title: '{i18n>Supplier}'  @Common: {
+  orderNumber          @title: '{i18n>OrderNumber}'  @readonly;
+  supplier             @title: '{i18n>Supplier}'  @readonly  @Common: {
     Text           : supplier.name,
-    TextArrangement: #TextFirst
+    TextArrangement: #TextFirst,
+    ValueList      : {
+      CollectionPath: 'Suppliers',
+      Parameters    : [
+        {
+          $Type            : 'Common.ValueListParameterInOut',
+          LocalDataProperty: supplier_supplierNumber,
+          ValueListProperty: 'supplierNumber'
+        },
+        {
+          $Type            : 'Common.ValueListParameterDisplayOnly',
+          ValueListProperty: 'name'
+        }
+      ]
+    }
   };
-  purchasingGroup @title: '{i18n>PurchasingGroup}';
-  orderDate       @title: '{i18n>OrderDate}';
-  netValue        @title: '{i18n>NetValue}'  @Measures.ISOCurrency: currency_code;
-  createdBy       @title: '{i18n>CreatedBy}';
-  savedAt         @title: '{i18n>SavedAt}';
+  purchasingGroup      @title: '{i18n>PurchasingGroup}'  @readonly;
+  orderDate            @title: '{i18n>OrderDate}'  @readonly;
+  netValue             @title: '{i18n>NetValue}'  @readonly  @Measures.ISOCurrency: currency_code;
+  currency             @readonly;
+  createdBy            @title: '{i18n>CreatedBy}'  @readonly;
+  savedAt              @title: '{i18n>SavedAt}'  @readonly;
+  productGroup         @title: '{i18n>ProductGroup}'  @readonly  @Common: {
+    Text                    : productGroup.name,
+    TextArrangement         : #TextOnly,
+    ValueListWithFixedValues: true,
+    ValueList               : {
+      CollectionPath: 'ProductGroups',
+      Parameters    : [{
+        $Type            : 'Common.ValueListParameterInOut',
+        LocalDataProperty: productGroup_code,
+        ValueListProperty: 'code'
+      }]
+    }
+  };
+  readinessStatus      @title: '{i18n>QualificationReadiness}'  @readonly  @Common: {
+    Text                    : readinessText,
+    TextArrangement         : #TextOnly,
+    ValueListWithFixedValues: true,
+    ValueList               : {
+      CollectionPath: 'ReadinessStatuses',
+      Parameters    : [{
+        $Type            : 'Common.ValueListParameterInOut',
+        LocalDataProperty: readinessStatus_code,
+        ValueListProperty: 'code'
+      }]
+    }
+  };
+  readinessText        @title: '{i18n>QualificationReadiness}'  @Core.Computed;
+  warningText          @Core.Computed  @UI.Hidden;
+  noRulesText          @title: '{i18n>NoRules}'  @Core.Computed;
+  openGapCount         @readonly  @UI.Hidden;
+  requirementCount     @readonly  @UI.Hidden;
+  readinessCriticality @readonly  @UI.Hidden;
+  readinessRuleVersion @title: '{i18n>RuleVersion}'  @readonly;
+  readinessDataAt      @title: '{i18n>SlpDataAt}'  @readonly;
 };
 
 annotate service.PurchaseOrders with @(
-  UI.HeaderInfo: {
+  Common.SemanticKey   : [orderNumber],
+  // Changing an item recalculates the readiness in the draft (architecture section 4.1, "Recalculate")
+  Common.SideEffects #Items: {
+    SourceEntities  : [items],
+    TargetProperties: [
+      'readinessStatus_code',
+      'readinessText',
+      'readinessCriticality',
+      'openGapCount',
+      'requirementCount',
+      'warningText',
+      'noRulesText',
+      'productGroup_code',
+      'readinessDataAt'
+    ],
+    TargetEntities  : [readinessResults]
+  },
+  UI.HeaderInfo        : {
     TypeName      : '{i18n>PurchaseOrder}',
     TypeNamePlural: '{i18n>PurchaseOrders}',
     Title         : {Value: orderNumber},
     Description   : {Value: supplier.name}
   },
+  UI.SelectionFields   : [
+    supplier_supplierNumber,
+    productGroup_code,
+    readinessStatus_code,
+    orderDate
+  ],
   UI.PresentationVariant: {
     SortOrder     : [{
       Property  : orderDate,
@@ -30,36 +107,379 @@ annotate service.PurchaseOrders with @(
     }],
     Visualizations: ['@UI.LineItem']
   },
-  UI.LineItem  : [
+  UI.LineItem          : [
     {Value: orderNumber},
     {
       Value               : supplier_supplierNumber,
-      @HTML5.CssDefaults: {width: '24rem'}
+      @HTML5.CssDefaults: {width: '22rem'}
     },
+    {
+      Value               : productGroup_code,
+      @HTML5.CssDefaults: {width: '14rem'}
+    },
+    {Value: netValue},
     {
       Value               : orderDate,
       @HTML5.CssDefaults: {width: '9rem'}
     },
-    {Value: netValue},
-    {Value: createdBy}
+    {
+      Value                    : readinessStatus_code,
+      Criticality              : readinessCriticality,
+      CriticalityRepresentation: #WithIcon,
+      @HTML5.CssDefaults       : {width: '13rem'}
+    }
   ],
-  UI.Facets    : [{
-    $Type : 'UI.ReferenceFacet',
-    ID    : 'GeneralData',
-    Label : '{i18n>GeneralData}',
-    Target: '@UI.FieldGroup#GeneralData'
-  }],
+  UI.DataPoint #Readiness: {
+    Value      : readinessStatus_code,
+    Title      : '{i18n>QualificationReadiness}',
+    Criticality: readinessCriticality
+  },
+  UI.DataPoint #NetValue : {
+    Value: netValue,
+    Title: '{i18n>NetValue}'
+  },
+  UI.FieldGroup #HeaderSupplier: {Data: [
+    {Value: supplier_supplierNumber},
+    {
+      Value: supplier.qualificationStatus_code,
+      Label: '{i18n>ExistingQualificationStatus}'
+    }
+  ]},
+  UI.HeaderFacets      : [
+    {
+      $Type : 'UI.ReferenceFacet',
+      ID    : 'HeaderSupplier',
+      Target: '@UI.FieldGroup#HeaderSupplier'
+    },
+    {
+      $Type : 'UI.ReferenceFacet',
+      ID    : 'HeaderNetValue',
+      Target: '@UI.DataPoint#NetValue'
+    },
+    {
+      $Type : 'UI.ReferenceFacet',
+      ID    : 'HeaderReadiness',
+      Target: '@UI.DataPoint#Readiness'
+    }
+  ],
+  UI.Facets            : [
+    {
+      $Type : 'UI.ReferenceFacet',
+      ID    : 'GeneralData',
+      Label : '{i18n>GeneralData}',
+      Target: '@UI.FieldGroup#GeneralData'
+    },
+    {
+      $Type : 'UI.ReferenceFacet',
+      ID    : 'Items',
+      Label : '{i18n>Items}',
+      Target: 'items/@UI.LineItem'
+    },
+    {
+      $Type : 'UI.CollectionFacet',
+      ID    : 'Readiness',
+      Label : '{i18n>QualificationReadiness}',
+      Facets: [
+        {
+          $Type : 'UI.ReferenceFacet',
+          ID    : 'ReadinessResults',
+          Label : '{i18n>Requirements}',
+          Target: 'readinessResults/@UI.LineItem'
+        },
+        {
+          $Type : 'UI.ReferenceFacet',
+          ID    : 'ReadinessSource',
+          Label : '{i18n>DeterminedByRule}',
+          Target: '@UI.FieldGroup#ReadinessSource'
+        }
+      ]
+    },
+    {
+      $Type : 'UI.ReferenceFacet',
+      ID    : 'History',
+      Label : '{i18n>History}',
+      Target: 'history/@UI.LineItem'
+    }
+  ],
   UI.FieldGroup #GeneralData: {Data: [
     {Value: orderNumber},
     {Value: supplier_supplierNumber},
     {Value: purchasingGroup},
     {Value: orderDate},
     {Value: netValue},
-    {Value: createdBy}
+    {Value: createdBy},
+    {Value: savedAt}
+  ]},
+  UI.FieldGroup #ReadinessSource: {Data: [
+    {Value: readinessRuleVersion},
+    {Value: readinessDataAt},
+    {
+      Value        : noRulesText,
+      ![@UI.Hidden]: (noRulesText is null)
+    }
   ]}
 );
 
-annotate service.Suppliers with {
-  supplierNumber @title: '{i18n>SupplierNumber}'  @Common.Text: name;
-  name           @title: '{i18n>SupplierName}';
+// ---------------------------------------------------------------------------
+// Items: only the product group can be changed
+// ---------------------------------------------------------------------------
+
+annotate service.PurchaseOrderItems with {
+  itemNumber   @title: '{i18n>ItemNumber}'  @readonly;
+  shortText    @title: '{i18n>ShortText}'  @readonly;
+  productGroup @title: '{i18n>ProductGroup}'  @Common: {
+    Text                    : productGroup.name,
+    TextArrangement         : #TextOnly,
+    ValueListWithFixedValues: true,
+    ValueList               : {
+      CollectionPath: 'ProductGroups',
+      Parameters    : [{
+        $Type            : 'Common.ValueListParameterInOut',
+        LocalDataProperty: productGroup_code,
+        ValueListProperty: 'code'
+      }]
+    }
+  };
+  quantity     @title: '{i18n>Quantity}'  @readonly  @Measures.Unit: unit;
+  unit         @title: '{i18n>Unit}'  @readonly;
+  netPrice     @title: '{i18n>NetPrice}'  @readonly  @Measures.ISOCurrency: order.currency_code;
 };
+
+annotate service.PurchaseOrderItems with @(UI.LineItem: [
+  {Value: itemNumber},
+  {Value: shortText},
+  {
+    Value            : productGroup_code,
+    ![@UI.Importance]: #High
+  },
+  {
+    Value          : quantity,
+    ![@UI.Importance]: #Medium
+  },
+  {
+    Value          : netPrice,
+    ![@UI.Importance]: #Medium
+  }
+]);
+
+// ---------------------------------------------------------------------------
+// Readiness results: section of the order and requirement detail (third column)
+// ---------------------------------------------------------------------------
+
+annotate service.ReadinessResults with {
+  requirement      @title: '{i18n>Requirement}'  @Common: {
+    Text           : requirement.name,
+    TextArrangement: #TextOnly
+  };
+  productGroup     @title: '{i18n>ProductGroup}'  @Common: {
+    Text           : productGroup.name,
+    TextArrangement: #TextOnly
+  };
+  ruleVersion      @title: '{i18n>RuleVersion}';
+  workbookRow      @title: '{i18n>WorkbookRow}';
+  slpState         @title: '{i18n>SlpState}'  @Common: {
+    Text           : slpState.name,
+    TextArrangement: #TextOnly
+  };
+  stateText        @title: '{i18n>SlpState}'  @Core.Computed;
+  stateSince       @title: '{i18n>StateSince}';
+  validTo          @title: '{i18n>ValidTo}';
+  daysInState      @UI.Hidden;
+  result           @title: '{i18n>Result}'  @Common: {
+    Text           : result.name,
+    TextArrangement: #TextOnly
+  };
+  isGap            @UI.Hidden;
+  criticality      @UI.Hidden;
+  exceptionState   @title: '{i18n>Exception}'  @Common: {
+    Text           : exceptionState.name,
+    TextArrangement: #TextOnly
+  };
+  exceptionRequest @title: '{i18n>ExceptionRequest}';
+};
+
+annotate service.ReadinessResults with @(
+  UI.HeaderInfo        : {
+    TypeName      : '{i18n>Requirement}',
+    TypeNamePlural: '{i18n>Requirements}',
+    Title         : {Value: requirement.name},
+    Description   : {Value: result.name}
+  },
+  UI.PresentationVariant: {
+    SortOrder     : [{Property: workbookRow}],
+    Visualizations: ['@UI.LineItem']
+  },
+  // All six columns are needed for step A3; in a narrow column they move under the row (pop-in)
+  // instead of being hidden, because every column has high importance.
+  UI.LineItem          : [
+    {
+      Value              : requirement_code,
+      ![@UI.Importance]  : #High,
+      ![@HTML5.CssDefaults]: {width: '13rem'}
+    },
+    {
+      Value              : requirement.type_code,
+      Label              : '{i18n>RequirementType}',
+      ![@UI.Importance]  : #High,
+      ![@HTML5.CssDefaults]: {width: '9rem'}
+    },
+    {
+      Value              : requirement.owningFunction_code,
+      Label              : '{i18n>OwningFunction}',
+      ![@UI.Importance]  : #High,
+      ![@HTML5.CssDefaults]: {width: '7rem'}
+    },
+    {
+      Value              : slpState_code,
+      ![@UI.Importance]  : #High,
+      ![@HTML5.CssDefaults]: {width: '11rem'}
+    },
+    {
+      Value                    : result_code,
+      Criticality              : criticality,
+      CriticalityRepresentation: #WithIcon,
+      ![@UI.Importance]        : #High,
+      ![@HTML5.CssDefaults]    : {width: '9rem'}
+    },
+    {
+      Value              : exceptionState_code,
+      ![@UI.Importance]  : #High,
+      ![@HTML5.CssDefaults]: {width: '9rem'}
+    }
+  ],
+  UI.DataPoint #Result : {
+    Value      : result_code,
+    Title      : '{i18n>Result}',
+    Criticality: criticality
+  },
+  UI.HeaderFacets      : [{
+    $Type : 'UI.ReferenceFacet',
+    ID    : 'HeaderResult',
+    Target: '@UI.DataPoint#Result'
+  }],
+  UI.Facets            : [
+    {
+      $Type : 'UI.ReferenceFacet',
+      ID    : 'Rule',
+      Label : '{i18n>Rule}',
+      Target: '@UI.FieldGroup#Rule'
+    },
+    {
+      $Type : 'UI.ReferenceFacet',
+      ID    : 'State',
+      Label : '{i18n>StateForSupplier}',
+      Target: '@UI.FieldGroup#State'
+    },
+    {
+      $Type : 'UI.ReferenceFacet',
+      ID    : 'Exception',
+      Label : '{i18n>Exception}',
+      Target: '@UI.FieldGroup#Exception'
+    }
+  ],
+  UI.FieldGroup #Rule  : {Data: [
+    {Value: productGroup_code},
+    {Value: requirement_code},
+    {Value: workbookRow},
+    {Value: ruleVersion}
+  ]},
+  UI.FieldGroup #State : {Data: [
+    {Value: stateText},
+    {Value: stateSince},
+    {Value: validTo},
+    {
+      $Type : 'UI.DataFieldForAction',
+      Action: 'ReadinessService.openInAriba',
+      Label : '{i18n>OpenInAriba}'
+    }
+  ]},
+  UI.FieldGroup #Exception: {Data: [
+    {Value: exceptionState_code},
+    {Value: exceptionRequest_requestNumber},
+    {
+      Value: exceptionRequest.decidedBy,
+      Label: '{i18n>DecidedBy}'
+    },
+    {
+      Value: exceptionRequest.decidedAt,
+      Label: '{i18n>DecidedAt}'
+    },
+    {
+      Value: exceptionRequest.condition,
+      Label: '{i18n>Condition}'
+    }
+  ]}
+);
+
+// ---------------------------------------------------------------------------
+// Code lists and related entities
+// ---------------------------------------------------------------------------
+
+annotate service.Requirements with {
+  code           @title: '{i18n>Requirement}'  @Common.Text: name  @Common.TextArrangement: #TextOnly;
+  type           @title: '{i18n>RequirementType}'  @Common: {
+    Text           : type.name,
+    TextArrangement: #TextOnly
+  };
+  owningFunction @title: '{i18n>OwningFunction}'  @Common: {
+    Text           : owningFunction.name,
+    TextArrangement: #TextOnly
+  };
+};
+
+annotate service.Suppliers with {
+  supplierNumber      @title: '{i18n>SupplierNumber}'  @Common.Text: name;
+  name                @title: '{i18n>SupplierName}';
+  qualificationStatus @title: '{i18n>ExistingQualificationStatus}'  @Common: {
+    Text           : qualificationStatus.name,
+    TextArrangement: #TextOnly
+  };
+};
+
+annotate service.ProductGroups with {
+  code @title: '{i18n>ProductGroup}'  @Common.Text: name  @Common.TextArrangement: #TextOnly;
+  name @title: '{i18n>Name}';
+};
+
+annotate service.ReadinessStatuses with {
+  code @title: '{i18n>QualificationReadiness}'  @Common.Text: name  @Common.TextArrangement: #TextOnly;
+};
+
+// ---------------------------------------------------------------------------
+// History of the order: a read-only list
+// ---------------------------------------------------------------------------
+
+annotate service.HistoryEntries with {
+  time       @title: '{i18n>Time}';
+  person     @title: '{i18n>Person}';
+  event      @title: '{i18n>Event}'  @Common: {
+    Text           : event.name,
+    TextArrangement: #TextOnly
+  };
+  detailText @title: '{i18n>Detail}'  @Core.Computed;
+};
+
+annotate service.HistoryEntries with @(
+  UI.PresentationVariant: {
+    SortOrder     : [{
+      Property  : time,
+      Descending: true
+    }],
+    Visualizations: ['@UI.LineItem']
+  },
+  UI.LineItem           : [
+    {Value: time},
+    {
+      Value            : event_code,
+      ![@UI.Importance]: #High
+    },
+    {
+      Value          : person,
+      ![@UI.Importance]: #Medium
+    },
+    {
+      Value          : detailText,
+      ![@UI.Importance]: #Medium
+    }
+  ]
+);
