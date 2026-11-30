@@ -327,7 +327,7 @@ annotate service.ReadinessResults with @(
       Value              : requirement.owningFunction_code,
       Label              : '{i18n>OwningFunction}',
       ![@UI.Importance]  : #High,
-      ![@HTML5.CssDefaults]: {width: '7rem'}
+      ![@HTML5.CssDefaults]: {width: '9rem'}
     },
     {
       Value              : slpState_code,
