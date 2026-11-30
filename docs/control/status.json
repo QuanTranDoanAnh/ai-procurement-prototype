@@ -4,7 +4,7 @@
     {
       "id": "S0",
       "title": "Walking skeleton",
-      "state": "ready_for_review",
+      "state": "accepted",
       "started": "2026-11-29T12:23:51.037Z",
       "branch": "feature/20261129_01_s0-walking-skeleton",
       "readyAt": "2026-11-29T23:39:41.937Z"
