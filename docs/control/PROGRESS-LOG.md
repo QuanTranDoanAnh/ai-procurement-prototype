@@ -123,3 +123,19 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: none new
+
+## 2026-11-30 S1 Purchase order with qualification readiness: verified and handed over
+
+Done:
+- `/slice-verify`: S1-01 to S1-11 met (A13 and A16 checked with scripted browser runs, German checked).
+- Visual review in three rounds; rounds 1 and 2 fixed (columns, header status, state with days, date filter, quantities, exception section, separate section screens). Remaining: DEF-002 / Q-004 (three-column layout), DEF-003 (standard rendering of SAP Fiori elements).
+- Handover report `docs/control/handovers/S1.md`.
+
+In progress:
+- Nothing.
+
+Next:
+- Review of S1 by the project owner; answer to Q-004.
+
+Gates: verify pass, verify:ui pass
+Open: DEF-002, DEF-003, Q-004

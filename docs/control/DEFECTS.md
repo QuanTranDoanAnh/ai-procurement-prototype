@@ -10,6 +10,7 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 |---|---|---|---|---|---|
 | DEF-001 | First load of the launchpad and the order page is slow: about 2,000 requests and about 30 s until the order page shows its content | S0 | Claude Code | fixed | 2026-11-30 |
 | DEF-002 | Screen order-requirement (step A4): with three columns the order column is about 340 px wide; after the detail opens its anchor bar marks "Items" and a sticky header of the items table shows under it | S1 | ui-reviewer | open | 2026-11-30 |
+| DEF-003 | Visual review of S1, round 3, findings not fixed: focus rings and the "Ctrl+E" hint left by SAP Fiori elements and the shell after navigation; table title "Requirements (n)" as large as the section title, with the card inset of a subsection table; amount and unit far apart in pop-in rows; the header expand chevron on the edge of the message strip; supplier names wrapping in the list | S1 | ui-reviewer | open | 2026-11-30 |
 
 ## DEF-001
 
@@ -34,3 +35,9 @@ Found by: visual review of S1, rounds 1 and 2 (`order-requirement`, desktop and 
 Steps: open order 4500018731, choose the anchor "Qualification Readiness", select the row "HSE questionnaire".
 
 Tried: `ThreeColumnsMidExpanded`, `limitFCLToTwoColumns`, `ThreeColumnsEndExpanded` (see Q-004 and D-024). Each solves one column at the cost of the other. Stopped after three attempts; question Q-004 asks the project owner to choose.
+
+## DEF-003
+
+Found by: visual review of S1, round 3 (all seven screens).
+
+These come from the standard rendering of SAP Fiori elements 1.136 and the shell, not from annotations of this app: the focus is set by the framework after navigation (shell title, Edit with its keyboard hint, Share, table search after the check's Tab step); a table in a section with two subsections gets its own title and card; pop-in rows place the unit after a gap; the expand chevron of a snapped header sits on its lower edge. Changing them would need custom CSS on SAP classes or overriding SAP controls, which CLAUDE.md rule 2 and UI-THM-04 do not allow. Proposed: the project owner decides in the review of S1 whether any of them must be addressed, and how.
