@@ -8,7 +8,7 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 
 | ID | Title | Slice | Found by | Status | Date |
 |---|---|---|---|---|---|
-| DEF-001 | First load of the launchpad and the order page is slow: about 2,000 requests and about 30 s until the order page shows its content | S0 | Claude Code | deferred | 2026-11-30 |
+| DEF-001 | First load of the launchpad and the order page is slow: about 2,000 requests and about 30 s until the order page shows its content | S0 | Claude Code | open | 2026-11-30 |
 
 ## DEF-001
 
@@ -19,3 +19,7 @@ Cause: SAPUI5 is served from the npm framework packages by the UI5 tooling (D-01
 Not tried yet. Options for slice S5 (demo hardening): build the SAPUI5 bundles locally with the UI5 tooling (`ui5 build` with framework bundles, served from the same host), or warm the browser cache before the demo. The project owner decides when this is scheduled. It does not block an S0 acceptance criterion.
 
 Status change of 30 November 2026: the project owner deferred DEF-001 to slice S5 (performance of the first load; the bundling of SAPUI5 is decided in S5, once all four apps exist). Entered by Claude Code on the owner's instruction in the working session.
+
+Status change of 30 November 2026: the project owner reversed the deferral in the review of S0. DEF-001 is open again and is the first task of S1: a spike of at most three attempts to serve SAPUI5 1.136.24 locally with preload bundles, within the conditions of D-012.
+
+Spike of 30 November 2026 (S1): solved in the second of three attempts, see D-021 (proposed). First load 32.7 s / 1,815 requests before, 3.0 s / 93 requests after; `npm run verify:ui` 72 s before, 25 s after. Status stays `open` until the project owner approves D-021 and the change is committed.

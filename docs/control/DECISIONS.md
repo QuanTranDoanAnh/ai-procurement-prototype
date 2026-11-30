@@ -28,6 +28,7 @@ A decision that changes the data model, the screen structure, the demo script or
 | D-018 | Texts that people wrote in the seed data (justifications, conditions, reasons of rejection) and item short texts are stored in English only; code lists and requirement names exist in English and German | S0 | made | 2026-11-30 |
 | D-019 | SAP Fiori elements variants are stored in the browser (`LocalStorageConnector`), because there is no layered repository; manifest of `ws.orders` migrated to version 2.0.0 as the UI5 linter requires | S0 | made | 2026-11-30 |
 | D-020 | The launchpad sandbox shows the signed-in user (initials and name) in the shell bar: the mock users carry `firstName` and `lastName` as attributes in `package.json`, `ReadinessService` offers the function `currentUser()`, and `app/launchpad/launchpad.js` passes the result to the sandbox container adapter before the shell boots | S0 | made | 2026-11-30 |
+| D-021 | SAPUI5 1.136.24 is built once with the UI5 tooling into `gen/ui5` (library preloads, `sap-ui-version.json`; `npm run build:ui5`, run by `prestart` when missing) and served by the service under `/ui5/`; each app is built without dependencies into `gen/apps/<app>` and served under `/apps/<app>/`, rebuilt on the next request after a change in its `webapp`. `cds-plugin-ui5` no longer serves anything and is removed. Changes the mechanism of D-012; its conditions 1 to 4 stay met | S1 | approved | 2026-11-30 |
 
 Approvals of 29 November 2026: the project owner confirmed version 2 of the brief and the demo script, including the positions C1 to C7, and the decisions D-001, D-003 and D-007 to D-011. The confirmation was given in the working session in which these documents were prepared, and was entered here on the owner's instruction.
 
@@ -72,3 +73,21 @@ Context: `cds-plugin-ui5` serves the SAPUI5 resources under the mount path of ea
 ## D-020
 
 Context: the visual review of S0 (V1) found the avatar "DU" (the sandbox default user "Default User") although the check signs in as `anna`. The sandbox takes the user from `services.Container.adapter.config` (`sap/ushell/adapters/local/ContainerAdapter.js`), and the launchpad page cannot see who signed in to the service. Options: fixed names per launchpad URL, or ask the service. The service is asked, so the shell shows whoever signed in. The function returns only the id and the names; it reads no data and changes nothing. Test: "returns the name of … as the current user" in `test/seed.test.js`.
+
+## D-021
+
+Context: DEF-001; the project owner asked in the review of S0 for a spike of at most three attempts to serve SAPUI5 1.136.24 locally with preload bundles, within the conditions of D-012. `cds-plugin-ui5` serves the SAPUI5 sources from npm as single files; there are no library preloads, so a first load makes about 2,000 requests.
+
+Attempt 1: framework built with `ui5 build --all` and served from the build in front of the plugin. The library preloads worked (list 1.8 s, 101 requests), but the built `sap-ui-core.js` runs in preload mode and requests `Component-preload.js` of the app, which the plugin does not have (404); with component preload switched off, SAPUI5 requests `changes/flexibility-bundle.json` instead (404, by design in `sap/ui/fl/initial/_internal/connectors/StaticFileConnector.js`). Both are PF-C12 errors. Attempt 2 (this decision): the app is served from its own build as well, which has a real `Component-preload.js`; the build is renewed on the next request after a change of the app, so the served app is never older than its source.
+
+Measured on 30 November 2026, cold browser, desktop:
+
+| | Before (cds-plugin-ui5) | After (D-021) |
+|---|---|---|
+| List, first load | 32.7 s, 1,815 requests | 3.0 s, 93 requests |
+| Order page 4500018731, first load | 28.1 s, 2,000 requests | 2.0 s, 105 requests |
+| `npm run verify:ui` (1 screen, 2 viewports) | 72 s | 25 s |
+
+Costs: the first `npm start` after `npm ci` builds SAPUI5 for about 4 minutes (240 s measured; 400 s with `npx ui5 build`); `gen/ui5` takes about 600 MB on disk (not committed, `gen/` is ignored). The versions stay pinned: SAPUI5 1.136.24 in `app/orders/ui5.yaml`, `@ui5/cli` 4.1.0 (with `@ui5/project`) in `package-lock.json`. Nothing is loaded from another host. `cds-plugin-ui5` 0.17.5 would be removed from `devDependencies`, so D-012 condition 1 ("pin cds-plugin-ui5") no longer applies; the other apps of S3 and S4 are served the same way. The tool version is not changed; the serving mechanism is, which is why this needs approval.
+
+Status change of 30 November 2026: the project owner approved D-021 in the working session; entered by Claude Code on the owner's instruction. `cds-plugin-ui5` removed from `devDependencies` and `package-lock.json`.

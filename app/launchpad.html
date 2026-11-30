@@ -4,18 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Launchpad</title>
-    <!-- SAPUI5 1.136 is served locally by cds-plugin-ui5 under the mount path of the app "orders" (decision D-012) -->
-    <script id="sap-ushell-bootstrap" src="orders/test-resources/sap/ushell/bootstrap/sandbox.js"></script>
+    <!-- SAPUI5 1.136.24 is served locally, built with library preloads (srv/ui5-serving.js, decision D-012) -->
+    <script id="sap-ushell-bootstrap" src="ui5/test-resources/sap/ushell/bootstrap/sandbox.js"></script>
     <script src="launchpad/launchpad.js"></script>
     <script id="sap-ui-bootstrap"
-        src="orders/resources/sap-ui-core.js"
+        src="ui5/resources/sap-ui-core.js"
         data-sap-ui-libs="sap.m, sap.ushell, sap.fe.templates"
         data-sap-ui-theme="sap_horizon"
         data-sap-ui-compat-version="edge"
         data-sap-ui-async="true"
         data-sap-ui-frame-options="trusted"
         data-sap-ui-flexibility-services='[{"connector": "LocalStorageConnector", "layers": ["ALL"]}]'
-        data-sap-ui-resource-roots='{"ws.orders": "./orders/", "ws.launchpad": "./launchpad/"}'
+        data-sap-ui-resource-roots='{"ws.orders": "./apps/orders/", "ws.launchpad": "./launchpad/"}'
         data-sap-ui-on-init="module:ws/launchpad/init"></script>
 </head>
 <body class="sapUiBody" id="content">

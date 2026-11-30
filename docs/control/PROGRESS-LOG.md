@@ -88,3 +88,20 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: DEF-001, Q-001, Q-002, Q-003 (answered; statuses for the owner)
+
+## 2026-11-30 S1 Purchase order with qualification readiness: plan approved, build started
+
+Done:
+- Slice S1 started on branch `feature/20261130_01_s1-purchase-order-readiness`.
+- Plan approved with the defaults: "Open in SAP Ariba (simulated)" as an action, first item's product group for the list column, product group without rules as in the architecture ("Complete" with a note), warning above the content and on save, history written on save.
+- Instructions of the S0 review: DEF-001 spike first (at most three attempts, timings before and after, no CDN); purchase orders cannot be created or deleted (A13 is done by editing and discarding the draft); D-014 confirmed.
+- DEF-001 set back to `open`.
+
+In progress:
+- DEF-001 spike.
+
+Next:
+- Readiness check and tests, service, annotations, warning, flexible column layout, screens.
+
+Gates: verify not run, verify:ui not run
+Open: DEF-001

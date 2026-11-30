@@ -18,6 +18,8 @@
     "reject": "node scripts/accept.mjs --reject",
     "mcp:install": "npm ci --prefix tools/mcp",
     "mcp:check": "node scripts/mcp-check.mjs",
+    "build:ui5": "node srv/ui5-build.js",
+    "prestart": "node srv/ui5-build.js --if-missing",
     "start": "cds watch --port 4004 --livereload false",
     "test": "node --test \"test/**/*.test.js\""
   },
@@ -27,7 +29,6 @@
     "@sap/cds-dk": "10.2.1",
     "@ui5/cli": "4.1.0",
     "@ui5/linter": "^1.23.10",
-    "cds-plugin-ui5": "0.17.5",
     "eslint": "^10.16.0",
     "eslint-plugin-ws-ui": "file:tools/ws-ui-lint",
     "playwright": "^1.50.0",

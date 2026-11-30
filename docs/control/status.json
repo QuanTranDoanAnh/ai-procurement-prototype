@@ -12,7 +12,9 @@
     {
       "id": "S1",
       "title": "Purchase order with qualification readiness",
-      "state": "not_started"
+      "state": "in_progress",
+      "started": "2026-11-30T00:07:30.264Z",
+      "branch": "feature/20261130_01_s1-purchase-order-readiness"
     },
     {
       "id": "S2",
