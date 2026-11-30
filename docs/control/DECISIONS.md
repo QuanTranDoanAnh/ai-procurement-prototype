@@ -10,7 +10,7 @@ A decision that changes the data model, the screen structure, the demo script or
 |---|---|---|---|---|
 | D-001 | Build the prototype as a CAP service with SAP Fiori elements apps, run locally in a launchpad sandbox; no static HTML mock-up | S0 | approved | 2026-11-29 |
 | D-002 | Simulate every external system and the AI: seeded draft scores, scripted assistant, simulated SAP Ariba write-back. Replaced by D-009 and by section 5 of brief version 2 | S0 | superseded | 2026-11-29 |
-| D-003 | Use SAPUI5 1.136 and load it from the SAP content delivery network; the demo then needs internet access | S0 | superseded | 2026-11-29 |
+| D-003 | Use SAPUI5 1.136 and load it from the SAP content delivery network; the demo then needs internet access | S0 | superseded. Replaced by D-012 | 2026-11-29 |
 | D-004 | Demo scope is Flow A (onboarding review with second reviewer) and Flow B (assistant with confirmed action); performance evaluation is not built. Replaced by D-007 | S0 | superseded | 2026-11-29 |
 | D-005 | Two apps and two tiles: `app/review` (worklist, case review, conversation) and `app/confirm` (confirmation queue and detail). Replaced by the four tiles of brief version 2, section 6 | S0 | superseded | 2026-11-29 |
 | D-006 | How the assistant pane is placed beside a SAP Fiori elements page (purchase order): to be proposed after a spike in the slice that builds the pane | S2 | open | 2026-11-29 |
@@ -63,6 +63,7 @@ Note of 30 November 2026 on D-012: version 1.136.25 named above exists only for 
 ## D-014
 
 Context: S0 asks that `npm start` runs the service "with live reload". `cds watch` injects its browser live-reload script from its own port (`http://[::1]:<port>/livereload.js`); the UI fidelity check reported it as PF-C09 "Style, script or font loaded from another host", and D-012 condition 2 keeps `allowedAssetHosts` empty. `cds watch` cannot serve the script from the service's own port. With `--livereload false` the service still restarts on every change of a model, service, data or app file; only the automatic refresh of an open browser tab is lost. If the project owner reads "live reload" as the browser refresh, this needs a different decision.
+I approve this.
 
 ## D-015
 

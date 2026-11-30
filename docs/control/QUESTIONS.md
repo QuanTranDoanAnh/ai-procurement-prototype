@@ -8,9 +8,9 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 
 | ID | Question | Slice | Blocks | Status | Date |
 |---|---|---|---|---|---|
-| Q-001 | S0 specification describes version 1 (Cases, 28 evaluation cases, tile "Supplier Evaluations"), but approved D-007 rescopes to WP1/WP2 and says S0 must not start before the v1 documents are rewritten. Which scope does S0 build? | S0 | Data model, seed data, app, tile, S0-02, S0-06 | open | 2026-11-29 |
-| Q-002 | Decision D-003 loads SAPUI5 from the SAP content delivery network, but the UI fidelity check PF-C09 reports every script, style or font from another host as an error, and its list allowedAssetHosts is empty. How is SAPUI5 loaded? | S0 | S0-05 | open | 2026-11-29 |
-| Q-003 | ws-ui.config.json registers the routing target RequirementResultPage for ws.orders, guardrails.json requires three targets for ws.orders, and the lint rule manifest-fe-templates then requires the target in the manifest. The target shows a readiness result, which is built in S1 (ReadinessResults is left out of S0). How does S0 pass this? | S0 | S0-04 (ESLint) | open | 2026-11-30 |
+| Q-001 | S0 specification describes version 1 (Cases, 28 evaluation cases, tile "Supplier Evaluations"), but approved D-007 rescopes to WP1/WP2 and says S0 must not start before the v1 documents are rewritten. Which scope does S0 build? | S0 | Data model, seed data, app, tile, S0-02, S0-06 | answered | 2026-11-29 |
+| Q-002 | Decision D-003 loads SAPUI5 from the SAP content delivery network, but the UI fidelity check PF-C09 reports every script, style or font from another host as an error, and its list allowedAssetHosts is empty. How is SAPUI5 loaded? | S0 | S0-05 | answered | 2026-11-29 |
+| Q-003 | ws-ui.config.json registers the routing target RequirementResultPage for ws.orders, guardrails.json requires three targets for ws.orders, and the lint rule manifest-fe-templates then requires the target in the manifest. The target shows a readiness result, which is built in S1 (ReadinessResults is left out of S0). How does S0 pass this? | S0 | S0-04 (ESLint) | answered | 2026-11-30 |
 
 ## Q-001
 
