@@ -8,7 +8,7 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 
 | ID | Title | Slice | Found by | Status | Date |
 |---|---|---|---|---|---|
-| DEF-001 | First load of the launchpad and the order page is slow: about 2,000 requests and about 30 s until the order page shows its content | S0 | Claude Code | open | 2026-11-30 |
+| DEF-001 | First load of the launchpad and the order page is slow: about 2,000 requests and about 30 s until the order page shows its content | S0 | Claude Code | fixed | 2026-11-30 |
 
 ## DEF-001
 
@@ -23,3 +23,5 @@ Status change of 30 November 2026: the project owner deferred DEF-001 to slice S
 Status change of 30 November 2026: the project owner reversed the deferral in the review of S0. DEF-001 is open again and is the first task of S1: a spike of at most three attempts to serve SAPUI5 1.136.24 locally with preload bundles, within the conditions of D-012.
 
 Spike of 30 November 2026 (S1): solved in the second of three attempts, see D-021 (proposed). First load 32.7 s / 1,815 requests before, 3.0 s / 93 requests after; `npm run verify:ui` 72 s before, 25 s after. Status stays `open` until the project owner approves D-021 and the change is committed.
+
+Status change of 30 November 2026: fixed in commit `828b2f1` (D-021, approved by the project owner).
