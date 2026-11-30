@@ -9,6 +9,7 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 | ID | Title | Slice | Found by | Status | Date |
 |---|---|---|---|---|---|
 | DEF-001 | First load of the launchpad and the order page is slow: about 2,000 requests and about 30 s until the order page shows its content | S0 | Claude Code | fixed | 2026-11-30 |
+| DEF-002 | Screen order-requirement (step A4): with three columns the order column is about 340 px wide; after the detail opens its anchor bar marks "Items" and a sticky header of the items table shows under it | S1 | ui-reviewer | open | 2026-11-30 |
 
 ## DEF-001
 
@@ -25,3 +26,11 @@ Status change of 30 November 2026: the project owner reversed the deferral in th
 Spike of 30 November 2026 (S1): solved in the second of three attempts, see D-021 (proposed). First load 32.7 s / 1,815 requests before, 3.0 s / 93 requests after; `npm run verify:ui` 72 s before, 25 s after. Status stays `open` until the project owner approves D-021 and the change is committed.
 
 Status change of 30 November 2026: fixed in commit `828b2f1` (D-021, approved by the project owner).
+
+## DEF-002
+
+Found by: visual review of S1, rounds 1 and 2 (`order-requirement`, desktop and tablet).
+
+Steps: open order 4500018731, choose the anchor "Qualification Readiness", select the row "HSE questionnaire".
+
+Tried: `ThreeColumnsMidExpanded`, `limitFCLToTwoColumns`, `ThreeColumnsEndExpanded` (see Q-004 and D-024). Each solves one column at the cost of the other. Stopped after three attempts; question Q-004 asks the project owner to choose.

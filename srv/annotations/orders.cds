@@ -94,6 +94,10 @@ annotate service.PurchaseOrders with @(
     Title         : {Value: orderNumber},
     Description   : {Value: supplier.name}
   },
+  Capabilities.FilterRestrictions.FilterExpressionRestrictions: [{
+    Property          : orderDate,
+    AllowedExpressions: 'SingleRange'
+  }],
   UI.SelectionFields   : [
     supplier_supplierNumber,
     productGroup_code,
@@ -118,7 +122,14 @@ annotate service.PurchaseOrders with @(
     {
       Value              : supplier_supplierNumber,
       ![@UI.Importance]  : #High,
-      ![@HTML5.CssDefaults]: {width: '16rem'}
+      ![@HTML5.CssDefaults]: {width: '17rem'}
+    },
+    {
+      Value                    : readinessStatus_code,
+      Criticality              : readinessCriticality,
+      CriticalityRepresentation: #WithIcon,
+      ![@UI.Importance]        : #High,
+      ![@HTML5.CssDefaults]    : {width: '12rem'}
     },
     {
       Value              : productGroup_code,
@@ -133,14 +144,7 @@ annotate service.PurchaseOrders with @(
     {
       Value              : orderDate,
       ![@UI.Importance]  : #High,
-      ![@HTML5.CssDefaults]: {width: '7rem'}
-    },
-    {
-      Value                    : readinessStatus_code,
-      Criticality              : readinessCriticality,
-      CriticalityRepresentation: #WithIcon,
-      ![@UI.Importance]        : #High,
-      ![@HTML5.CssDefaults]    : {width: '10rem'}
+      ![@HTML5.CssDefaults]: {width: '8rem'}
     }
   ],
   UI.FieldGroup #HeaderReadiness: {Data: [{
@@ -386,10 +390,15 @@ annotate service.ReadinessResults with @(
       Target: '@UI.FieldGroup#State'
     },
     {
-      $Type : 'UI.ReferenceFacet',
-      ID    : 'Exception',
-      Label : '{i18n>Exception}',
-      Target: '@UI.FieldGroup#Exception'
+      $Type        : 'UI.ReferenceFacet',
+      ID           : 'Exception',
+      Label        : '{i18n>Exception}',
+      Target       : '@UI.FieldGroup#Exception',
+      // Shown when an exception was requested; without one, the state section says so
+      ![@UI.Hidden]: {$edmJson: {$Eq: [
+        {$Path: 'exceptionState_code'},
+        'NONE'
+      ]}}
     }
   ],
   UI.FieldGroup #Rule  : {Data: [
@@ -402,6 +411,7 @@ annotate service.ReadinessResults with @(
     {Value: stateText},
     {Value: stateSince},
     {Value: validTo},
+    {Value: exceptionState_code},
     {
       $Type : 'UI.DataFieldForAction',
       Action: 'ReadinessService.openInAriba',

@@ -166,7 +166,7 @@ entity PurchaseOrderItems {
   key itemNumber   : Integer;
       shortText    : String(80);
       productGroup : Association to ProductGroups;
-      quantity     : Decimal(13, 3);
+      quantity     : Decimal(13, 0);
       unit         : String(3);
       netPrice     : Decimal(15, 2);
 }
