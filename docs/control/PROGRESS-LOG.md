@@ -139,3 +139,19 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: DEF-002, DEF-003, Q-004
+
+## 2026-11-30 S1 Purchase order with qualification readiness: Q-004 answered, final review
+
+Done:
+- Q-004 answered by the project owner (option 2): `ThreeColumnsMidExpanded`; "Open in SAP Ariba (simulated)" as an inline action in the detail form; Requirement and Result with high importance in the readiness table.
+- Visual review round 4: 4 of 7 screens pass; the rest (narrow columns) recorded under DEF-002. DEF-003 rejected by the owner; its narrow-column items moved to DEF-002.
+- Handover report updated.
+
+In progress:
+- Nothing.
+
+Next:
+- The project owner defers DEF-002; then `node scripts/status.mjs ready S1`.
+
+Gates: verify pass, verify:ui pass
+Open: DEF-002 (to be deferred by the owner)

@@ -10,7 +10,7 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 |---|---|---|---|---|---|
 | DEF-001 | First load of the launchpad and the order page is slow: about 2,000 requests and about 30 s until the order page shows its content | S0 | Claude Code | fixed | 2026-11-30 |
 | DEF-002 | Screen order-requirement (step A4): with three columns the order column is about 340 px wide; after the detail opens its anchor bar marks "Items" and a sticky header of the items table shows under it | S1 | ui-reviewer | open | 2026-11-30 |
-| DEF-003 | Visual review of S1, round 3, findings not fixed: focus rings and the "Ctrl+E" hint left by SAP Fiori elements and the shell after navigation; table title "Requirements (n)" as large as the section title, with the card inset of a subsection table; amount and unit far apart in pop-in rows; the header expand chevron on the edge of the message strip; supplier names wrapping in the list | S1 | ui-reviewer | open | 2026-11-30 |
+| DEF-003 | Visual review of S1, round 3, findings not fixed: focus rings and the "Ctrl+E" hint left by SAP Fiori elements and the shell after navigation; table title "Requirements (n)" as large as the section title, with the card inset of a subsection table; amount and unit far apart in pop-in rows; the header expand chevron on the edge of the message strip; supplier names wrapping in the list | S1 | ui-reviewer | rejected | 2026-11-30 |
 
 ## DEF-001
 
@@ -41,3 +41,11 @@ Tried: `ThreeColumnsMidExpanded`, `limitFCLToTwoColumns`, `ThreeColumnsEndExpand
 Found by: visual review of S1, round 3 (all seven screens).
 
 These come from the standard rendering of SAP Fiori elements 1.136 and the shell, not from annotations of this app: the focus is set by the framework after navigation (shell title, Edit with its keyboard hint, Share, table search after the check's Tab step); a table in a section with two subsections gets its own title and card; pop-in rows place the unit after a gap; the expand chevron of a snapped header sits on its lower edge. Changing them would need custom CSS on SAP classes or overriding SAP controls, which CLAUDE.md rule 2 and UI-THM-04 do not allow. Proposed: the project owner decides in the review of S1 whether any of them must be addressed, and how.
+
+Status change of 30 November 2026 (DEF-003): rejected by the project owner as not a defect for the items that are standard rendering of SAP controls (focus rings, the keyboard hint, heading sizes, the card of a subsection table, the expand chevron). Items caused by a narrow column (amount and unit apart in pop-in rows, supplier names wrapping) are moved to DEF-002. Entered by Claude Code on the owner's instruction.
+
+Update of 30 November 2026 (DEF-002): the project owner chose option 2 of Q-004 (`ThreeColumnsMidExpanded`) and allowed one more attempt with two changes: "Open in SAP Ariba (simulated)" inside the form of the detail (`Inline: true`), and high importance for Requirement and Result in the readiness table (the other columns medium). Result of the final visual review: the order column keeps its anchor bar and Requirement, Type and Result as columns; remaining, all caused by a narrow column:
+- the readiness table hides Function and State in SAP Ariba SLP (behind "Show Details") when it is narrower than the full desktop width: middle column of `order-requirement` (desktop and tablet) and the section screens on tablet;
+- "Open in SAP Ariba (simulated)" stands alone, right-aligned, at the top of the form "State for This Supplier" in the narrow detail column;
+- from DEF-003: amount and unit apart in pop-in rows; supplier names wrapping in the list.
+The project owner will defer DEF-002.

@@ -328,8 +328,8 @@ annotate service.ReadinessResults with @(
     SortOrder     : [{Property: workbookRow}],
     Visualizations: ['@UI.LineItem']
   },
-  // All six columns are needed for step A3; in a narrow column they move under the row (pop-in)
-  // instead of being hidden, because every column has high importance.
+  // Requirement and result have high importance and stay columns when the order has half the
+  // width (Q-004, option 2); the other columns give way first.
   UI.LineItem          : [
     {
       Value              : requirement_code,
@@ -339,18 +339,18 @@ annotate service.ReadinessResults with @(
     {
       Value              : requirement.type_code,
       Label              : '{i18n>RequirementType}',
-      ![@UI.Importance]  : #High,
+      ![@UI.Importance]  : #Medium,
       ![@HTML5.CssDefaults]: {width: '8rem'}
     },
     {
       Value              : requirement.owningFunction_code,
       Label              : '{i18n>OwningFunction}',
-      ![@UI.Importance]  : #High,
+      ![@UI.Importance]  : #Medium,
       ![@HTML5.CssDefaults]: {width: '8rem'}
     },
     {
       Value              : slpState_code,
-      ![@UI.Importance]  : #High,
+      ![@UI.Importance]  : #Medium,
       ![@HTML5.CssDefaults]: {width: '11rem'}
     },
     {
@@ -362,7 +362,7 @@ annotate service.ReadinessResults with @(
     },
     {
       Value              : exceptionState_code,
-      ![@UI.Importance]  : #High,
+      ![@UI.Importance]  : #Medium,
       ![@HTML5.CssDefaults]: {width: '8rem'}
     }
   ],
@@ -413,9 +413,11 @@ annotate service.ReadinessResults with @(
     {Value: validTo},
     {Value: exceptionState_code},
     {
+      // Inside the form, not in a toolbar (Q-004, option 2)
       $Type : 'UI.DataFieldForAction',
       Action: 'ReadinessService.openInAriba',
-      Label : '{i18n>OpenInAriba}'
+      Label : '{i18n>OpenInAriba}',
+      Inline: true
     }
   ]},
   UI.FieldGroup #Exception: {Data: [

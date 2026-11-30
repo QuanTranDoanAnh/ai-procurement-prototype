@@ -11,7 +11,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-001 | S0 specification describes version 1 (Cases, 28 evaluation cases, tile "Supplier Evaluations"), but approved D-007 rescopes to WP1/WP2 and says S0 must not start before the v1 documents are rewritten. Which scope does S0 build? | S0 | Data model, seed data, app, tile, S0-02, S0-06 | answered | 2026-11-29 |
 | Q-002 | Decision D-003 loads SAPUI5 from the SAP content delivery network, but the UI fidelity check PF-C09 reports every script, style or font from another host as an error, and its list allowedAssetHosts is empty. How is SAPUI5 loaded? | S0 | S0-05 | answered | 2026-11-29 |
 | Q-003 | ws-ui.config.json registers the routing target RequirementResultPage for ws.orders, guardrails.json requires three targets for ws.orders, and the lint rule manifest-fe-templates then requires the target in the manifest. The target shows a readiness result, which is built in S1 (ReadinessResults is left out of S0). How does S0 pass this? | S0 | S0-04 (ESLint) | answered | 2026-11-30 |
-| Q-004 | With three columns on desktop (list, order, requirement detail), either the order column or the detail column is too narrow to look right. Which trade-off does the demo accept? | S1 | Visual review of order-requirement (S1-06 is met) | open | 2026-11-30 |
+| Q-004 | With three columns on desktop (list, order, requirement detail), either the order column or the detail column is too narrow to look right. Which trade-off does the demo accept? | S1 | Visual review of order-requirement (S1-06 is met) | answered | 2026-11-30 |
 
 ## Q-001
 
@@ -67,3 +67,5 @@ Options:
 3. Change S1-06 / A4 so that the detail opens with the list hidden (two columns: order and detail) through a custom routing setting; this needs a change of the slice specification.
 
 Recommendation: option 1. The detail is what step A4 is about, and it is complete and readable; the order stays visible as S1-06 requires. Nothing is blocked; the handover of S1 states the gap.
+
+Answer of 30 November 2026 (project owner, entered by Claude Code on the owner's instruction): option 2 (`ThreeColumnsMidExpanded`). One more attempt, limited to two changes: (a) "Open in SAP Ariba (simulated)" as a link or button in the content of the detail, not as a header action; (b) Requirement and Result with high importance in the readiness table. No custom CSS, no custom routing. Option 2 stays whatever the result; what remains is recorded under DEF-002, which the owner will defer. Done: both changes made; the result is in DEF-002.
