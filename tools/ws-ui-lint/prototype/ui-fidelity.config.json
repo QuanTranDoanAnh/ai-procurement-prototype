@@ -11,33 +11,41 @@
     { "name": "desktop", "width": 1440, "height": 900, "density": "sapUiSizeCompact" },
     { "name": "tablet", "width": 1024, "height": 768 }
   ],
+  "users": { "anna": "", "jonas": "", "miriam": "" },
+  "defaultUser": "anna",
   "screens": [
     {
-      "name": "worklist",
-      "url": "/review/webapp/test/flpSandbox.html#SupplierEvaluation-review",
-      "waitFor": ".sapFDynamicPage",
-      "expect": [".sapFDynamicPage", ".sapUiMdcTable"]
-    },
-    {
-      "name": "case-review",
-      "url": "/review/webapp/test/flpSandbox.html#SupplierEvaluation-review",
+      "name": "orders-list",
+      "url": "/launchpad.html#PurchaseOrder-manage",
       "waitFor": ".sapUiMdcTable",
-      "steps": [{ "click": ".sapUiMdcTable .sapMListTblRow" }, { "wait": ".sapUxAPObjectPageLayout" }],
-      "expect": [".sapFFCL", ".sapUxAPObjectPageLayout", "[id$='AINotice']"]
-    },
-    {
-      "name": "confirmation-queue",
-      "url": "/review/webapp/test/flpSandbox.html#SupplierEvaluation-confirm",
-      "waitFor": ".sapFDynamicPage",
       "expect": [".sapFDynamicPage", ".sapUiMdcTable"]
     },
     {
-      "name": "conversation",
-      "url": "/review/webapp/test/flpSandbox.html#SupplierEvaluation-review",
-      "waitFor": ".sapFDynamicPage",
-      "steps": [{ "click": "[id$='openConversation']" }, { "wait": "[id$='conversationPane']" }, { "click": "[id$='quickPrompt0']" }, { "wait": "[id$='conversationPane'] .sapFCard" }],
-      "expect": ["[id$='conversationPane']"],
-      "conversation": { "pane": "[id$='conversationPane']", "input": "[id$='promptInput']", "card": ".sapFCard", "notice": "[id$='AINotice']" }
+      "name": "order-readiness",
+      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018731',IsActiveEntity=true)",
+      "waitFor": ".sapUxAPObjectPageLayout",
+      "expect": [".sapUxAPObjectPageLayout", ".sapMMsgStrip", "[id$='readinessTable']"]
+    },
+    {
+      "name": "order-assistant",
+      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018731',IsActiveEntity=true)",
+      "waitFor": ".sapUxAPObjectPageLayout",
+      "steps": [{ "click": "[id$='openAssistant']" }, { "wait": "[id$='assistantPane']" }, { "click": "[id$='quickPrompt0']" }, { "wait": "[id$='assistantPane'] .sapFCard" }],
+      "expect": ["[id$='assistantPane']"],
+      "conversation": { "pane": "[id$='assistantPane']", "input": "[id$='promptInput']", "card": ".sapFCard", "notice": "[id$='aiNotice']" }
+    },
+    {
+      "name": "inbox-list",
+      "user": "jonas",
+      "url": "/launchpad.html#QualificationException-decide",
+      "waitFor": ".sapUiMdcTable",
+      "expect": [".sapFDynamicPage", ".sapUiMdcTable"]
+    },
+    {
+      "name": "mailbox-message",
+      "url": "/launchpad.html#SupplierInquiry-answer&/InquiryMessages('M1')",
+      "waitFor": ".sapUxAPObjectPageLayout",
+      "expect": [".sapUxAPObjectPageLayout", "[id$='assistantPanel']", "[id$='aiNotice']"]
     }
   ]
 }

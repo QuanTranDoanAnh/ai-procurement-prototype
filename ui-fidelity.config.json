@@ -25,11 +25,17 @@
       "height": 768
     }
   ],
+  "users": {
+    "anna": "",
+    "jonas": "",
+    "miriam": ""
+  },
+  "defaultUser": "anna",
   "screens": [
     {
-      "name": "worklist",
-      "url": "/review/webapp/test/flpSandbox.html#SupplierEvaluation-review",
-      "waitFor": ".sapFDynamicPage",
+      "name": "orders-list",
+      "url": "/launchpad.html#PurchaseOrder-manage",
+      "waitFor": ".sapUiMdcTable",
       "expect": [
         ".sapFDynamicPage",
         ".sapUiMdcTable"

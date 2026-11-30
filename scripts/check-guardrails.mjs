@@ -9,6 +9,8 @@ import { ROOT, codeFiles, compareVersions, exists, guardrails, readJson, readTex
 export function checkGuardrails({ alsoRequireScreensOf = null } = {}) {
   const g = guardrails(); const problems = [];
   const fail = (message) => problems.push(message);
+  // Slices whose results must be present: handed over, accepted, or the one being verified now.
+  const needed = status().slices.filter((s) => ["ready_for_review", "accepted"].includes(s.state) || s.id === alsoRequireScreensOf);
 
   // 1. Fidelity configuration
   if (!exists("ui-fidelity.config.json")) fail("ui-fidelity.config.json is missing.");
@@ -27,7 +29,6 @@ export function checkGuardrails({ alsoRequireScreensOf = null } = {}) {
     if (desktop && desktop.density !== g.fidelity.desktopDensity) fail(`ui-fidelity.config.json: the desktop viewport must check density ${g.fidelity.desktopDensity}.`);
     const screens = new Set((f.screens ?? []).map((s) => s.name));
     for (const s of f.screens ?? []) if (s.shell === false) fail(`ui-fidelity.config.json: screen "${s.name}" switches the shell check off.`);
-    const needed = status().slices.filter((s) => ["ready_for_review", "accepted"].includes(s.state) || s.id === alsoRequireScreensOf);
     for (const slice of needed) for (const name of g.requiredScreens[slice.id] ?? []) {
       if (!screens.has(name)) fail(`ui-fidelity.config.json: screen "${name}" is required for slice ${slice.id} and is not registered.`);
     }
@@ -41,7 +42,22 @@ export function checkGuardrails({ alsoRequireScreensOf = null } = {}) {
     for (const locale of g.lint.locales) if (!(w.locales ?? []).includes(locale)) fail(`ws-ui.config.json: locale "${locale}" is missing.`);
     if (w.requireFlexibleColumnLayout !== g.lint.requireFlexibleColumnLayout) fail("ws-ui.config.json: requireFlexibleColumnLayout must stay true.");
     if (w.classPrefix !== g.lint.classPrefix) fail(`ws-ui.config.json: classPrefix must stay "${g.lint.classPrefix}".`);
-    if (Object.keys(w.feTemplates ?? {}).length < g.lint.minFeTemplates) fail(`ws-ui.config.json: feTemplates must name at least ${g.lint.minFeTemplates} routing targets.`);
+    const apps = w.apps ?? {};
+    const templateCount = Object.keys(w.feTemplates ?? {}).length + Object.values(apps).reduce((n, a) => n + Object.keys(a.feTemplates ?? {}).length, 0);
+    if (templateCount < g.lint.minFeTemplates) fail(`ws-ui.config.json: feTemplates must name at least ${g.lint.minFeTemplates} routing targets.`);
+    // Apps of the prototype architecture: each stays registered with its SAP Fiori elements targets.
+    // A requirement under "fromSlice" applies once that slice is verified, handed over or accepted,
+    // because a screen cannot be registered before the slice that builds it.
+    for (const [id, base] of Object.entries(g.lint.requiredApps ?? {})) {
+      const need = { ...base };
+      for (const slice of needed) Object.assign(need, base.fromSlice?.[slice.id] ?? {});
+      const app = apps[id];
+      if (!app) { fail(`ws-ui.config.json: app "${id}" must stay registered under "apps".`); continue; }
+      const templates = Object.values(app.feTemplates ?? {});
+      if (templates.length < need.minFeTemplates) fail(`ws-ui.config.json: app "${id}" must name at least ${need.minFeTemplates} routing targets.`);
+      if (templates.some((t) => !String(t).startsWith("sap.fe.templates."))) fail(`ws-ui.config.json: every routing target of app "${id}" must use a SAP Fiori elements template.`);
+      if (need.flexibleColumnLayout && app.flexibleColumnLayout === false) fail(`ws-ui.config.json: app "${id}" must keep the flexible column layout.`);
+    }
   }
 
   // 3. npm scripts that the gates rely on

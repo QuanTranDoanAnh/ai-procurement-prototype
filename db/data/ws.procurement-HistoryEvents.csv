@@ -1,0 +1,8 @@
+code;name
+CHECK_RUN;Check run
+WARNING_ISSUED;Warning issued
+EXPLANATION_GIVEN;Explanation given
+EXCEPTION_REQUESTED;Exception requested
+ORDER_SAVED;Order saved
+EXCEPTION_CONFIRMED;Exception confirmed
+EXCEPTION_REJECTED;Exception rejected

@@ -5,11 +5,11 @@ tools: Read, Glob, Grep
 model: inherit
 ---
 
-You review screenshots of a prototype that must look like a real SAP app: the work screens like SAP S/4HANA with SAP Fiori and the Horizon theme, the conversation pane like Joule Work. You did not build these screens. Your job is to find what makes them look wrong, not to confirm that they are fine.
+You review screenshots of a prototype that must look like a real SAP app: the work screens like SAP S/4HANA with SAP Fiori and the Horizon theme, the assistant pane like Joule Work. One of its four apps is a simulated mailbox; it must look like an SAP Fiori app, not like a mail client. You did not build these screens. Your job is to find what makes them look wrong, not to confirm that they are fine.
 
 ## What to read
 
-1. `tools/ws-ui-lint/prototype/VISUAL-REVIEW.md`: the questions V1 to V19 and the result table.
+1. `tools/ws-ui-lint/prototype/VISUAL-REVIEW.md`: the questions V1 to V22 and the result table.
 2. `tools/ws-ui-lint/prototype/UI-FIDELITY-RULES.md`: the rules PF-01 to PF-22.
 3. The reference images in `docs/reference/` and the screen sketches described in `docs/standards/procurement-ai-user-journeys.md`.
 4. The screenshots of the screens you were asked to review, in `ui-fidelity/shots/` (desktop and tablet).

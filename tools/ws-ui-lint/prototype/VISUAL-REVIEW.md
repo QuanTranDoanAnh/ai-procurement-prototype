@@ -27,24 +27,32 @@ Judge only what is visible in the screenshot. If something cannot be seen there,
 | V9 | Is the screen filled like a real one: enough rows, no large blank area, no placeholder text? |
 | V10 | Would a user of SAP S/4HANA take this screen for an SAP app at first sight? If not, name the first thing that gives it away. |
 
-## Additional questions for AI content
+## Additional questions for rule results and AI content
 
 | No. | Question |
 |---|---|
-| V11 | Is every AI-generated value marked with the AI notice, close to the value? |
-| V12 | Are the AI draft and the final value both visible, and can they be told apart without reading a legend? |
-| V13 | Does each flagged criterion say in words why it is flagged? |
+| V11 | Is every text written by AI (explanation, drafted justification, classification, drafted reply) marked with the AI notice, close to the text? |
+| V12 | Does the readiness section say "Determined by rule", with the rule version and the time of the data, and is it free of the AI notice? |
+| V13 | Does each gap say in words why it is a gap, and does the warning say that the order can still be saved? |
 
-## Additional questions for the conversation pane
+## Additional questions for the assistant pane on the purchase order
 
 | No. | Question |
 |---|---|
 | V14 | Is the pane on the right, clearly narrower than the work content, with its own header? |
-| V15 | Are the user's messages on the right and the agent's on the left, and are results shown as cards, not as plain text blocks? |
-| V16 | Does each agent answer show the AI notice and the source with time? |
+| V15 | Are the user's messages on the right and the assistant's on the left, and are results shown as cards, not as plain text blocks? |
+| V16 | Does each answer of the assistant show the AI notice and the source with time? |
 | V17 | Is the prompt input at the bottom, fully visible, with quick prompts above it? |
-| V18 | Does the confirmation card show action, system, object, acting person, change and effect, with Cancel, Edit and Confirm, and only Confirm emphasized? |
+| V18 | Does the confirmation card show the action, the recipient, the object, the acting person, the content and its effect, and the note that nothing has been sent yet, with Cancel, Edit and Confirm, and only Confirm emphasized? |
 | V19 | Is the pane free of the Joule name, the Joule logo and colours that are not from the theme? |
+
+## Additional questions for the mailbox
+
+| No. | Question |
+|---|---|
+| V20 | Is the supplier's message shown as plain text on the left and the assistant panel on the right, clearly narrower than the message? |
+| V21 | Is the drafted reply visibly a draft that has not been sent, apart from the assistant's own notes (classification, sources), with the knowledge sources named by title and location? |
+| V22 | Is the mailbox free of the Outlook, Copilot and Microsoft names, logos and colours, and does it look like an SAP Fiori app, not like a mail client? |
 
 ## Result table
 

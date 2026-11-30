@@ -5,6 +5,19 @@ import { textRule, reportAt, parseProperties, readPropertiesFile, compareVersion
 
 const LEGACY_HINT = "Use a Horizon theme or the customer's theme; the launchpad sets the theme in production.";
 
+// Settings of the app a manifest belongs to. A project with one app sets "feTemplates" and
+// "requireFlexibleColumnLayout" at the top level. A project with several apps lists them under
+// "apps", keyed by sap.app/id; each app may set "feTemplates" and "flexibleColumnLayout".
+// When "apps" is used, every manifest must belong to a registered app.
+function appSettings(c, manifest) {
+  const id = manifest["sap.app"]?.id ?? "";
+  const apps = c.apps ?? {};
+  if (!Object.keys(apps).length) return { id, feTemplates: c.feTemplates ?? {}, flexibleColumnLayout: c.requireFlexibleColumnLayout };
+  const app = apps[id];
+  if (!app) return { id, unregistered: true, feTemplates: {}, flexibleColumnLayout: c.requireFlexibleColumnLayout };
+  return { id, feTemplates: app.feTemplates ?? {}, flexibleColumnLayout: app.flexibleColumnLayout ?? c.requireFlexibleColumnLayout };
+}
+
 function manifestRule(description, requirements, check) {
   return textRule(description, requirements, (context, text, c) => {
     let manifest;
@@ -22,18 +35,20 @@ const manifestRules = {
   }),
 
   "manifest-fe-templates": manifestRule("Screens use the SAP Fiori elements floorplan assigned to them.", ["UI-FND-01", "UI-FLP-01"], ({ manifest, at, c }) => {
+    const app = appSettings(c, manifest);
+    if (app.unregistered) { at("sap.app", `App "${app.id}" is not registered under "apps" in ws-ui.config.json. Register it with its routing targets.`); return; }
     const targets = manifest["sap.ui5"]?.routing?.targets ?? {};
-    for (const [target, template] of Object.entries(c.feTemplates)) {
+    for (const [target, template] of Object.entries(app.feTemplates)) {
       const t = targets[target];
       if (!t) at("targets", `Routing target "${target}" is missing. It must use ${template}.`);
       else if (t.name !== template) at(target, `Routing target "${target}" must use ${template}, found ${t.name ?? "no template"}.`);
     }
   }),
 
-  "manifest-fcl": manifestRule("The app uses the flexible column layout so that evidence opens beside the criterion.", ["UI-FLP-02"], ({ manifest, at, c }) => {
-    if (!c.requireFlexibleColumnLayout) return;
+  "manifest-fcl": manifestRule("The app uses the flexible column layout where a detail opens beside its parent.", ["UI-FLP-02"], ({ manifest, at, c }) => {
+    if (!appSettings(c, manifest).flexibleColumnLayout) return;
     const routing = manifest["sap.ui5"]?.routing?.config ?? {};
-    if (!routing.flexibleColumnLayout) at("routing", "sap.ui5/routing/config/flexibleColumnLayout is missing. Evidence must open in a second column.");
+    if (!routing.flexibleColumnLayout) at("routing", "sap.ui5/routing/config/flexibleColumnLayout is missing. The detail must open in a second column.");
   }),
 
   "manifest-launchpad": manifestRule("The app is started from the launchpad through intent-based navigation.", ["UI-FND-03"], ({ manifest, at }) => {

@@ -1,10 +1,10 @@
 # Prototype brief
 
-Version 2 · 29 November 2026 · Status: draft for confirmation by the project owner
+Version 2 · 29 November 2026 · Status: confirmed by the project owner on 29 November 2026
 
 This version replaces version 1. Version 1 described a review workspace in which AI drafts supplier scores. The customer did not ask for that. This version follows `docs/standards/procurement-ai-customer-intent.md`, which is the leading document for the prototype.
 
-Until `PROTOTYPE-ARCHITECTURE.md`, `DATA-SPEC.md` and the slice specifications are rewritten to match, no slice is started. The decisions D-007 to D-011 in `docs/control/DECISIONS.md` are proposed for slice S0, which keeps the slice from starting until the project owner has decided them.
+`PROTOTYPE-ARCHITECTURE.md`, `DATA-SPEC.md` and the slice specifications in `docs/slices/` were rewritten to match this version. The decisions D-007 to D-011 in `docs/control/DECISIONS.md` are approved.
 
 ## 1. Purpose
 
@@ -97,6 +97,8 @@ Everything outside the prototype's own service is simulated, and every simulated
 The readiness check is real in the prototype on purpose: it is the part the customer wants decided by rules, and a viewer may change the product group of an order to see the result change.
 
 ## 8. Points the prototype takes a position on, to confirm with the customer
+
+The project owner confirmed these seven positions for the prototype on 29 November 2026. The customer has not confirmed them. The prototype is the means to ask.
 
 | No. | Position in the prototype | Why it needs confirmation |
 |---|---|---|

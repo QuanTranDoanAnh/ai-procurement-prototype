@@ -1,7 +1,7 @@
 {
-  "name": "supplier-evaluation-workspace-prototype",
+  "name": "ai-procurement-prototype",
   "version": "0.1.0",
-  "description": "Interactive prototype of the AI Workspace for Supplier Evaluation. Simulated systems, illustrative data.",
+  "description": "Interactive prototype for supplier qualification readiness and the supplier inquiry assistant. Simulated systems, illustrative data.",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,16 +17,83 @@
     "accept": "node scripts/accept.mjs",
     "reject": "node scripts/accept.mjs --reject",
     "mcp:install": "npm ci --prefix tools/mcp",
-    "mcp:check": "node scripts/mcp-check.mjs"
+    "mcp:check": "node scripts/mcp-check.mjs",
+    "start": "cds watch --port 4004 --livereload false",
+    "test": "node --test \"test/**/*.test.js\""
   },
   "devDependencies": {
+    "@cap-js/cds-test": "1.0.2",
+    "@cap-js/sqlite": "3.1.3",
+    "@sap/cds-dk": "10.2.1",
+    "@ui5/cli": "4.1.0",
     "@ui5/linter": "^1.23.10",
+    "cds-plugin-ui5": "0.17.5",
     "eslint": "^10.16.0",
     "eslint-plugin-ws-ui": "file:tools/ws-ui-lint",
     "playwright": "^1.50.0",
     "stylelint": "^18.1.0"
   },
   "engines": {
-    "node": ">=20"
-  }
+    "node": ">=22.9"
+  },
+  "dependencies": {
+    "@sap/cds": "10.2.2",
+    "express": "5.3.0"
+  },
+  "cds": {
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": ":memory:"
+        }
+      },
+      "auth": {
+        "kind": "mocked",
+        "users": {
+          "anna": {
+            "roles": [
+              "Purchaser",
+              "Buyer"
+            ],
+            "attr": {
+              "firstName": "Anna",
+              "lastName": "Becker"
+            }
+          },
+          "jonas": {
+            "roles": [
+              "FunctionRepresentative"
+            ],
+            "attr": {
+              "function": "HSE",
+              "firstName": "Jonas",
+              "lastName": "Weber"
+            }
+          },
+          "miriam": {
+            "roles": [
+              "SlmProcessOwner"
+            ],
+            "attr": {
+              "firstName": "Miriam",
+              "lastName": "Scholz"
+            }
+          },
+          "*": false
+        }
+      }
+    },
+    "i18n": {
+      "folders": [
+        "_i18n"
+      ]
+    }
+  },
+  "workspaces": [
+    "app/*"
+  ],
+  "sapux": [
+    "app/orders"
+  ]
 }

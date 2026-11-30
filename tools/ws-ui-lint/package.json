@@ -1,7 +1,7 @@
 {
   "name": "eslint-plugin-ws-ui",
-  "version": "1.2.0",
-  "description": "Lint rules for the UI design standards of the AI Workspace for Supplier Evaluation (SAP Fiori, AI and Joule design, accessibility, theming).",
+  "version": "1.3.0",
+  "description": "Lint rules for the UI design standards of the AI in Procurement solution (SAP Fiori, AI and Joule design, accessibility, theming).",
   "type": "module",
   "main": "plugin/index.mjs",
   "exports": {

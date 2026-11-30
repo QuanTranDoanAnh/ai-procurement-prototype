@@ -1,4 +1,4 @@
-// eslint-plugin-ws-ui: lint rules for the UI design standards of the AI Workspace for Supplier Evaluation.
+// eslint-plugin-ws-ui: lint rules for the UI design standards of the AI in Procurement solution.
 import fs from "node:fs";
 import path from "node:path";
 import { textParser } from "./lib/core.mjs";
@@ -7,7 +7,7 @@ import otherRules from "./rules/other.mjs";
 import jsRules from "./rules/js.mjs";
 
 const rules = { ...xmlRules, ...otherRules, ...jsRules };
-const plugin = { meta: { name: "eslint-plugin-ws-ui", version: "1.2.0" }, rules, parsers: { text: textParser } };
+const plugin = { meta: { name: "eslint-plugin-ws-ui", version: "1.3.0" }, rules, parsers: { text: textParser } };
 
 // Requirements with level SHOULD are reported as warnings, all others as errors.
 const WARN = new Set(["xml-no-fixed-width", "manifest-flex-enabled", "i18n-text-type"]);

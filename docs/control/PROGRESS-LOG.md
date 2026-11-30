@@ -22,3 +22,69 @@ Open: <IDs of defects and questions raised in this session, or none>
 
 Entries start below this line.
 
+
+## 2026-11-29 S0 Walking skeleton: plan approved, build started
+
+Done:
+- Slice S0 started on branch `feature/20261129_01_s0-walking-skeleton`.
+- Plan approved by the project owner, with the notes on ReadinessResults (left to S1), the empty S2 entities and the S0-06 test scope.
+- Q-002 answered by the owner: SAPUI5 served locally through `cds-plugin-ui5`; proposed as D-012 (replaces D-003).
+
+In progress:
+- CAP project, WP1 entities and seed data, app `app/orders`, launchpad sandbox, seed test.
+
+Next:
+- Gates, UI check of `orders-list`, handover.
+
+Gates: verify not run, verify:ui not run
+Open: Q-001, Q-002 (status set by the owner), D-012 proposed
+
+## 2026-11-30 S0 Walking skeleton: build done except one open question
+
+Done:
+- CAP 10.2.2 project: shared and WP1 entities (`db/schema.cds`), service `ReadinessService` with draft-enabled purchase orders, mock users anna, jonas, miriam (unknown users refused).
+- Seed data: 14 suppliers, 8 product groups, 7 functions, 12 requirements, rule version 7 with 33 rules, 26 orders, 9 exception requests, history; dates relative to service start (D-013).
+- App `app/orders` generated with the SAP Fiori MCP server (list report and object page, flexible column layout, targets `PurchaseOrderList` and `PurchaseOrderPage`), i18n English and German.
+- SAPUI5 1.136.24 served locally by cds-plugin-ui5 0.17.5 (D-012; 1.136.25 does not exist as a full distribution). Launchpad sandbox `app/launchpad.html` with the tile "Purchase Orders (simulated)" (D-015).
+- `npm test`: 24 tests pass (S0-02, S0-03, S0-06).
+- `npm run ui:check -- --screen orders-list`: 0 errors, 8 console warnings from SAP Fiori elements and the shell, desktop and tablet. Screenshots looked at: list with 26 orders inside the shell; German home page; order page in the second column.
+
+In progress:
+- Nothing; waiting for the answer to Q-003.
+
+Next:
+- After Q-003: `npm run verify` green, commit, `/slice-verify`, `/slice-handover`.
+
+Gates: verify fail (eslint: RequirementResultPage, Q-003); guardrails, stylelint, ui5lint, tests pass. verify:ui not run as a whole; ui:check for orders-list passes
+Open: Q-001, Q-002 (status by the owner), Q-003, D-012 proposed, DEF-001
+
+## 2026-11-30 S0 Walking skeleton: Q-003 answered, verify passes
+
+Done:
+- Q-003 answered with option 1: `RequirementResultPage` removed from `ws-ui.config.json`; the project owner set `ws.orders` to 2 routing targets until S1 (`fromSlice` in `guardrails.json`). `flexibleColumnLayout` stays `true`, because the S0 app already uses the flexible column layout.
+- `npm run verify` passes all five gates.
+
+In progress:
+- Nothing committed yet. The project owner commits the version 2 specification files first; then Claude Code commits the S0 files.
+
+Next:
+- Commit `S0: …`, then `/slice-verify` (with `npm run verify:ui`), then `/slice-handover`.
+
+Gates: verify pass, verify:ui not run
+Open: DEF-001, Q-003 (status for the owner to set)
+
+## 2026-11-30 S0 Walking skeleton: verified and handed over
+
+Done:
+- `/slice-verify`: all eight acceptance criteria met. S0-01 checked on a clean checkout; `npm ci` failed first because the `orders` workspace was missing in `package-lock.json`, fixed.
+- Visual review round 1: needs changes. Fixed: user in the shell bar (D-020), sort by order date, column widths of Supplier and Order Date. Not changed: focus frame on the shell title (standard shell behaviour). Round 2: passes on desktop and tablet; V7 (status column) is S1 scope.
+- Handover report `docs/control/handovers/S0.md`.
+
+In progress:
+- Nothing.
+
+Next:
+- Review of S0 by the project owner. Owner items: statuses of Q-001, Q-002, Q-003, D-012, D-003; confirm D-014.
+
+Gates: verify pass, verify:ui pass
+Open: DEF-001, Q-001, Q-002, Q-003 (answered; statuses for the owner)

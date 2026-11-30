@@ -16,11 +16,11 @@ The prototype is built in six slices, in order. A slice starts only when the one
 
 | Slice | Result | Specification |
 |---|---|---|
-| S0 | Walking skeleton: service, seed data, empty worklist in the launchpad sandbox, all gates running | `docs/slices/S0.md` |
-| S1 | Worklist | `docs/slices/S1.md` |
-| S2 | Case review | `docs/slices/S2.md` |
-| S3 | Four-eyes confirmation | `docs/slices/S3.md` |
-| S4 | Conversation and agent actions | `docs/slices/S4.md` |
+| S0 | Walking skeleton: service, WP1 seed data, empty purchase order list in the launchpad sandbox, all gates running | `docs/slices/S0.md` |
+| S1 | Purchase order with qualification readiness: rule check, warning, requirement detail | `docs/slices/S1.md` |
+| S2 | Assistant and exception request | `docs/slices/S2.md` |
+| S3 | Exception decision in the inbox, history, qualification requirements view | `docs/slices/S3.md` |
+| S4 | Supplier mailbox: classification, drafted reply, approval, routing | `docs/slices/S4.md` |
 | S5 | Demo hardening | `docs/slices/S5.md` |
 
 ## 3. The loop for one slice

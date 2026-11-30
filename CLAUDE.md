@@ -1,6 +1,8 @@
-# AI Workspace for Supplier Evaluation: interactive prototype
+# AI in procurement: interactive prototype for supplier qualification readiness and supplier inquiries
 
-You are building a clickable prototype for a leadership demo. It must look like a real SAP app (SAP Fiori with the Horizon theme; a conversation pane in the style of Joule Work) and run two demo flows on simulated data. It connects to no real system and calls no model.
+You are building a clickable prototype for a leadership demo. It shows two things the customer asked for first: a warning at the purchase order when the supplier lacks a qualification the purchase needs, with a recorded exception (WP1), and a drafted, approved reply to a supplier's e-mail (WP2). It must look like a real SAP app (SAP Fiori with the Horizon theme; an assistant pane in the style of Joule Work) and run two demo flows on simulated data. It connects to no real system and calls no model.
+
+Three principles of the customer decide most design questions: rules decide and AI assists; people stay accountable, so nothing is sent or requested without a person's confirmation; warn, do not block. `docs/standards/procurement-ai-customer-intent.md` is the leading document.
 
 The project owner reviews and accepts your work slice by slice. Your work is judged on whether the demo steps run as written and the screens look real, not on how much was built.
 
@@ -34,14 +36,15 @@ One slice at a time. Never start the next slice yourself.
 | `npm run verify:ui` | The same, then the UI fidelity check on the running app, with screenshots in `ui-fidelity/shots/` |
 | `npm run ui:check -- --screen <name>` | UI fidelity check for one screen |
 | `npm run status` | State of the slices and open items |
+| `npm run mcp:check` | Checks that the three MCP servers start |
 | `node scripts/branch.mjs create feature <summary>` | Open the branch for a slice (use `docs` for a change to documents only) |
 
 ## Rules that are not negotiable
 
-1. Let SAP's code draw the screens: SAP Fiori elements from CDS annotations for lists and object pages. Custom UI only for the conversation pane, the action confirmation, the AI notice and the evidence panel.
+1. Let SAP's code draw the screens: SAP Fiori elements from CDS annotations for lists and object pages. Custom UI only for the assistant pane on the purchase order, the assistant panel on the message, the action confirmation, the AI notice and, if annotations cannot place it, the warning.
 2. No HTML elements in views, no inline styles, no third-party UI code, at most 80 declarations of custom CSS, theme parameters only.
 3. Every text is in the i18n files, in English and German.
-4. Everything outside this service is simulated and labelled "(simulated)". No network call to another host.
+4. Everything outside this service is simulated and labelled "(simulated)". No network call to another host. The readiness check is the exception to "simulated": it is real rule code, and no prepared result may stand in for it. A rule result never carries the AI notice; text that stands in for model output always does.
 5. Do not change protected files: `tools/`, `scripts/`, `.claude/`, `docs/standards/`, `docs/brief/`, `docs/slices/`, `docs/process/`, `docs/reference/`, the lint configurations, `CLAUDE.md`, and in `docs/control/` the files `ACCEPTANCE.md`, `guardrails.json`, `status.json`. A hook blocks these changes.
 6. Never make a gate pass by weakening it: no disabled rule without an approved deviation, no removed screen or step, no raised limit, no hidden element, no special case for a test.
 7. Do not accept, tag, push, merge or rebase. Commit with the message `<slice>: <what changed>` after `npm run verify` passes.

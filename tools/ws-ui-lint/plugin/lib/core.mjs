@@ -10,6 +10,7 @@ export const DEFAULTS = {
   allowedThemes: ["sap_horizon", "sap_horizon_dark", "sap_horizon_hcb", "sap_horizon_hcw"],
   customerTheme: "",
   feTemplates: {},
+  apps: {},
   requireFlexibleColumnLayout: true,
   aiActionKeyPrefix: "aiAction",
   aiLabelForbiddenWords: ["AI", "KI"],

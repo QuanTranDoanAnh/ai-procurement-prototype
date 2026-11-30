@@ -1,0 +1,13 @@
+code;name;type_code;owningFunction_code
+REG;Supplier registration;REG;PROC
+QUALQ;Quality questionnaire;QUEST;QUAL
+HRQ;Human rights questionnaire;QUEST;HR
+HSEQ;HSE questionnaire;QUEST;HSE
+CYBQ;Cyber security questionnaire;QUEST;CYB
+DPQ;Data protection questionnaire;QUEST;DP
+OTACC;Access to operational technology;MODQ;OT
+ONSITE;On-site work safety;MODQ;HSE
+HAZMAT;Handling of hazardous materials;MODQ;HSE
+REMOTE;Remote access to IT systems;MODQ;CYB
+PERSDATA;Processing of personal data;MODQ;DP
+QMEVID;Quality management evidence;MODQ;QUAL

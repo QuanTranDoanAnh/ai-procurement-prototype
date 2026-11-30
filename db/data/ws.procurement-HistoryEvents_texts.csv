@@ -1,0 +1,8 @@
+locale;code;name
+de;CHECK_RUN;Prüfung durchgeführt
+de;WARNING_ISSUED;Warnung ausgegeben
+de;EXPLANATION_GIVEN;Erklärung gegeben
+de;EXCEPTION_REQUESTED;Ausnahme angefordert
+de;ORDER_SAVED;Bestellung gesichert
+de;EXCEPTION_CONFIRMED;Ausnahme bestätigt
+de;EXCEPTION_REJECTED;Ausnahme abgelehnt

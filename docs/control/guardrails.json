@@ -24,26 +24,54 @@
     ],
     "requireFlexibleColumnLayout": true,
     "classPrefix": "ws",
-    "minFeTemplates": 2
+    "minFeTemplates": 2,
+    "requiredApps": {
+      "ws.orders": {
+        "minFeTemplates": 2,
+        "fromSlice": {
+          "S1": {
+            "minFeTemplates": 3,
+            "flexibleColumnLayout": true
+          }
+        }
+      },
+      "ws.inbox": {
+        "minFeTemplates": 2
+      },
+      "ws.rules": {
+        "minFeTemplates": 2
+      },
+      "ws.mailbox": {
+        "minFeTemplates": 2
+      }
+    }
   },
   "requiredScreens": {
     "S0": [
-      "worklist"
+      "orders-list"
     ],
     "S1": [
-      "worklist"
+      "orders-list",
+      "orders-list-filtered",
+      "order-readiness",
+      "order-requirement",
+      "order-complete"
     ],
     "S2": [
-      "case-review",
-      "case-evidence"
+      "order-assistant",
+      "order-action-confirmation"
     ],
     "S3": [
-      "confirmation-queue",
-      "confirmation-detail"
+      "inbox-list",
+      "inbox-task",
+      "order-exception-confirmed",
+      "rules-list"
     ],
     "S4": [
-      "conversation",
-      "action-confirmation"
+      "mailbox-list",
+      "mailbox-message",
+      "mailbox-routing",
+      "mailbox-not-inquiry"
     ],
     "S5": []
   },

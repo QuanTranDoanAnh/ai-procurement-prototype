@@ -1,11 +1,38 @@
 {
   "schema": 1,
   "slices": [
-    { "id": "S0", "title": "Walking skeleton", "state": "not_started" },
-    { "id": "S1", "title": "Worklist", "state": "not_started" },
-    { "id": "S2", "title": "Case review", "state": "not_started" },
-    { "id": "S3", "title": "Four-eyes confirmation", "state": "not_started" },
-    { "id": "S4", "title": "Conversation and agent actions", "state": "not_started" },
-    { "id": "S5", "title": "Demo hardening", "state": "not_started" }
+    {
+      "id": "S0",
+      "title": "Walking skeleton",
+      "state": "accepted",
+      "started": "2026-11-29T12:23:51.037Z",
+      "branch": "feature/20261129_01_s0-walking-skeleton",
+      "readyAt": "2026-11-29T23:39:41.937Z"
+    },
+    {
+      "id": "S1",
+      "title": "Purchase order with qualification readiness",
+      "state": "not_started"
+    },
+    {
+      "id": "S2",
+      "title": "Assistant and exception request",
+      "state": "not_started"
+    },
+    {
+      "id": "S3",
+      "title": "Exception decision, history and rules",
+      "state": "not_started"
+    },
+    {
+      "id": "S4",
+      "title": "Supplier mailbox",
+      "state": "not_started"
+    },
+    {
+      "id": "S5",
+      "title": "Demo hardening",
+      "state": "not_started"
+    }
   ]
 }

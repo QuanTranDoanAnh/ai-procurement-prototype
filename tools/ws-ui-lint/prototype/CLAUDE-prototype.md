@@ -4,12 +4,12 @@ Add this section to the project's `CLAUDE.md`, after the section on the UI desig
 
 ## Goal
 
-The prototype must look like a real SAP app: the work screens like SAP S/4HANA (SAP Fiori, Horizon theme), the conversation pane like Joule Work. Read `prototype/UI-FIDELITY-RULES.md` before you write any UI. It has 22 rules (PF-01 to PF-22).
+The prototype must look like a real SAP app: the work screens like SAP S/4HANA (SAP Fiori, Horizon theme), the assistant pane like Joule Work. Read `prototype/UI-FIDELITY-RULES.md` before you write any UI. It has 22 rules (PF-01 to PF-22).
 
 ## The five rules that matter most
 
 1. Let SAP's code draw the screen. Generate list reports and object pages with SAP Fiori elements from CDS annotations. Do not imitate them with your own views.
-2. Write no HTML and almost no CSS. Standard controls only; at most 80 CSS declarations in the whole app, for the layout of the conversation pane, with theme parameters.
+2. Write no HTML and almost no CSS. Standard controls only; at most 80 CSS declarations in the whole app, for the layout of the assistant pane and panel, with theme parameters.
 3. Always run and check the app in the launchpad sandbox with the theme `sap_horizon`.
 4. Use realistic data and leave no dead buttons.
 5. Never judge the look from the code. Look at the screenshots.
@@ -32,6 +32,6 @@ When a new screen or a new state is added, add it to `ui-fidelity.config.json` w
 - Raising a budget or a limit in a configuration file.
 - Hiding an element to silence a finding.
 - Replacing a generated SAP Fiori elements screen with a hand-built one.
-- Using the Joule name, the Joule logo or the SAP logo in the app's own content.
+- Using the Joule name, the Joule logo or the SAP logo in the app's own content, or imitating Outlook in the mailbox.
 
 If a rule or a check seems wrong for a case, stop and report it. Do not work around it.

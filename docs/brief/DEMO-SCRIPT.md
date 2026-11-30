@@ -1,8 +1,8 @@
 # Demo script
 
-Version 2 · 29 November 2026 · Status: draft for confirmation by the project owner
+Version 2 · 29 November 2026 · Status: confirmed by the project owner on 29 November 2026
 
-This version replaces version 1. It follows version 2 of the prototype brief. The steps are the acceptance basis for the slices; the column "Slice" is a proposal until the slice specifications are rewritten.
+This version replaces version 1. It follows version 2 of the prototype brief. The steps are the acceptance basis for the slices; the column "Slice" names the slice of `docs/slices/` that builds the step.
 
 Product groups, questionnaires, e-mails and knowledge articles in this script are illustrative. They are replaced when the customer provides a test extract of the rule workbook and sample e-mails.
 
