@@ -107,33 +107,47 @@ annotate service.PurchaseOrders with @(
     }],
     Visualizations: ['@UI.LineItem']
   },
+  // All columns have high importance: in a narrow column (tablet, list beside the order) they
+  // move under the row instead of being hidden, so readiness and date stay visible (step A1).
   UI.LineItem          : [
-    {Value: orderNumber},
     {
-      Value               : supplier_supplierNumber,
-      @HTML5.CssDefaults: {width: '22rem'}
+      Value              : orderNumber,
+      ![@UI.Importance]  : #High,
+      ![@HTML5.CssDefaults]: {width: '8rem'}
     },
     {
-      Value               : productGroup_code,
-      @HTML5.CssDefaults: {width: '14rem'}
+      Value              : supplier_supplierNumber,
+      ![@UI.Importance]  : #High,
+      ![@HTML5.CssDefaults]: {width: '16rem'}
     },
-    {Value: netValue},
     {
-      Value               : orderDate,
-      @HTML5.CssDefaults: {width: '9rem'}
+      Value              : productGroup_code,
+      ![@UI.Importance]  : #High,
+      ![@HTML5.CssDefaults]: {width: '12rem'}
+    },
+    {
+      Value              : netValue,
+      ![@UI.Importance]  : #High,
+      ![@HTML5.CssDefaults]: {width: '10rem'}
+    },
+    {
+      Value              : orderDate,
+      ![@UI.Importance]  : #High,
+      ![@HTML5.CssDefaults]: {width: '7rem'}
     },
     {
       Value                    : readinessStatus_code,
       Criticality              : readinessCriticality,
       CriticalityRepresentation: #WithIcon,
-      @HTML5.CssDefaults       : {width: '13rem'}
+      ![@UI.Importance]        : #High,
+      ![@HTML5.CssDefaults]    : {width: '10rem'}
     }
   ],
-  UI.DataPoint #Readiness: {
-    Value      : readinessStatus_code,
-    Title      : '{i18n>QualificationReadiness}',
-    Criticality: readinessCriticality
-  },
+  UI.FieldGroup #HeaderReadiness: {Data: [{
+    Value                    : readinessStatus_code,
+    Criticality              : readinessCriticality,
+    CriticalityRepresentation: #WithIcon
+  }]},
   UI.DataPoint #NetValue : {
     Value: netValue,
     Title: '{i18n>NetValue}'
@@ -159,7 +173,7 @@ annotate service.PurchaseOrders with @(
     {
       $Type : 'UI.ReferenceFacet',
       ID    : 'HeaderReadiness',
-      Target: '@UI.DataPoint#Readiness'
+      Target: '@UI.FieldGroup#HeaderReadiness'
     }
   ],
   UI.Facets            : [
@@ -254,11 +268,11 @@ annotate service.PurchaseOrderItems with @(UI.LineItem: [
   },
   {
     Value          : quantity,
-    ![@UI.Importance]: #Medium
+    ![@UI.Importance]: #High
   },
   {
     Value          : netPrice,
-    ![@UI.Importance]: #Medium
+    ![@UI.Importance]: #High
   }
 ]);
 
@@ -277,8 +291,9 @@ annotate service.ReadinessResults with {
   };
   ruleVersion      @title: '{i18n>RuleVersion}';
   workbookRow      @title: '{i18n>WorkbookRow}';
+  // Shown with its duration while in progress, for example "With the supplier for 12 days"
   slpState         @title: '{i18n>SlpState}'  @Common: {
-    Text           : slpState.name,
+    Text           : stateText,
     TextArrangement: #TextOnly
   };
   stateText        @title: '{i18n>SlpState}'  @Core.Computed;
@@ -303,7 +318,7 @@ annotate service.ReadinessResults with @(
     TypeName      : '{i18n>Requirement}',
     TypeNamePlural: '{i18n>Requirements}',
     Title         : {Value: requirement.name},
-    Description   : {Value: result.name}
+    Description   : {Value: productGroup.name}
   },
   UI.PresentationVariant: {
     SortOrder     : [{Property: workbookRow}],
@@ -315,19 +330,19 @@ annotate service.ReadinessResults with @(
     {
       Value              : requirement_code,
       ![@UI.Importance]  : #High,
-      ![@HTML5.CssDefaults]: {width: '13rem'}
+      ![@HTML5.CssDefaults]: {width: '11rem'}
     },
     {
       Value              : requirement.type_code,
       Label              : '{i18n>RequirementType}',
       ![@UI.Importance]  : #High,
-      ![@HTML5.CssDefaults]: {width: '9rem'}
+      ![@HTML5.CssDefaults]: {width: '8rem'}
     },
     {
       Value              : requirement.owningFunction_code,
       Label              : '{i18n>OwningFunction}',
       ![@UI.Importance]  : #High,
-      ![@HTML5.CssDefaults]: {width: '9rem'}
+      ![@HTML5.CssDefaults]: {width: '8rem'}
     },
     {
       Value              : slpState_code,
@@ -344,18 +359,18 @@ annotate service.ReadinessResults with @(
     {
       Value              : exceptionState_code,
       ![@UI.Importance]  : #High,
-      ![@HTML5.CssDefaults]: {width: '9rem'}
+      ![@HTML5.CssDefaults]: {width: '8rem'}
     }
   ],
-  UI.DataPoint #Result : {
-    Value      : result_code,
-    Title      : '{i18n>Result}',
-    Criticality: criticality
-  },
+  UI.FieldGroup #HeaderResult: {Data: [{
+    Value                    : result_code,
+    Criticality              : criticality,
+    CriticalityRepresentation: #WithIcon
+  }]},
   UI.HeaderFacets      : [{
     $Type : 'UI.ReferenceFacet',
     ID    : 'HeaderResult',
-    Target: '@UI.DataPoint#Result'
+    Target: '@UI.FieldGroup#HeaderResult'
   }],
   UI.Facets            : [
     {
