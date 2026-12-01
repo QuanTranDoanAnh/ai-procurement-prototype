@@ -227,6 +227,8 @@ entity AssistantMessages {
       };
       source   : String(200);
       time     : Timestamp;
+      /** The prepared action an action card shows (D-026) */
+      preparedAction : Association to PreparedActions;
 }
 
 /** An action the assistant prepared and the user has not confirmed yet (filled from slice S2) */
@@ -239,6 +241,8 @@ entity PreparedActions {
       requirement       : Association to Requirements;
       recipientFunction : Association to Functions;
       actingPerson      : String(80);
+      /** User ID of the person who asked; only this user may confirm (D-026) */
+      askedBy           : String(20);
       justification     : String(1000);
       effect            : String(500);
       state             : String(10) enum {

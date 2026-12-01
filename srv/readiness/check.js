@@ -105,6 +105,8 @@ export function check({ productGroups, rules, qualifications, exceptions, asOf }
       requirements: results.length,
       gaps: gaps.length,
       openGaps,
+      pendingRequests: results.filter((r) => r.exception === "REQUESTED").length,
+      rejectedExceptions: results.filter((r) => r.isGap && r.exception === "REJECTED").length,
       criticality: { COMPLETE: Criticality.Positive, GAPS: Criticality.Critical, EXCEPTION_CONFIRMED: Criticality.Information }[status],
       warning: status === Summary.Gaps,
       productGroupsWithoutRules: groups.filter((g) => !rules.some((r) => r.productGroup === g)),

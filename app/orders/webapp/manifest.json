@@ -54,7 +54,8 @@
         "sap.m": {},
         "sap.ui.core": {},
         "sap.f": {},
-        "sap.fe.templates": {}
+        "sap.fe.templates": {},
+        "ws.reuse": {}
       }
     },
     "contentDensities": {
@@ -232,7 +233,8 @@
     "rootView": {
       "viewName": "sap.fe.templates.RootContainer.view.Fcl",
       "type": "XML",
-      "id": "appRootView"
+      "id": "appRootView",
+      "async": true
     },
     "extends": {
       "extensions": {

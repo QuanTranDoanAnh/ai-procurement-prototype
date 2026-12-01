@@ -1,5 +1,6 @@
 import cds from "@sap/cds";
 import { determine } from "./readiness/store.js";
+import * as assistant from "./assistant/index.js";
 
 const DB = "ws.procurement";
 const IN_PROGRESS = new Set(["REQUESTED", "WITH_SUPPLIER", "IN_APPROVAL"]);
@@ -131,6 +132,34 @@ export default class ReadinessService extends cds.ApplicationService {
     this.after("READ", ReadinessResults, addStateText);
     this.after("READ", ReadinessResults.drafts, addStateText);
 
+    // "Exception requested, 1 Dec 2026, 10:32": the exception state with the time of the request
+    // or of the decision (step A7)
+    const addExceptionText = async (rows, req) => {
+      if (!wanted(req, "exceptionText")) return;
+      const format = new Intl.DateTimeFormat(req.locale || "en", { dateStyle: "medium", timeStyle: "short" });
+      for (const r of [rows].flat().filter(Boolean)) {
+        const key = { order_orderNumber: r.order_orderNumber, requirement_code: r.requirement_code };
+        const row = await stored(r, ReadinessResults, key, ["exceptionState_code", "exceptionRequest_requestNumber"], req);
+        const base = await SELECT.one.from(`${DB}.ExceptionStates`).where({ code: row.exceptionState_code });
+        const local = await SELECT.one.from(`${DB}.ExceptionStates.texts`).where({ code: row.exceptionState_code, locale: req.locale });
+        const name = local?.name ?? base?.name ?? "";
+        const request = row.exceptionRequest_requestNumber
+          ? await SELECT.one.from(`${DB}.ExceptionRequests`).where({ requestNumber: row.exceptionRequest_requestNumber })
+          : null;
+        const time = request?.decidedAt ?? request?.requestedAt;
+        r.exceptionText = time ? text("EXCEPTION_WITH_TIME", req.locale, [name, format.format(new Date(time))]) : name;
+      }
+    };
+    this.after("READ", ReadinessResults, addExceptionText);
+    this.after("READ", ReadinessResults.drafts, addExceptionText);
+
+    // Scripted assistant (architecture section 5): ask, confirmAction, cancelAction
+    this.on("ask", (req) => assistant.ask(req.data.order, req.data.text, req.user, req.locale));
+    this.on("confirmAction", (req) =>
+      assistant.confirm(req.data.action, req.data.justification, req.user, req.locale, (code, message) => req.reject(code, message)),
+    );
+    this.on("cancelAction", (req) => assistant.cancel(req.data.action, req.user, req.locale, (code, message) => req.reject(code, message)));
+
     // History detail: check runs store "<status> <open gaps>", warnings and saves the open gaps
     this.after("READ", HistoryEntries, async (rows, req) => {
       if (!wanted(req, "detailText")) return;
@@ -184,9 +213,15 @@ export default class ReadinessService extends cds.ApplicationService {
       history.push(entry("ORDER_SAVED", summary.warning ? `${summary.openGaps}` : null));
       await INSERT.into(`${DB}.HistoryEntries`).entries(history);
       await cds.ql.UPDATE(`${DB}.PurchaseOrders`).set({ savedAt: now.toISOString() }).where({ orderNumber });
-      if (summary.warning) {
+      // With open gaps, pending requests or rejected exceptions the save names their numbers
+      const parts = [];
+      const count = (n, one, many) => (n === 1 ? text(one, req.locale) : text(many, req.locale, [n]));
+      if (summary.openGaps) parts.push(count(summary.openGaps, "SAVED_ONE_GAP_PART", "SAVED_GAPS_PART"));
+      if (summary.pendingRequests) parts.push(count(summary.pendingRequests, "SAVED_ONE_PENDING", "SAVED_PENDING"));
+      if (summary.rejectedExceptions) parts.push(count(summary.rejectedExceptions, "SAVED_ONE_REJECTED", "SAVED_REJECTED"));
+      if (parts.length) {
         req.warn({
-          message: summary.openGaps === 1 ? text("SAVED_WITH_ONE_GAP", req.locale) : text("SAVED_WITH_GAPS", req.locale, [summary.openGaps]),
+          message: [text("SAVED", req.locale), ...parts, text("SAVED_NOT_BLOCKED", req.locale)].join(" "),
           numericSeverity: 3,
         });
       }

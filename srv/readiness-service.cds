@@ -29,7 +29,9 @@ service ReadinessService @(path: '/odata/v4/readiness') {
   @readonly
   entity ReadinessResults       as projection on db.ReadinessResults {
         *,
-        virtual null as stateText : String(120)
+        virtual null as stateText     : String(120),
+        // "Exception requested, 1 Dec 2026, 10:32": state with the time of the request or decision
+        virtual null as exceptionText : String(120)
       } actions {
         /** Says what the real solution would open in SAP Ariba; changes nothing (simulated) */
         action openInAriba();
@@ -99,4 +101,32 @@ service ReadinessService @(path: '/odata/v4/readiness') {
   }
 
   function currentUser() returns User;
+
+  // Scripted assistant of the purchase order (architecture section 5). Each user sees only the
+  // own conversation and the own prepared actions.
+  @readonly
+  @restrict: [{
+    grant: 'READ',
+    where: 'user = $user'
+  }]
+  entity AssistantMessages      as projection on db.AssistantMessages;
+
+  @readonly
+  @restrict: [{
+    grant: 'READ',
+    where: 'askedBy = $user'
+  }]
+  entity PreparedActions        as projection on db.PreparedActions;
+
+  @readonly
+  entity ExceptionValidities    as projection on db.ExceptionValidities;
+
+  /** The user's message and the assistant's answer; nothing is requested or sent */
+  action ask(order : String(10), text : String(500))                 returns many AssistantMessages;
+
+  /** Creates the exception request of a prepared action with the justification on the card */
+  action confirmAction(action : UUID, justification : String(1000)) returns many AssistantMessages;
+
+  /** Discards a prepared action; nothing is sent */
+  action cancelAction(action : UUID)                                  returns many AssistantMessages;
 }

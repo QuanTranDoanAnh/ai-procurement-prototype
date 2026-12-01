@@ -179,8 +179,10 @@ describe("S1-02 every value comes from the check", () => {
       ...readdirSync(path.join(root, "db", "seed")).map((f) => path.join(root, "db", "seed", f)),
     ];
     assert.ok(!files.some((f) => /ReadinessResults/.test(path.basename(f))));
-    // The code lists name the possible values (Met, Gap: missing, …); they are not results of an order
-    const codeLists = /ReadinessResultTypes|ReadinessStatuses/;
+    // The code lists name the possible values (Met, Gap: missing, …), and a prepared text records
+    // the result it was written for (writtenFor, architecture section 2.2) so that an outdated
+    // text is not shown. Neither is a result of an order.
+    const codeLists = /ReadinessResultTypes|ReadinessStatuses|PreparedTexts/;
     for (const f of files.filter((file) => !codeLists.test(path.basename(file)))) {
       const content = readFileSync(f, "utf8");
       assert.doesNotMatch(content, /GAP_MISSING|GAP_IN_PROGRESS|GAP_EXPIRED|readinessStatus|openGapCount/, f);

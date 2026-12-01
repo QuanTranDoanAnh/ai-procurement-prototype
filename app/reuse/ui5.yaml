@@ -1,0 +1,13 @@
+# Library of fragments shared by the apps (decision D-006). Built and served by the service
+# (srv/ui5-serving.js) from the pinned framework version; nothing from another host.
+specVersion: "4.0"
+metadata:
+  name: ws.reuse
+type: library
+framework:
+  name: SAPUI5
+  version: "1.136.24"
+  libraries:
+    - name: sap.ui.core
+    - name: sap.m
+    - name: sap.f
