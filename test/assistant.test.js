@@ -98,7 +98,7 @@ describe("S2-06 the assistant refuses what the rules do not allow", () => {
   it("refuses a request on 4500018736, which has the pending request EXC-1007 of the seed data", async () => {
     const [, reply] = await ask("4500018736", "Prepare an exception request for the HSE questionnaire");
     assert.equal(reply.cardType, "alert");
-    assert.match(reply.text, /already requested (EXC-1007)/);
+    assert.match(reply.text, /already requested \(EXC-1007\)/);
   });
 });
 

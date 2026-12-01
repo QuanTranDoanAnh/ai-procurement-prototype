@@ -185,3 +185,20 @@ Next:
 
 Gates: verify pass, verify:ui not run
 Open: D-006 (proposed)
+
+## 2026-12-01 S2 Assistant and exception request: service built; a commit before a passing verify
+
+Done:
+- D-006 approved by the project owner; D-026 (two fields) approved and recorded.
+- Library `ws.reuse` in `app/reuse` builds and is served by `srv/ui5-serving.js` (1.6 s without theme tasks).
+- Service: `ask`, `confirmAction`, `cancelAction`; prepared texts in English and German; exception channel simulated in `srv/sim/`; row text "Exception requested" with the time; save warning with open gaps, pending requests and rejected exceptions. 16 tests in `test/assistant.test.js`.
+- Process slip: commit `45b4564` was made although `npm run verify` failed (one test assertion with a lost escape, and `rootView.async` back in the manifest). Both fixed in the next commit, made after `npm run verify` passed. The command that committed did not stop on the failed verify; commits are now made only on its exit code.
+
+In progress:
+- The assistant pane (D-006) with the shared fragments.
+
+Next:
+- Pane, cards, action confirmation, screens `order-assistant` and `order-action-confirmation`.
+
+Gates: verify pass, verify:ui not run
+Open: none new
