@@ -5,7 +5,7 @@
 			<card:Header title="{reuse>alertTitle}" />
 		</f:header>
 		<f:content>
-			<VBox class="sapUiSmallMargin">
+			<VBox class="sapUiSmallMarginBeginEnd sapUiSmallMarginBottom">
 				<Text text="{msg>/text}" />
 				<Text text="{msg>/sourceLine}" class="sapUiTinyMarginTop wsAssistantSource" />
 			</VBox>

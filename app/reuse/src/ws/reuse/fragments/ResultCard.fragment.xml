@@ -5,7 +5,7 @@
 			<card:Header title="{reuse>resultTitle}" />
 		</f:header>
 		<f:content>
-			<VBox class="sapUiSmallMargin">
+			<VBox class="sapUiSmallMarginBeginEnd sapUiSmallMarginBottom">
 				<Text text="{msg>/text}" />
 				<Link text="{msg>/objectLinkText}" press=".onShowObject" visible="{= !!${msg>/objectLinkText} }" class="sapUiTinyMarginTop" />
 				<Text text="{msg>/sourceLine}" class="sapUiTinyMarginTop wsAssistantSource" />

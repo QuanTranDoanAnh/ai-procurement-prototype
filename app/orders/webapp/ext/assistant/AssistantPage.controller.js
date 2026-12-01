@@ -33,7 +33,7 @@ sap.ui.define(
         PageController.prototype.onInit.apply(this, arguments);
         this.getView().setModel(new ResourceModel({ bundleName: "ws.reuse.i18n.i18n" }), "reuse");
         this.getView().setModel(new JSONModel({ promptsVisible: true }), "pane");
-        this.timeFormat = DateFormat.getDateTimeInstance({ style: "short" });
+        this.timeFormat = DateFormat.getDateTimeInstance({ style: "medium" });
         this.rendered = 0;
         this.getView().attachModelContextChange(this.onContextChange, this);
       },

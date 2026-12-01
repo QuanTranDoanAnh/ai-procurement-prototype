@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-01T08:22:51.169Z",
+  "generated": "2026-12-01T08:29:27.136Z",
   "baseUrl": "http://localhost:4004",
   "screens": [
     {
@@ -16,13 +16,13 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:22:57.040399 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:29:33.039099 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:22:57.156800 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:29:33.122800 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         }
       ]
@@ -41,13 +41,13 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:01.478900 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:29:37.149199 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:01.533300 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:29:37.214000 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         }
       ]
@@ -66,13 +66,13 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:05.124099 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:29:40.785300 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:05.181399 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:29:40.831000 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         }
       ]
@@ -91,13 +91,13 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:08.615199 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:29:44.099000 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:08.672500 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:29:44.155500 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         }
       ]
@@ -116,25 +116,25 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:12.026600 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:29:47.765599 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:12.081100 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:29:47.811299 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:12.502200 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
+          "message": "Console error: 2026-12-01 15:29:48.220399 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:12.550600 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
+          "message": "Console error: 2026-12-01 15:29:48.260399 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
           "where": ""
         }
       ]
@@ -153,25 +153,25 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:18.322699 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:29:53.299200 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:18.403699 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:29:53.350200 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:18.857899 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
+          "message": "Console error: 2026-12-01 15:29:53.746300 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:18.902000 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
+          "message": "Console error: 2026-12-01 15:29:53.786900 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
           "where": ""
         }
       ]
@@ -190,25 +190,25 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:24.268500 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:29:58.140599 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:24.330099 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:29:58.187099 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:24.846299 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
+          "message": "Console error: 2026-12-01 15:29:58.549000 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:24.887899 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
+          "message": "Console error: 2026-12-01 15:29:58.582199 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
           "where": ""
         }
       ]
@@ -227,25 +227,25 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:33.242500 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:30:05.769399 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:33.291900 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:30:05.816899 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:33.674200 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
+          "message": "Console error: 2026-12-01 15:30:06.191300 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:33.720900 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
+          "message": "Console error: 2026-12-01 15:30:06.227800 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
           "where": ""
         }
       ]
@@ -264,25 +264,25 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:41.156699 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:30:12.938199 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:41.219300 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:30:13.004800 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:41.611199 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
+          "message": "Console error: 2026-12-01 15:30:13.393899 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:41.650199 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
+          "message": "Console error: 2026-12-01 15:30:13.433000 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
           "where": ""
         }
       ]
@@ -301,25 +301,25 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:53.140099 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:30:24.043699 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:53.188800 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:30:24.098000 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:53.579599 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
+          "message": "Console error: 2026-12-01 15:30:24.444100 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:23:53.626699 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
+          "message": "Console error: 2026-12-01 15:30:24.482800 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
           "where": ""
         }
       ]
@@ -338,25 +338,25 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:03.451500 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:30:34.106199 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:03.503199 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:30:34.162000 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:03.904199 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
+          "message": "Console error: 2026-12-01 15:30:34.578899 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:03.944900 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
+          "message": "Console error: 2026-12-01 15:30:34.623800 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
           "where": ""
         }
       ]
@@ -375,25 +375,25 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:07.953000 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:30:39.207000 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:08.004800 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:30:39.264199 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:08.414600 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
+          "message": "Console error: 2026-12-01 15:30:39.671699 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:08.451000 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
+          "message": "Console error: 2026-12-01 15:30:39.712899 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
           "where": ""
         }
       ]
@@ -412,25 +412,25 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:12.292000 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:30:43.602899 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:12.349900 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:30:43.651599 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:12.803900 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
+          "message": "Console error: 2026-12-01 15:30:44.022000 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:12.845199 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
+          "message": "Console error: 2026-12-01 15:30:44.065699 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
           "where": ""
         }
       ]
@@ -449,25 +449,25 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:19.912800 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:30:51.090500 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:19.962000 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:30:51.146300 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:20.336399 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
+          "message": "Console error: 2026-12-01 15:30:51.685800 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:20.377899 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
+          "message": "Console error: 2026-12-01 15:30:51.737000 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
           "where": ""
         }
       ]
@@ -486,25 +486,25 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:27.212599 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:30:58.540799 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:27.260199 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:30:58.593199 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:27.636599 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
+          "message": "Console error: 2026-12-01 15:30:59.055699 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:27.676299 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
+          "message": "Console error: 2026-12-01 15:30:59.104500 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
           "where": ""
         }
       ]
@@ -523,25 +523,25 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:36.801300 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:31:07.290900 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:36.856199 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:31:07.344900 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:37.228300 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
+          "message": "Console error: 2026-12-01 15:31:07.736500 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:37.269600 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
+          "message": "Console error: 2026-12-01 15:31:07.774300 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
           "where": ""
         }
       ]
@@ -560,25 +560,25 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:42.392300 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:31:13.413600 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:42.439600 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:31:13.466800 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:42.814600 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
+          "message": "Console error: 2026-12-01 15:31:13.847800 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:42.848400 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
+          "message": "Console error: 2026-12-01 15:31:13.886699 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
           "where": ""
         }
       ]
@@ -597,25 +597,25 @@
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:50.377599 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
+          "message": "Console error: 2026-12-01 15:31:21.507299 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::FilterBar::PurchaseOrders. Migrate t",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:50.428599 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
+          "message": "Console error: 2026-12-01 15:31:21.558000 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderList--fe::table::PurchaseOrders::LineItem. Mig",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:50.799199 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
+          "message": "Console error: 2026-12-01 15:31:22.009599 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::items::LineItem. Migrate this",
           "where": ""
         },
         {
           "rule": "PF-C12",
           "severity": "warning",
-          "message": "Console error: 2026-12-01 15:24:50.837500 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
+          "message": "Console error: 2026-12-01 15:31:22.053099 [FUTURE FATAL] PropertyInfo validation is disabled for control ws.orders::PurchaseOrderPage--fe::table::readinessResults::LineItem. M",
           "where": ""
         }
       ]

@@ -5,10 +5,11 @@
 	     The handler that executes the action lives in a file named ...ActionConfirmation... (UI-CNV-05). -->
 	<f:Card class="sapUiSmallMarginBottom wsAssistantCard">
 		<f:header>
-			<card:Header id="actionName" title="{msg>/action/name}" subtitle="{msg>/action/stateText}" />
+			<card:Header id="actionName" title="{msg>/action/name}" />
 		</f:header>
 		<f:content>
-			<VBox class="sapUiSmallMargin">
+			<VBox class="sapUiSmallMarginBeginEnd sapUiSmallMarginBottom">
+				<ObjectStatus text="{msg>/action/stateText}" visible="{= !!${msg>/action/stateText} }" state="Information" class="sapUiTinyMarginBottom" />
 				<Label text="{reuse>labelRecipient}" />
 				<Text id="actionSystem" text="{msg>/action/system}" class="sapUiTinyMarginBottom" />
 				<Label text="{reuse>labelObject}" />

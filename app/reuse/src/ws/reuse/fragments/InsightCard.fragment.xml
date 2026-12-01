@@ -6,7 +6,7 @@
 			<card:Header title="{reuse>insightTitle}" />
 		</f:header>
 		<f:content>
-			<VBox class="sapUiSmallMargin">
+			<VBox class="sapUiSmallMarginBeginEnd sapUiSmallMarginBottom">
 				<Text text="{msg>/text}" app:aiGenerated="true" />
 				<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
 				<Text text="{msg>/sourceLine}" class="sapUiTinyMarginTop wsAssistantSource" />
