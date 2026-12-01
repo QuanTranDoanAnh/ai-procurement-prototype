@@ -179,6 +179,11 @@ export default class ReadinessService extends cds.ApplicationService {
       }
     });
 
+    // Changing and saving an order needs the role Purchaser (architecture section 7)
+    this.before(["EDIT", "SAVE"], PurchaseOrders, (req) => {
+      if (!req.user.is("Purchaser")) req.reject(403, text("ORDER_ONLY_PURCHASER", req.locale));
+    });
+
     // Recalculate in the draft: when editing starts and when an item changes (rule "Recalculate")
     this.after("EDIT", PurchaseOrders, async (result) => {
       if (result?.orderNumber) await determine(result.orderNumber, { draft: true });

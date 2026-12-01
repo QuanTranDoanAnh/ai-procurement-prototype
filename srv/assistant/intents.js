@@ -15,7 +15,9 @@ const EXPLAIN = ["why", "explain", "gap", "reason", "warum", "erklär", "lücke"
  */
 export function matchIntent(input, requirements) {
   const text = String(input ?? "").toLowerCase();
-  const named = requirements.find((r) => r.names.some((n) => n && text.includes(n.toLowerCase())) || new RegExp(`\\b${r.code.toLowerCase()}\\b`).test(text));
+  // A name counts with or without a suffix in parentheses: "Zugang zu Betriebstechnik (OT)"
+  const forms = (name) => [name, name.replace(/\s*\([^)]*\)\s*$/, "")].map((n) => n.toLowerCase().trim()).filter(Boolean);
+  const named = requirements.find((r) => r.names.some((n) => n && forms(n).some((f) => text.includes(f))) || new RegExp(`\\b${r.code.toLowerCase()}\\b`).test(text));
   if (has(text, STATUS) && has(text, REQUEST)) return { intent: "status" };
   if (has(text, REQUEST) && has(text, PREPARE)) return { intent: "request", requirement: named?.code };
   if (has(text, EXPLAIN)) return { intent: "explain" };

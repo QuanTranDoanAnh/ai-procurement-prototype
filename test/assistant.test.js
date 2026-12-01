@@ -145,6 +145,22 @@ describe("S2-09 and S2-11: working time, other intents, German, own conversation
     assert.match(reply.text, /^Exception requests of this order: EXC-1003 for Remote access .*: Confirmed/);
   });
 
+  it("prepares a request from a German prompt that names the requirement without its suffix", async () => {
+    const [, reply] = await ask("4500018731", "Bereite einen Ausnahmeantrag für den Zugang zu Betriebstechnik vor", "anna", { "Accept-Language": "de" });
+    assert.equal(reply.cardType, "action");
+    assert.match(reply.text, /^Ich habe einen Ausnahmeantrag für Zugang zu Betriebstechnik \(OT\) vorbereitet/);
+  });
+
+  it("prepares no request for a user without the role Purchaser, and says why", async () => {
+    const [, reply] = await ask("4500018744", "Prepare an exception request for the HSE questionnaire", "miriam");
+    assert.equal(reply.cardType, "alert");
+    assert.equal(reply.text, "Only a purchaser can request an exception. I have prepared nothing.");
+  });
+
+  it("refuses to change an order for a user without the role Purchaser", async () => {
+    assert.equal(await status(POST(`${order("4500018744")}/ReadinessService.draftEdit`, { PreserveChanges: true }, as("jonas"))), 403);
+  });
+
   it("explains in German", async () => {
     const [, reply] = await ask("4500018731", "Warum gibt es Lücken, obwohl der Lieferant qualifiziert ist?", "anna", { "Accept-Language": "de" });
     assert.equal(reply.cardType, "insight");

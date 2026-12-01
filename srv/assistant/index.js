@@ -80,6 +80,8 @@ async function explain(ctx, user, locale) {
 
 async function prepareRequest(ctx, requirement, user, locale) {
   const ruleSource = text("ASSISTANT_SOURCE_RULE", locale, [ctx.order.readinessRuleVersion]);
+  // Requesting an exception needs the role Purchaser (architecture section 7)
+  if (!user.is("Purchaser")) return { text: text("ASSISTANT_ONLY_PURCHASER", locale), cardType: "alert" };
   const gaps = ctx.rows.filter((r) => r.isGap);
   if (!gaps.length) return { text: text("ASSISTANT_NO_GAPS", locale), cardType: "alert", source: ruleSource };
   if (!requirement) {
@@ -159,6 +161,7 @@ export async function confirm(actionId, justification, user, locale, reject) {
   const action = await SELECT.one.from(`${DB}.PreparedActions`).where({ ID: actionId });
   if (!action || action.state !== "prepared") return reject(409, text("CONFIRM_NOT_PREPARED", locale));
   if (action.askedBy !== user.id) return reject(403, text("CONFIRM_OTHER_USER", locale));
+  if (!user.is("Purchaser")) return reject(403, text("ASSISTANT_ONLY_PURCHASER", locale));
   const confirmed = String(justification ?? "").trim();
   if (!confirmed) return reject(400, text("CONFIRM_NO_JUSTIFICATION", locale));
 

@@ -21,16 +21,11 @@
 						<Text text="{i18n>assistantWorking}" />
 					</HBox>
 				</ScrollContainer>
-				<!-- Quick prompts: links, so that a long prompt wraps inside the narrow pane -->
+				<!-- Quick prompts: active object statuses with the AI icon, so that a long prompt wraps inside
+				     the narrow pane (a button does not wrap its text) -->
 				<VBox id="assistantQuickPrompts" class="sapUiSmallMarginBeginEnd sapUiSmallMarginBottom">
-					<HBox alignItems="Start" class="sapUiTinyMarginBottom">
-						<core:Icon src="sap-icon://ai" decorative="true" class="sapUiTinyMarginEnd" />
-						<Link id="quickPrompt0" text="{i18n>aiActionQuickPromptExplain}" wrapping="true" press=".onQuickPrompt" />
-					</HBox>
-					<HBox alignItems="Start">
-						<core:Icon src="sap-icon://ai" decorative="true" class="sapUiTinyMarginEnd" />
-						<Link id="quickPrompt1" text="{i18n>aiActionQuickPromptStatus}" wrapping="true" press=".onQuickPrompt" />
-					</HBox>
+					<ObjectStatus id="quickPrompt0" text="{i18n>aiActionQuickPromptExplain}" icon="sap-icon://ai" active="true" press=".onQuickPrompt" app:aiAction="true" class="sapUiTinyMarginBottom" />
+					<ObjectStatus id="quickPrompt1" text="{i18n>aiActionQuickPromptStatus}" icon="sap-icon://ai" active="true" press=".onQuickPrompt" app:aiAction="true" />
 				</VBox>
 			</FlexBox>
 			<core:InvisibleText id="promptInputLabel" text="{i18n>assistantPromptPlaceholder}" />
