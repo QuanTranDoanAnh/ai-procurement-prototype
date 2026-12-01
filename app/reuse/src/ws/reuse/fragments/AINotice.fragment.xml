@@ -1,0 +1,7 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<!-- Local AI notice (UI-AI-01): placed in the same container as the content created with AI -->
+	<HBox id="aiNotice" alignItems="Center" class="sapUiTinyMarginTop">
+		<core:Icon src="sap-icon://ai" decorative="true" class="sapUiTinyMarginEnd" />
+		<Text text="{reuse>aiNotice}" />
+	</HBox>
+</core:FragmentDefinition>

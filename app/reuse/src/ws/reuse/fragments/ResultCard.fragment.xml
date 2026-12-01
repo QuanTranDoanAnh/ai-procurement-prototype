@@ -1,0 +1,15 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:f="sap.f" xmlns:card="sap.f.cards">
+	<!-- Result card after a confirmed action: what was done and a link to the object (UI-CNV-04) -->
+	<f:Card class="sapUiSmallMarginBottom wsAssistantCard">
+		<f:header>
+			<card:Header title="{reuse>resultTitle}" iconSrc="sap-icon://message-success" />
+		</f:header>
+		<f:content>
+			<VBox class="sapUiSmallMargin">
+				<Text text="{msg>/text}" />
+				<Link text="{msg>/objectLinkText}" press=".onShowObject" visible="{= !!${msg>/objectLinkText} }" class="sapUiTinyMarginTop" />
+				<Text text="{msg>/sourceLine}" class="sapUiTinyMarginTop wsAssistantSource" />
+			</VBox>
+		</f:content>
+	</f:Card>
+</core:FragmentDefinition>

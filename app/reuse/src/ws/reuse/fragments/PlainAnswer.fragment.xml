@@ -1,0 +1,7 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<!-- An answer of the assistant that states a rule result or a fixed text: no AI notice -->
+	<VBox class="sapUiSmallMarginBottom wsAssistantAnswer">
+		<Text text="{msg>/text}" />
+		<Text text="{msg>/sourceLine}" visible="{= !!${msg>/sourceLine} }" class="sapUiTinyMarginTop wsAssistantSource" />
+	</VBox>
+</core:FragmentDefinition>

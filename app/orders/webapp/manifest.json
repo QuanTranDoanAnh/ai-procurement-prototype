@@ -96,7 +96,11 @@
       }
     },
     "resources": {
-      "css": []
+      "css": [
+        {
+          "uri": "css/assistant.css"
+        }
+      ]
     },
     "routing": {
       "config": {

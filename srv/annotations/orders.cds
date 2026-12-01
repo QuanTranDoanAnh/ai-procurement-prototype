@@ -310,10 +310,12 @@ annotate service.ReadinessResults with {
   };
   isGap            @UI.Hidden;
   criticality      @UI.Hidden;
+  // With the time of the request or decision, for example "Exception requested, 1 Dec 2026, 10:32"
   exceptionState   @title: '{i18n>Exception}'  @Common: {
-    Text           : exceptionState.name,
+    Text           : exceptionText,
     TextArrangement: #TextOnly
   };
+  exceptionText    @title: '{i18n>Exception}'  @Core.Computed;
   exceptionRequest @title: '{i18n>ExceptionRequest}';
 };
 
