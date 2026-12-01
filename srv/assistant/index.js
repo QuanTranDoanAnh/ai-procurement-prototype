@@ -109,7 +109,9 @@ async function prepareRequest(ctx, requirement, user, locale) {
     state: "prepared",
   };
   await INSERT.into(`${DB}.PreparedActions`).entries(action);
-  return { text: text("ASSISTANT_ACTION_INTRO", locale, [name]), cardType: "action", source: ruleSource, preparedAction: action.ID };
+  // The card carries a drafted justification (AI); its source names the gap it was drafted from
+  const source = text("ASSISTANT_SOURCE_JUSTIFICATION", locale, [name, ctx.resultNames.get(row.result_code), ctx.order.readinessRuleVersion]);
+  return { text: text("ASSISTANT_ACTION_INTRO", locale, [name]), cardType: "action", source, preparedAction: action.ID };
 }
 
 /** "Request only for a gap": refused for a met requirement or one with a pending or confirmed request. */

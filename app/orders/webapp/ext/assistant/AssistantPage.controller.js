@@ -32,6 +32,7 @@ sap.ui.define(
       onInit: function () {
         PageController.prototype.onInit.apply(this, arguments);
         this.getView().setModel(new ResourceModel({ bundleName: "ws.reuse.i18n.i18n" }), "reuse");
+        this.getView().setModel(new JSONModel({ promptsVisible: true }), "pane");
         this.timeFormat = DateFormat.getDateTimeInstance({ style: "short" });
         this.rendered = 0;
         this.getView().attachModelContextChange(this.onContextChange, this);
@@ -78,7 +79,16 @@ sap.ui.define(
         for (const message of messages.slice(this.rendered)) {
           added.push(await this.addMessage(message, this.rendered++));
         }
-        this.scrollTo(added.at(-1));
+        // While a prepared action waits for Confirm, its buttons must be in view: the quick prompts
+        // give way and the pane shows the end of the card; other answers are shown from their start
+        const last = messages.at(-1);
+        const waiting = last?.cardType === "action" && last.preparedAction?.state === "prepared";
+        this.getView().getModel("pane").setProperty("/promptsVisible", !waiting);
+        if (waiting) {
+          this.scrollToEnd();
+        } else {
+          this.scrollTo(added.at(-1));
+        }
       },
 
       requestValidity: function () {
@@ -177,7 +187,7 @@ sap.ui.define(
       },
 
       onQuickPrompt: function (event) {
-        this.ask(event.getSource().getText());
+        this.ask(event.getParameter("listItem").getTitle());
       },
 
       /** Shows the start of the newest answer, so that a long card is read from its title (PF-14). */

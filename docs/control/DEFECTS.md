@@ -11,6 +11,7 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 | DEF-001 | First load of the launchpad and the order page is slow: about 2,000 requests and about 30 s until the order page shows its content | S0 | Claude Code | fixed | 2026-11-30 |
 | DEF-002 | Requirement view (step A4) in three columns, layout `ThreeColumnsMidExpanded`: the readiness table in the half-width order column hides Function and State in SAP Ariba SLP, and "Open in SAP Ariba (simulated)" stands alone at the top of the narrow detail form | S1 | ui-reviewer | deferred | 2026-11-30 |
 | DEF-003 | Visual review of S1, round 3, findings not fixed: focus rings and the "Ctrl+E" hint left by SAP Fiori elements and the shell after navigation; table title "Requirements (n)" as large as the section title, with the card inset of a subsection table; amount and unit far apart in pop-in rows; the header expand chevron on the edge of the message strip; supplier names wrapping in the list | S1 | ui-reviewer | rejected | 2026-11-30 |
+| DEF-004 | Readiness table of the order: with four columns of high importance (requirement, state in SAP Ariba SLP, result, exception), SAP Fiori elements hides the columns Type and Function (medium importance) in the two-column view as well, although step A3 lists them; they are reachable through the "Show Details" toggle of the table | S2 | ui-reviewer | open | 2026-12-01 |
 
 ## DEF-001
 
@@ -56,3 +57,15 @@ Found by: visual review of S1, round 3 (all seven screens).
 These come from the standard rendering of SAP Fiori elements 1.136 and the shell, not from annotations of this app: the focus is set by the framework after navigation (shell title, Edit with its keyboard hint, Share, table search after the check's Tab step); a table in a section with two subsections gets its own title and card; pop-in rows place the unit after a gap; the expand chevron of a snapped header sits on its lower edge. Changing them would need custom CSS on SAP classes or overriding SAP controls, which CLAUDE.md rule 2 and UI-THM-04 do not allow. Proposed: the project owner decides in the review of S1 whether any of them must be addressed, and how.
 
 Status change of 30 November 2026 (DEF-003): rejected by the project owner as not a defect for the items that are standard rendering of SAP controls (focus rings, the keyboard hint, heading sizes, the card of a subsection table, the expand chevron). Items caused by a narrow column (amount and unit apart in pop-in rows, supplier names wrapping) are moved to DEF-002. Entered by Claude Code on the owner's instruction.
+
+## DEF-004
+
+Found by: visual review of S2, rounds 1 and 2 (`order-readiness-section`, `order-requirement`); confirmed in the screenshots.
+
+Steps: open order 4500018731, choose the anchor "Qualification Readiness". In the two-column view the table shows Requirement, Type, State in SAP Ariba SLP, Result and Exception; Function is hidden. With the assistant pane or the requirement detail open (order at half the width), Type is hidden as well. On tablet, Type and Function are hidden.
+
+Cause: SAP Fiori elements hides columns of medium importance in a responsive table, also when there is free width (observed: about 95 px free). By the answer to Q-004 only Requirement and Result had high importance; S2 added State (the reason of a gap, step A3) and Exception ("Exception requested" with its time beside the pane, step A7).
+
+Tried: (1) narrower column widths, no change; (2) State with high importance, State shown, Function hidden. Not tried: all six columns with high importance, because then in the half-width column the rightmost columns (Result, Exception) move under the row first, against condition (b) of the answer to Q-004.
+
+Options: (a) keep as is: Type and Function behind "Show Details" in narrow views and Function in the two-column view; (b) all six columns with high importance: every value visible, in narrow columns Result and Exception under the row; (c) another selection of high-importance columns chosen by the project owner. Recommendation: (a) for S2, and decide the table layout together with DEF-002 in S5.

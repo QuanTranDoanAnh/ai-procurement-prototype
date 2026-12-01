@@ -21,12 +21,13 @@
 						<Text text="{i18n>assistantWorking}" />
 					</HBox>
 				</ScrollContainer>
-				<!-- Quick prompts: active object statuses with the AI icon, so that a long prompt wraps inside
-				     the narrow pane (a button does not wrap its text) -->
-				<VBox id="assistantQuickPrompts" class="sapUiTinyMarginBeginEnd sapUiSmallMarginBottom">
-					<ObjectStatus id="quickPrompt0" text="{i18n>aiActionQuickPromptExplain}" icon="sap-icon://ai" active="true" press=".onQuickPrompt" app:aiAction="true" class="sapUiTinyMarginBottom" />
-					<ObjectStatus id="quickPrompt1" text="{i18n>aiActionQuickPromptStatus}" icon="sap-icon://ai" active="true" press=".onQuickPrompt" app:aiAction="true" />
-				</VBox>
+				<!-- Quick prompts: a list of suggestions with the AI icon; a list item wraps a long prompt
+				     inside the narrow pane (a button does not wrap its text). Hidden while a prepared action
+				     waits for Confirm, so that the confirmation has the room. -->
+				<List id="assistantQuickPrompts" showSeparators="None" itemPress=".onQuickPrompt" visible="{pane>/promptsVisible}" class="sapUiTinyMarginBottom">
+					<StandardListItem id="quickPrompt0" title="{i18n>aiActionQuickPromptExplain}" icon="sap-icon://ai" type="Active" wrapping="true" app:aiAction="true" />
+					<StandardListItem id="quickPrompt1" title="{i18n>aiActionQuickPromptStatus}" icon="sap-icon://ai" type="Active" wrapping="true" app:aiAction="true" />
+				</List>
 			</FlexBox>
 			<core:InvisibleText id="promptInputLabel" text="{i18n>assistantPromptPlaceholder}" />
 		</content>
