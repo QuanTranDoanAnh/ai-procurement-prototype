@@ -314,6 +314,9 @@ annotate service.ReadinessResults with {
     Text           : exceptionState.name,
     TextArrangement: #TextOnly
   };
+  // In the table: the exception with the time of the request or decision ("Exception requested,
+  // 1 Dec 2026, 10:32"), empty while no exception was requested
+  exceptionText    @title: '{i18n>Exception}'  @Core.Computed;
   exceptionRequest @title: '{i18n>ExceptionRequest}';
 };
 
@@ -328,30 +331,20 @@ annotate service.ReadinessResults with @(
     SortOrder     : [{Property: workbookRow}],
     Visualizations: ['@UI.LineItem']
   },
-  // Requirement and result have high importance and stay columns when the order has half the
-  // width (Q-004, option 2); the other columns give way first.
+  // Column order by the project owner's answer to DEF-004 (option c). Requirement, State in SAP
+  // Ariba SLP, Result and Exception have high importance; Function and Type medium. With Function
+  // high, Exception moved under the row at half width, so Function went back to medium (fallback
+  // of the answer); see DEF-004.
   UI.LineItem          : [
     {
       Value              : requirement_code,
       ![@UI.Importance]  : #High,
-      ![@HTML5.CssDefaults]: {width: '11rem'}
-    },
-    {
-      Value              : requirement.type_code,
-      Label              : '{i18n>RequirementType}',
-      ![@UI.Importance]  : #Medium,
-      ![@HTML5.CssDefaults]: {width: '8rem'}
-    },
-    {
-      Value              : requirement.owningFunction_code,
-      Label              : '{i18n>OwningFunction}',
-      ![@UI.Importance]  : #Medium,
-      ![@HTML5.CssDefaults]: {width: '8rem'}
+      ![@HTML5.CssDefaults]: {width: '10rem'}
     },
     {
       Value              : slpState_code,
-      ![@UI.Importance]  : #Medium,
-      ![@HTML5.CssDefaults]: {width: '11rem'}
+      ![@UI.Importance]  : #High,
+      ![@HTML5.CssDefaults]: {width: '10rem'}
     },
     {
       Value                    : result_code,
@@ -361,7 +354,19 @@ annotate service.ReadinessResults with @(
       ![@HTML5.CssDefaults]    : {width: '9rem'}
     },
     {
-      Value              : exceptionState_code,
+      Value              : exceptionText,
+      ![@UI.Importance]  : #High,
+      ![@HTML5.CssDefaults]: {width: '7rem'}
+    },
+    {
+      Value              : requirement.owningFunction_code,
+      Label              : '{i18n>OwningFunction}',
+      ![@UI.Importance]  : #Medium,
+      ![@HTML5.CssDefaults]: {width: '8rem'}
+    },
+    {
+      Value              : requirement.type_code,
+      Label              : '{i18n>RequirementType}',
       ![@UI.Importance]  : #Medium,
       ![@HTML5.CssDefaults]: {width: '8rem'}
     }

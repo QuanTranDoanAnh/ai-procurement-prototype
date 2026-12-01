@@ -1,0 +1,40 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:f="sap.f" xmlns:card="sap.f.cards"
+	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+	<!-- Action confirmation (UI-CNV-03, UI-CNV-04): the action, recipient, object, acting person, the
+	     exact content and its effect, the note that nothing has been sent; Cancel, Edit, Confirm.
+	     The handler that executes the action lives in a file named ...ActionConfirmation... (UI-CNV-05). -->
+	<f:Card class="sapUiSmallMarginBottom wsAssistantCard">
+		<f:header>
+			<card:Header id="actionName" title="{msg>/action/name}" />
+		</f:header>
+		<f:content>
+			<VBox class="sapUiSmallMarginBeginEnd sapUiSmallMarginBottom">
+				<ObjectStatus text="{msg>/action/stateText}" visible="{= !!${msg>/action/stateText} }" state="Information" class="sapUiTinyMarginBottom" />
+				<Label text="{reuse>labelRecipient}" />
+				<Text id="actionSystem" text="{msg>/action/system}" class="sapUiTinyMarginBottom" />
+				<Label text="{reuse>labelObject}" />
+				<Text id="actionObject" text="{msg>/action/object}" class="sapUiTinyMarginBottom" />
+				<Label text="{reuse>labelActor}" />
+				<Text id="actionActor" text="{msg>/action/actor}" class="sapUiTinyMarginBottom" />
+				<VBox id="actionChange" class="sapUiTinyMarginBottom">
+					<Label text="{reuse>labelContent}" labelFor="actionContent" />
+					<!-- The text as it will be sent; a text area only while the user edits it -->
+					<Text text="{msg>/action/content}" visible="{= !${msg>/action/editing} }" app:aiGenerated="true" />
+					<TextArea id="actionContent" value="{msg>/action/content}" visible="{msg>/action/editing}" growing="true" width="100%" app:aiGenerated="true" />
+					<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
+					<Label text="{reuse>labelValidity}" class="sapUiTinyMarginTop" />
+					<Text text="{msg>/action/validity}" />
+				</VBox>
+				<Label text="{reuse>labelEffect}" />
+				<Text id="actionEffect" text="{msg>/action/effect}" class="sapUiTinyMarginBottom" />
+				<MessageStrip text="{reuse>nothingSent}" type="Information" showIcon="true" visible="{msg>/action/open}" />
+				<Text text="{msg>/sourceLine}" class="sapUiTinyMarginTop wsAssistantSource" />
+				<HBox justifyContent="End" class="sapUiTinyMarginTop" visible="{msg>/action/open}">
+					<Button id="actionCancel" text="{reuse>buttonCancel}" type="Transparent" press=".onCancel" class="sapUiTinyMarginEnd" />
+					<Button id="actionEdit" text="{reuse>buttonEdit}" type="Transparent" press=".onEdit" enabled="{= !${msg>/action/editing} }" class="sapUiTinyMarginEnd" />
+					<Button id="actionConfirm" text="{reuse>buttonConfirm}" type="Emphasized" press=".onConfirm" />
+				</HBox>
+			</VBox>
+		</f:content>
+	</f:Card>
+</core:FragmentDefinition>

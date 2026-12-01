@@ -146,6 +146,76 @@
         ".sapUxAPObjectPageLayout",
         "[id*='fe::table::readinessResults::LineItem']"
       ]
+    },
+    {
+      "name": "order-assistant",
+      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018731',IsActiveEntity=true)",
+      "waitFor": "[id$='openAssistant']",
+      "steps": [
+        {
+          "click": "[id$='openAssistant']"
+        },
+        {
+          "wait": "[id$='assistantPane']"
+        },
+        {
+          "click": "[id$='quickPrompt0']"
+        },
+        {
+          "wait": "[id$='assistantPane'] .sapFCard [id$='aiNotice']"
+        },
+        {
+          "pause": 800
+        }
+      ],
+      "expect": [
+        "[id$='assistantPane']",
+        "[id$='assistantPane'] .sapFCard"
+      ],
+      "conversation": {
+        "pane": "[id$='assistantPane']",
+        "input": "[id$='promptInput']",
+        "card": ".sapFCard",
+        "notice": "[id$='aiNotice']"
+      }
+    },
+    {
+      "name": "order-action-confirmation",
+      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018731',IsActiveEntity=true)",
+      "waitFor": "[id$='openAssistant']",
+      "steps": [
+        {
+          "click": "[id$='openAssistant']"
+        },
+        {
+          "wait": "[id$='promptInput']"
+        },
+        {
+          "fill": [
+            "[id$='promptInput'] input",
+            "Prepare an exception request for the HSE questionnaire"
+          ]
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": "[id$='actionConfirm']"
+        },
+        {
+          "pause": 800
+        }
+      ],
+      "expect": [
+        "[id$='assistantPane']",
+        "[id$='actionConfirm']"
+      ],
+      "conversation": {
+        "pane": "[id$='assistantPane']",
+        "input": "[id$='promptInput']",
+        "card": ".sapFCard",
+        "notice": "[id$='aiNotice']"
+      }
     }
   ]
 }

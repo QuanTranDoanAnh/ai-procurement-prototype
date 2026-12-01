@@ -155,3 +155,81 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: DEF-002 (to be deferred by the owner)
+
+## 2026-12-01 S2 Assistant and exception request: plan approved, D-006 spike started
+
+Done:
+- Slice S2 started on branch `feature/20261201_01_s2-assistant-exception-request`.
+- Plan approved, including: AI notice on prepared texts only (explanation, justification); plain summaries, refusals and request status carry the source "Determined by rule" and no AI notice; row text "Exception requested" with the time; the pane also usable in edit mode; DEF-002 considered in the spike.
+
+In progress:
+- Spike for D-006 (pane beside the object page; place of shared custom UI).
+
+Next:
+- D-006 recorded as `proposed`; stop for the project owner's decision.
+
+Gates: verify not run, verify:ui not run
+Open: none new
+
+## 2026-12-01 S2 Assistant and exception request: D-006 spike done, waiting for decision
+
+Done:
+- Spike for D-006: shell pane (left only, right container private), object page side content (per subsection), rebuilt custom page (not built) and a custom page in the end column of the flexible column layout (built and measured: 24 % of the width on desktop, 32 % on tablet, prompt input visible, collapse back to two columns).
+- D-006 recorded as `proposed`: pane as custom page in the end column; shared UI as a library of fragments `app/reuse` (library build not verified yet). Spike code committed on the slice branch.
+
+In progress:
+- Nothing; waiting for the project owner's decision on D-006.
+
+Next:
+- After approval: library build check, then the service (`ask`, `confirmAction`, `cancelAction`, prepared texts) and the pane.
+
+Gates: verify pass, verify:ui not run
+Open: D-006 (proposed)
+
+## 2026-12-01 S2 Assistant and exception request: service built; a commit before a passing verify
+
+Done:
+- D-006 approved by the project owner; D-026 (two fields) approved and recorded.
+- Library `ws.reuse` in `app/reuse` builds and is served by `srv/ui5-serving.js` (1.6 s without theme tasks).
+- Service: `ask`, `confirmAction`, `cancelAction`; prepared texts in English and German; exception channel simulated in `srv/sim/`; row text "Exception requested" with the time; save warning with open gaps, pending requests and rejected exceptions. 16 tests in `test/assistant.test.js`.
+- Process slip: commit `45b4564` was made although `npm run verify` failed (one test assertion with a lost escape, and `rootView.async` back in the manifest). Both fixed in the next commit, made after `npm run verify` passed. The command that committed did not stop on the failed verify; commits are now made only on its exit code.
+
+In progress:
+- The assistant pane (D-006) with the shared fragments.
+
+Next:
+- Pane, cards, action confirmation, screens `order-assistant` and `order-action-confirmation`.
+
+Gates: verify pass, verify:ui not run
+Open: none new
+
+## 2026-12-01 S2 Assistant and exception request: verified and handed over
+
+Done:
+- Assistant pane (D-006) with the shared library `ws.reuse`: insight, alert, result cards, AI notice, action confirmation; quick prompts; working state; conversation stored per order and user.
+- A5 to A8 work in browser runs and service tests; role Purchaser enforced for requests and for changing orders.
+- `/slice-verify`: S2-01 to S2-11 met. Visual review in three rounds; remaining findings stated in the handover; DEF-004 (Type and Function hidden) opened for the project owner.
+- Handover report `docs/control/handovers/S2.md`.
+
+In progress:
+- Nothing.
+
+Next:
+- Decision of the project owner on DEF-004; then `node scripts/status.mjs ready S2`.
+
+Gates: verify pass, verify:ui pass
+Open: DEF-004
+
+## 2026-12-01 S2 Assistant and exception request: DEF-004 attempt, deferred
+
+Done:
+- DEF-004, option (c) of the project owner: column order Requirement, State, Result, Exception, Function, Type. With Function high, Exception moved under the row at half width; Function went back to medium (fallback), order kept. Visual review of the two screens: Type hidden everywhere without "Show Details"; at half width and on tablet Exception under the row, Function and Type hidden. Result written into DEF-004; deferred by the project owner to S5 with DEF-002.
+
+In progress:
+- Nothing.
+
+Next:
+- `npm run verify:ui` on a fresh start, then `node scripts/status.mjs ready S2`.
+
+Gates: verify pass, verify:ui pass
+Open: none

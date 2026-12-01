@@ -1,0 +1,45 @@
+<mvc:View controllerName="ws.orders.ext.assistant.AssistantPage" xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core"
+	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1" height="100%">
+	<!-- Assistant pane of the purchase order (decision D-006): a custom page of SAP Fiori elements in the
+	     end column. From top to bottom: header with title and collapse action, messages, quick prompts,
+	     prompt input (PF-14). -->
+	<Page id="assistantPane" title="{i18n>assistantTitle}" showFooter="true" enableScrolling="false" class="wsAssistantPane">
+		<headerContent>
+			<Button id="collapseAssistant" icon="sap-icon://navigation-right-arrow" tooltip="{i18n>assistantCollapse}" type="Transparent" press=".onCollapse" />
+		</headerContent>
+		<content>
+			<FlexBox direction="Column" fitContainer="true" renderType="Bare">
+				<ScrollContainer id="assistantScroll" vertical="true" horizontal="false" class="wsAssistantMessages">
+					<layoutData>
+						<FlexItemData growFactor="1" shrinkFactor="1" baseSize="0" />
+					</layoutData>
+					<VBox id="assistantMessages" class="sapUiTinyMarginBeginEnd sapUiSmallMarginTop">
+						<Text id="assistantIntro" text="{i18n>assistantIntro}" class="sapUiSmallMarginBottom" />
+					</VBox>
+					<HBox id="assistantWorking" visible="false" alignItems="Center" class="sapUiTinyMarginBegin sapUiSmallMarginBottom">
+						<BusyIndicator size="1rem" class="sapUiTinyMarginEnd" />
+						<Text text="{i18n>assistantWorking}" />
+					</HBox>
+				</ScrollContainer>
+				<!-- Quick prompts: a list of suggestions with the AI icon; a list item wraps a long prompt
+				     inside the narrow pane (a button does not wrap its text). Hidden while a prepared action
+				     waits for Confirm, so that the confirmation has the room. -->
+				<List id="assistantQuickPrompts" showSeparators="None" itemPress=".onQuickPrompt" visible="{pane>/promptsVisible}" class="sapUiTinyMarginBottom">
+					<StandardListItem id="quickPrompt0" title="{i18n>aiActionQuickPromptExplain}" icon="sap-icon://ai" type="Active" wrapping="true" app:aiAction="true" />
+					<StandardListItem id="quickPrompt1" title="{i18n>aiActionQuickPromptStatus}" icon="sap-icon://ai" type="Active" wrapping="true" app:aiAction="true" />
+				</List>
+			</FlexBox>
+			<core:InvisibleText id="promptInputLabel" text="{i18n>assistantPromptPlaceholder}" />
+		</content>
+		<footer>
+			<Toolbar id="assistantPromptBar">
+				<Input id="promptInput" placeholder="{i18n>assistantPromptPlaceholder}" ariaLabelledBy="promptInputLabel" submit=".onSend">
+					<layoutData>
+						<ToolbarLayoutData shrinkable="true" />
+					</layoutData>
+				</Input>
+				<Button id="sendPrompt" icon="sap-icon://paper-plane" tooltip="{i18n>assistantSend}" type="Transparent" press=".onSend" />
+			</Toolbar>
+		</footer>
+	</Page>
+</mvc:View>

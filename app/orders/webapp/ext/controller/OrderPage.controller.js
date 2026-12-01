@@ -2,10 +2,11 @@
 // computes from the readiness check (warningText) in the message strip of the object page, through
 // the public ExtensionAPI of SAP Fiori elements. The text changes with the side effects of the
 // items, so the warning follows a recalculation in the draft.
-sap.ui.define(["sap/ui/core/mvc/ControllerExtension", "sap/ui/core/message/Message", "sap/ui/core/message/MessageType"], function (
+sap.ui.define(["sap/ui/core/mvc/ControllerExtension", "sap/ui/core/message/Message", "sap/ui/core/message/MessageType", "sap/ui/core/EventBus"], function (
   ControllerExtension,
   Message,
-  MessageType
+  MessageType,
+  EventBus
 ) {
   "use strict";
 
@@ -16,9 +17,26 @@ sap.ui.define(["sap/ui/core/mvc/ControllerExtension", "sap/ui/core/message/Messa
           this.bindWarning(context);
         }
       },
+      onInit: function () {
+        EventBus.getInstance().subscribe("ws.orders", "readinessChanged", this.onReadinessChanged, this);
+      },
       onExit: function () {
+        EventBus.getInstance().unsubscribe("ws.orders", "readinessChanged", this.onReadinessChanged, this);
         this.releaseWarning();
       }
+    },
+
+    // After the assistant created an exception request: refresh the order (readiness section,
+    // warning) without a reload by the user (S2, step A7)
+    onReadinessChanged: function () {
+      return this.base.getExtensionAPI().refresh();
+    },
+
+    // Opens the assistant pane in the end column of the flexible column layout (D-006)
+    openAssistant: function () {
+      const path = this.base.getExtensionAPI().getBindingContext().getPath();
+      const key = path.slice(path.indexOf("(") + 1, path.lastIndexOf(")"));
+      this.base.getExtensionAPI().routing.navigateToRoute("AssistantPage", { key: key });
     },
 
     releaseWarning: function () {

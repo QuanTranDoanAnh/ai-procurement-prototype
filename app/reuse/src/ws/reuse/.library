@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<library xmlns="http://www.sap.com/sap.ui.library.xsd">
+	<name>ws.reuse</name>
+	<vendor>Prototype</vendor>
+	<version>0.0.1</version>
+	<copyright></copyright>
+	<title>Fragments shared by the apps of the prototype</title>
+	<documentation>AI notice, cards and action confirmation used by the purchase order and the mailbox.</documentation>
+	<dependencies>
+		<dependency>
+			<libraryName>sap.ui.core</libraryName>
+		</dependency>
+		<dependency>
+			<libraryName>sap.m</libraryName>
+		</dependency>
+		<dependency>
+			<libraryName>sap.f</libraryName>
+		</dependency>
+	</dependencies>
+	<appData>
+		<manifest xmlns="http://www.sap.com/ui5/buildext/manifest">
+			<i18n>i18n/i18n.properties</i18n>
+		</manifest>
+	</appData>
+</library>
