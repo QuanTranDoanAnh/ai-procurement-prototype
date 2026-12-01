@@ -11,6 +11,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-001 | S0 specification describes version 1 (Cases, 28 evaluation cases, tile "Supplier Evaluations"), but approved D-007 rescopes to WP1/WP2 and says S0 must not start before the v1 documents are rewritten. Which scope does S0 build? | S0 | Data model, seed data, app, tile, S0-02, S0-06 | answered | 2026-11-29 |
 | Q-002 | Decision D-003 loads SAPUI5 from the SAP content delivery network, but the UI fidelity check PF-C09 reports every script, style or font from another host as an error, and its list allowedAssetHosts is empty. How is SAPUI5 loaded? | S0 | S0-05 | answered | 2026-11-29 |
 | Q-003 | ws-ui.config.json registers the routing target RequirementResultPage for ws.orders, guardrails.json requires three targets for ws.orders, and the lint rule manifest-fe-templates then requires the target in the manifest. The target shows a readiness result, which is built in S1 (ReadinessResults is left out of S0). How does S0 pass this? | S0 | S0-04 (ESLint) | answered | 2026-11-30 |
+| Q-004 | With three columns on desktop (list, order, requirement detail), either the order column or the detail column is too narrow to look right. Which trade-off does the demo accept? | S1 | Visual review of order-requirement (S1-06 is met) | answered | 2026-11-30 |
 
 ## Q-001
 
@@ -51,3 +52,20 @@ Recommendation: option 1. It keeps S0 within its scope and the check meaningful;
 Blocked until the answer: `npm run verify` (ESLint step) and with it S0-04. All other S0 work continues.
 
 Answer of 30 November 2026: the project owner approved option 1. Claude Code removed `RequirementResultPage` from `ws-ui.config.json`; ESLint now passes. `npm run verify` still fails on the guardrail "app \"ws.orders\" must name at least 3 routing targets", because `requiredApps.ws.orders.minFeTemplates` in the protected `docs/control/guardrails.json` is still 3. Waiting for the project owner to change it to 2 (or make it apply from S1). The status stays `open` for the owner to set.
+
+## Q-004
+
+Context: step A4 opens the requirement detail "in a second column" beside the order (S1-06: "the order stays visible on desktop"). The visual review of S1 (rounds 1 and 2) rates the screen `order-requirement` as needing changes in each layout tried. Three attempts (DEF-002):
+
+1. `ThreeColumnsMidExpanded` (list 25 %, order 50 %, detail 25 %): the order is readable; the detail column is about 350 px wide, its action "Open in SAP Ariba (simulated)" moves into an overflow menu, and the readiness table of the order shows its fields under each row.
+2. `limitFCLToTwoColumns`: the detail opens in full screen and the order is no longer visible, which S1-06 does not allow.
+3. `ThreeColumnsEndExpanded` (25 %, 25 %, 50 %, current): the detail is readable and its action is visible; the order is squeezed into about 340 px. After the layout change its anchor bar marks "Items" and a sticky table header of the items shows, because SAP Fiori elements keeps the scroll position of the narrower column.
+
+Options:
+1. Keep `ThreeColumnsEndExpanded` and accept the narrow order column (the presenter can close the list column with the arrow of the layout, or use full screen on the detail).
+2. Use `ThreeColumnsMidExpanded` and accept the action in the overflow menu of the narrow detail.
+3. Change S1-06 / A4 so that the detail opens with the list hidden (two columns: order and detail) through a custom routing setting; this needs a change of the slice specification.
+
+Recommendation: option 1. The detail is what step A4 is about, and it is complete and readable; the order stays visible as S1-06 requires. Nothing is blocked; the handover of S1 states the gap.
+
+Answer of 30 November 2026 (project owner, entered by Claude Code on the owner's instruction): option 2 (`ThreeColumnsMidExpanded`). One more attempt, limited to two changes: (a) "Open in SAP Ariba (simulated)" as a link or button in the content of the detail, not as a header action; (b) Requirement and Result with high importance in the readiness table. No custom CSS, no custom routing. Option 2 stays whatever the result; what remains is recorded under DEF-002, which the owner will defer. Done: both changes made; the result is in DEF-002.

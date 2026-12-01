@@ -8,7 +8,9 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 
 | ID | Title | Slice | Found by | Status | Date |
 |---|---|---|---|---|---|
-| DEF-001 | First load of the launchpad and the order page is slow: about 2,000 requests and about 30 s until the order page shows its content | S0 | Claude Code | deferred | 2026-11-30 |
+| DEF-001 | First load of the launchpad and the order page is slow: about 2,000 requests and about 30 s until the order page shows its content | S0 | Claude Code | fixed | 2026-11-30 |
+| DEF-002 | Requirement view (step A4) in three columns, layout `ThreeColumnsMidExpanded`: the readiness table in the half-width order column hides Function and State in SAP Ariba SLP, and "Open in SAP Ariba (simulated)" stands alone at the top of the narrow detail form | S1 | ui-reviewer | deferred | 2026-11-30 |
+| DEF-003 | Visual review of S1, round 3, findings not fixed: focus rings and the "Ctrl+E" hint left by SAP Fiori elements and the shell after navigation; table title "Requirements (n)" as large as the section title, with the card inset of a subsection table; amount and unit far apart in pop-in rows; the header expand chevron on the edge of the message strip; supplier names wrapping in the list | S1 | ui-reviewer | rejected | 2026-11-30 |
 
 ## DEF-001
 
@@ -19,3 +21,38 @@ Cause: SAPUI5 is served from the npm framework packages by the UI5 tooling (D-01
 Not tried yet. Options for slice S5 (demo hardening): build the SAPUI5 bundles locally with the UI5 tooling (`ui5 build` with framework bundles, served from the same host), or warm the browser cache before the demo. The project owner decides when this is scheduled. It does not block an S0 acceptance criterion.
 
 Status change of 30 November 2026: the project owner deferred DEF-001 to slice S5 (performance of the first load; the bundling of SAPUI5 is decided in S5, once all four apps exist). Entered by Claude Code on the owner's instruction in the working session.
+
+Status change of 30 November 2026: the project owner reversed the deferral in the review of S0. DEF-001 is open again and is the first task of S1: a spike of at most three attempts to serve SAPUI5 1.136.24 locally with preload bundles, within the conditions of D-012.
+
+Spike of 30 November 2026 (S1): solved in the second of three attempts, see D-021 (proposed). First load 32.7 s / 1,815 requests before, 3.0 s / 93 requests after; `npm run verify:ui` 72 s before, 25 s after. Status stays `open` until the project owner approves D-021 and the change is committed.
+
+Status change of 30 November 2026: fixed in commit `828b2f1` (D-021, approved by the project owner).
+
+## DEF-002
+
+Found by: visual review of S1 (`ui-reviewer`), rounds 1 to 4, screen `order-requirement` (desktop and tablet); round 4 also marks the section screens on tablet.
+
+Steps: open order 4500018731, choose the anchor "Qualification Readiness", select the row "HSE questionnaire". The requirement detail opens in the third column beside the order (S1-06).
+
+Layout in use: `ThreeColumnsMidExpanded` (list a quarter, order half, detail a quarter of the width), chosen by the project owner in the answer to Q-004 (option 2). "Open in SAP Ariba (simulated)" is an inline action in the form "State for This Supplier"; in the readiness table Requirement and Result have high importance, the other columns medium.
+
+Attempts:
+1. `ThreeColumnsMidExpanded` without changes: the order is readable; the detail is a quarter of the width and its action moves into an overflow menu.
+2. `limitFCLToTwoColumns`: the detail opens in full screen and the order is not visible (S1-06 not met).
+3. `ThreeColumnsEndExpanded`: the detail is readable; the order column is about 340 px wide, its anchor bar marks "Items" and a sticky header fragment of the items table shows.
+4. `ThreeColumnsMidExpanded` with the two changes allowed by the project owner (commit `6ba7ec9`): the order column keeps a correct anchor bar and shows Requirement, Type and Result as columns; the action is inside the detail form.
+
+What the reviewer still marks after attempt 4:
+- `order-requirement`, desktop and tablet: V5, the readiness table in the order column hides Function and State in SAP Ariba SLP (they are behind "Show Details"); V4, "Open in SAP Ariba (simulated)" stands alone, right-aligned, at the top of the form "State for This Supplier".
+- `order-readiness-section` and `order-complete-section`, tablet: V5, Function and State in SAP Ariba SLP hidden in the same way.
+- Moved from DEF-003 (narrow columns): amount and unit apart in pop-in rows; supplier names wrapping in the list.
+
+Deferred by the project owner on 2026-11-30. Reason: with three columns no layout gives both the order and the detail enough width. The layout is looked at again with the assistant pane in the D-006 spike of S2, and in S5.
+
+## DEF-003
+
+Found by: visual review of S1, round 3 (all seven screens).
+
+These come from the standard rendering of SAP Fiori elements 1.136 and the shell, not from annotations of this app: the focus is set by the framework after navigation (shell title, Edit with its keyboard hint, Share, table search after the check's Tab step); a table in a section with two subsections gets its own title and card; pop-in rows place the unit after a gap; the expand chevron of a snapped header sits on its lower edge. Changing them would need custom CSS on SAP classes or overriding SAP controls, which CLAUDE.md rule 2 and UI-THM-04 do not allow. Proposed: the project owner decides in the review of S1 whether any of them must be addressed, and how.
+
+Status change of 30 November 2026 (DEF-003): rejected by the project owner as not a defect for the items that are standard rendering of SAP controls (focus rings, the keyboard hint, heading sizes, the card of a subsection table, the expand chevron). Items caused by a narrow column (amount and unit apart in pop-in rows, supplier names wrapping) are moved to DEF-002. Entered by Claude Code on the owner's instruction.

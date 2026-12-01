@@ -40,6 +40,112 @@
         ".sapFDynamicPage",
         ".sapUiMdcTable"
       ]
+    },
+    {
+      "name": "orders-list-filtered",
+      "url": "/launchpad.html#PurchaseOrder-manage?readinessStatus_code=GAPS",
+      "waitFor": ".sapUiMdcTable",
+      "expect": [
+        ".sapFDynamicPage",
+        ".sapUiMdcTable"
+      ]
+    },
+    {
+      "name": "order-readiness",
+      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018731',IsActiveEntity=true)",
+      "waitFor": ".sapUxAPObjectPageLayout",
+      "expect": [
+        ".sapUxAPObjectPageLayout",
+        ".sapMMsgStripWarning",
+        "[id*='fe::table::readinessResults::LineItem']"
+      ]
+    },
+    {
+      "name": "order-readiness-section",
+      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018731',IsActiveEntity=true)",
+      "waitFor": "[id*='fe::table::readinessResults::LineItem']",
+      "steps": [
+        {
+          "click": "[id$='fe::FacetSection::Readiness-anchor']"
+        },
+        {
+          "wait": "[id*='fe::table::readinessResults::LineItem']"
+        },
+        {
+          "pause": 1200
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "pause": 800
+        }
+      ],
+      "expect": [
+        ".sapUxAPObjectPageLayout",
+        "[id*='fe::table::readinessResults::LineItem']"
+      ]
+    },
+    {
+      "name": "order-requirement",
+      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018731',IsActiveEntity=true)",
+      "waitFor": "[id*='fe::table::readinessResults::LineItem']",
+      "steps": [
+        {
+          "click": "[id$='fe::FacetSection::Readiness-anchor']"
+        },
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id*='fe::table::readinessResults::LineItem'] >> text=HSE questionnaire"
+        },
+        {
+          "wait": ".sapFFCLColumnEnd .sapUxAPObjectPageLayout"
+        },
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        ".sapFFCLColumnMid .sapUxAPObjectPageLayout",
+        ".sapFFCLColumnEnd .sapUxAPObjectPageLayout"
+      ]
+    },
+    {
+      "name": "order-complete",
+      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018744',IsActiveEntity=true)",
+      "waitFor": ".sapUxAPObjectPageLayout",
+      "expect": [
+        ".sapUxAPObjectPageLayout",
+        "[id*='fe::table::readinessResults::LineItem']"
+      ]
+    },
+    {
+      "name": "order-complete-section",
+      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018744',IsActiveEntity=true)",
+      "waitFor": "[id*='fe::table::readinessResults::LineItem']",
+      "steps": [
+        {
+          "click": "[id$='fe::FacetSection::Readiness-anchor']"
+        },
+        {
+          "wait": "[id*='fe::table::readinessResults::LineItem']"
+        },
+        {
+          "pause": 1200
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "pause": 800
+        }
+      ],
+      "expect": [
+        ".sapUxAPObjectPageLayout",
+        "[id*='fe::table::readinessResults::LineItem']"
+      ]
     }
   ]
 }

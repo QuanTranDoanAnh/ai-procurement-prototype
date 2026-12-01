@@ -1,6 +1,6 @@
 {
   "name": "orders",
   "version": "0.0.1",
-  "description": "SAP Fiori elements app Purchase Orders (simulated). Served by cds-plugin-ui5 from the root project.",
+  "description": "SAP Fiori elements app Purchase Orders (simulated). Built and served by the root project (srv/ui5-serving.js).",
   "private": true
 }

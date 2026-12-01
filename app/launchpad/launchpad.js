@@ -39,7 +39,7 @@
 
   function shellConfig(t, user) {
     const applications = {
-      "PurchaseOrder-manage": application("ws.orders", "orders"),
+      "PurchaseOrder-manage": application("ws.orders", "apps/orders"),
     };
     return {
       defaultRenderer: "fiori2",

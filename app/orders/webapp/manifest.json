@@ -101,7 +101,7 @@
       "config": {
         "flexibleColumnLayout": {
           "defaultTwoColumnLayoutType": "TwoColumnsMidExpanded",
-          "defaultThreeColumnLayoutType": "ThreeColumnsEndExpanded"
+          "defaultThreeColumnLayoutType": "ThreeColumnsMidExpanded"
         },
         "routerClass": "sap.f.routing.Router"
       },
@@ -119,6 +119,15 @@
           "target": [
             "PurchaseOrderList",
             "PurchaseOrderPage"
+          ]
+        },
+        {
+          "pattern": "PurchaseOrders({key})/readinessResults({key2}):?query:",
+          "name": "RequirementResultPage",
+          "target": [
+            "PurchaseOrderList",
+            "PurchaseOrderPage",
+            "RequirementResultPage"
           ]
         }
       ],
@@ -160,7 +169,27 @@
           "options": {
             "settings": {
               "editableHeaderContent": false,
-              "contextPath": "/PurchaseOrders"
+              "contextPath": "/PurchaseOrders",
+              "navigation": {
+                "readinessResults": {
+                  "detail": {
+                    "route": "RequirementResultPage"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "RequirementResultPage": {
+          "type": "Component",
+          "id": "RequirementResultPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "controlAggregation": "endColumnPages",
+          "contextPattern": "/PurchaseOrders({key})/readinessResults({key2})",
+          "options": {
+            "settings": {
+              "editableHeaderContent": false,
+              "contextPath": "/PurchaseOrders/readinessResults"
             }
           }
         }
@@ -170,6 +199,15 @@
       "viewName": "sap.fe.templates.RootContainer.view.Fcl",
       "type": "XML",
       "id": "appRootView"
+    },
+    "extends": {
+      "extensions": {
+        "sap.ui.controllerExtensions": {
+          "sap.fe.templates.ObjectPage.ObjectPageController#ws.orders::PurchaseOrderPage": {
+            "controllerName": "ws.orders.ext.controller.OrderPage"
+          }
+        }
+      }
     }
   },
   "sap.fiori": {

@@ -88,3 +88,70 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: DEF-001, Q-001, Q-002, Q-003 (answered; statuses for the owner)
+
+## 2026-11-30 S1 Purchase order with qualification readiness: plan approved, build started
+
+Done:
+- Slice S1 started on branch `feature/20261130_01_s1-purchase-order-readiness`.
+- Plan approved with the defaults: "Open in SAP Ariba (simulated)" as an action, first item's product group for the list column, product group without rules as in the architecture ("Complete" with a note), warning above the content and on save, history written on save.
+- Instructions of the S0 review: DEF-001 spike first (at most three attempts, timings before and after, no CDN); purchase orders cannot be created or deleted (A13 is done by editing and discarding the draft); D-014 confirmed.
+- DEF-001 set back to `open`.
+
+In progress:
+- DEF-001 spike.
+
+Next:
+- Readiness check and tests, service, annotations, warning, flexible column layout, screens.
+
+Gates: verify not run, verify:ui not run
+Open: DEF-001
+
+## 2026-11-30 S1 Purchase order with qualification readiness: built, before verification
+
+Done:
+- DEF-001 fixed (D-021, approved): first load 3.0 s / 93 requests instead of 32.7 s / 1,815; `verify:ui` 25 s instead of 72 s for one screen.
+- Readiness check `srv/readiness/check.js` with 25 tests; stored results and summary (D-022); recalculation in the draft, save with warning and history, create and delete refused (D-025); "Open in SAP Ariba (simulated)".
+- Order app: list with the four filters and the readiness column; order page with warning strip (D-023), header, sections General Information, Items, Qualification Readiness, History; requirement detail in the third column (D-024). Texts in English and German.
+- Screens `orders-list`, `orders-list-filtered`, `order-readiness`, `order-requirement`, `order-complete` registered; `npm run verify:ui` passes (0 errors).
+- Three leftover server processes ended with the project owner's consent (PIDs 36340, 22652, 5032); they took port 4004 after file changes and caused PF-C09 and stale results. Stopping a background `npm start` leaves its server child running; it has to be ended as well before a new start.
+
+In progress:
+- Nothing.
+
+Next:
+- `/slice-verify`, then `/slice-handover`.
+
+Gates: verify pass, verify:ui pass
+Open: none new
+
+## 2026-11-30 S1 Purchase order with qualification readiness: verified and handed over
+
+Done:
+- `/slice-verify`: S1-01 to S1-11 met (A13 and A16 checked with scripted browser runs, German checked).
+- Visual review in three rounds; rounds 1 and 2 fixed (columns, header status, state with days, date filter, quantities, exception section, separate section screens). Remaining: DEF-002 / Q-004 (three-column layout), DEF-003 (standard rendering of SAP Fiori elements).
+- Handover report `docs/control/handovers/S1.md`.
+
+In progress:
+- Nothing.
+
+Next:
+- Review of S1 by the project owner; answer to Q-004.
+
+Gates: verify pass, verify:ui pass
+Open: DEF-002, DEF-003, Q-004
+
+## 2026-11-30 S1 Purchase order with qualification readiness: Q-004 answered, final review
+
+Done:
+- Q-004 answered by the project owner (option 2): `ThreeColumnsMidExpanded`; "Open in SAP Ariba (simulated)" as an inline action in the detail form; Requirement and Result with high importance in the readiness table.
+- Visual review round 4: 4 of 7 screens pass; the rest (narrow columns) recorded under DEF-002. DEF-003 rejected by the owner; its narrow-column items moved to DEF-002.
+- Handover report updated.
+
+In progress:
+- Nothing.
+
+Next:
+- The project owner defers DEF-002; then `node scripts/status.mjs ready S1`.
+
+Gates: verify pass, verify:ui pass
+Open: DEF-002 (to be deferred by the owner)

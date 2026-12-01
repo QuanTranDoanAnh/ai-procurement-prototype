@@ -5,3 +5,4 @@ Written by `npm run accept -- <slice>` and `npm run reject -- <slice> "reason"`.
 | Slice | Decision | Date | Commit | Comment |
 |---|---|---|---|---|
 | S0 | accepted | 2026-11-30 | 332fe57 | - |
+| S1 | accepted | 2026-12-01 | abc31ad | - |

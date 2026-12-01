@@ -1,5 +1,6 @@
-# SAPUI5 is served locally by cds-plugin-ui5 from the pinned framework version (decision D-012).
-# Nothing is loaded from another host at run time; there is no proxy and no CDN fallback.
+# SAPUI5 is built from this pinned framework version into gen/ui5 and served by the service
+# (decisions D-012 and D-021). Nothing is loaded from another host at run time; there is no
+# proxy and no CDN fallback.
 specVersion: "4.0"
 metadata:
   name: ws.orders
@@ -15,6 +16,3 @@ framework:
     - name: sap.ushell
     - name: sap.insights
     - name: themelib_sap_horizon
-customConfiguration:
-  cds-plugin-ui5:
-    mountPath: /orders
