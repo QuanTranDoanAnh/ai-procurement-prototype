@@ -20,9 +20,10 @@
     {
       "id": "S2",
       "title": "Assistant and exception request",
-      "state": "in_progress",
+      "state": "ready_for_review",
       "started": "2026-12-01T04:22:54.965Z",
-      "branch": "feature/20261201_01_s2-assistant-exception-request"
+      "branch": "feature/20261201_01_s2-assistant-exception-request",
+      "readyAt": "2026-12-01T08:54:50.705Z"
     },
     {
       "id": "S3",
