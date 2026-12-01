@@ -21,6 +21,13 @@ sap.ui.define(["sap/ui/core/mvc/ControllerExtension", "sap/ui/core/message/Messa
       }
     },
 
+    // SPIKE D-006: opens the assistant pane in the end column of the flexible column layout
+    openAssistant: function () {
+      const path = this.base.getExtensionAPI().getBindingContext().getPath();
+      const key = path.slice(path.indexOf("(") + 1, path.lastIndexOf(")"));
+      this.base.getExtensionAPI().routing.navigateToRoute("AssistantPage", { key: key });
+    },
+
     releaseWarning: function () {
       if (this.warningBinding) {
         this.warningBinding.destroy();

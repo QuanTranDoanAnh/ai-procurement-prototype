@@ -1,0 +1,22 @@
+<mvc:View controllerName="ws.orders.ext.assistant.AssistantPage" xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core" height="100%">
+	<!-- SPIKE D-006: assistant pane as a custom page of SAP Fiori elements in the end column -->
+	<Page id="assistantPane" title="{i18n>assistantTitle}" showFooter="true">
+		<headerContent>
+			<Button id="collapseAssistant" icon="sap-icon://navigation-right-arrow" tooltip="{i18n>assistantCollapse}" type="Transparent" press=".onCollapse" />
+		</headerContent>
+		<content>
+			<VBox id="assistantMessages" class="sapUiSmallMargin" />
+			<core:InvisibleText id="promptInputLabel" text="{i18n>assistantPromptPlaceholder}" />
+		</content>
+		<footer>
+			<Toolbar id="assistantPromptBar">
+				<Input id="promptInput" placeholder="{i18n>assistantPromptPlaceholder}" ariaLabelledBy="promptInputLabel">
+					<layoutData>
+						<ToolbarLayoutData shrinkable="true" />
+					</layoutData>
+				</Input>
+				<Button id="sendPrompt" icon="sap-icon://paper-plane" tooltip="{i18n>assistantSend}" type="Transparent" />
+			</Toolbar>
+		</footer>
+	</Page>
+</mvc:View>

@@ -155,3 +155,33 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: DEF-002 (to be deferred by the owner)
+
+## 2026-12-01 S2 Assistant and exception request: plan approved, D-006 spike started
+
+Done:
+- Slice S2 started on branch `feature/20261201_01_s2-assistant-exception-request`.
+- Plan approved, including: AI notice on prepared texts only (explanation, justification); plain summaries, refusals and request status carry the source "Determined by rule" and no AI notice; row text "Exception requested" with the time; the pane also usable in edit mode; DEF-002 considered in the spike.
+
+In progress:
+- Spike for D-006 (pane beside the object page; place of shared custom UI).
+
+Next:
+- D-006 recorded as `proposed`; stop for the project owner's decision.
+
+Gates: verify not run, verify:ui not run
+Open: none new
+
+## 2026-12-01 S2 Assistant and exception request: D-006 spike done, waiting for decision
+
+Done:
+- Spike for D-006: shell pane (left only, right container private), object page side content (per subsection), rebuilt custom page (not built) and a custom page in the end column of the flexible column layout (built and measured: 24 % of the width on desktop, 32 % on tablet, prompt input visible, collapse back to two columns).
+- D-006 recorded as `proposed`: pane as custom page in the end column; shared UI as a library of fragments `app/reuse` (library build not verified yet). Spike code committed on the slice branch.
+
+In progress:
+- Nothing; waiting for the project owner's decision on D-006.
+
+Next:
+- After approval: library build check, then the service (`ask`, `confirmAction`, `cancelAction`, prepared texts) and the pane.
+
+Gates: verify pass, verify:ui not run
+Open: D-006 (proposed)

@@ -129,6 +129,15 @@
             "PurchaseOrderPage",
             "RequirementResultPage"
           ]
+        },
+        {
+          "pattern": "PurchaseOrders({key})/assistant:?query:",
+          "name": "AssistantPage",
+          "target": [
+            "PurchaseOrderList",
+            "PurchaseOrderPage",
+            "AssistantPage"
+          ]
         }
       ],
       "targets": {
@@ -176,6 +185,18 @@
                     "route": "RequirementResultPage"
                   }
                 }
+              },
+              "content": {
+                "header": {
+                  "actions": {
+                    "openAssistant": {
+                      "press": ".extension.ws.orders.ext.controller.OrderPage.openAssistant",
+                      "text": "{i18n>assistantOpen}",
+                      "visible": true,
+                      "enabled": true
+                    }
+                  }
+                }
               }
             }
           }
@@ -190,6 +211,19 @@
             "settings": {
               "editableHeaderContent": false,
               "contextPath": "/PurchaseOrders/readinessResults"
+            }
+          }
+        },
+        "AssistantPage": {
+          "type": "Component",
+          "id": "AssistantPage",
+          "name": "sap.fe.core.fpm",
+          "controlAggregation": "endColumnPages",
+          "contextPattern": "/PurchaseOrders({key})",
+          "options": {
+            "settings": {
+              "viewName": "ws.orders.ext.assistant.AssistantPage",
+              "contextPath": "/PurchaseOrders"
             }
           }
         }
