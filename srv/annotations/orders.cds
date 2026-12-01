@@ -331,7 +331,8 @@ annotate service.ReadinessResults with @(
     Visualizations: ['@UI.LineItem']
   },
   // Requirement and result have high importance and stay columns when the order has half the
-  // width (Q-004, option 2); the other columns give way first.
+  // width (Q-004, option 2); the other columns give way first. The exception has high importance
+  // as well, so that "Exception requested" stays visible beside the assistant pane (S2, step A7).
   UI.LineItem          : [
     {
       Value              : requirement_code,
@@ -364,7 +365,7 @@ annotate service.ReadinessResults with @(
     },
     {
       Value              : exceptionState_code,
-      ![@UI.Importance]  : #Medium,
+      ![@UI.Importance]  : #High,
       ![@HTML5.CssDefaults]: {width: '8rem'}
     }
   ],
