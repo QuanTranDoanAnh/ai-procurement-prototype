@@ -331,10 +331,10 @@ annotate service.ReadinessResults with @(
     SortOrder     : [{Property: workbookRow}],
     Visualizations: ['@UI.LineItem']
   },
-  // Requirement, state in SAP Ariba SLP and result have high importance and stay columns when the
-  // order has half the width (Q-004, option 2); type and function give way first. The exception
-  // has high importance as well, so that "Exception requested" stays visible beside the
-  // assistant pane (S2, step A7).
+  // Column order by the project owner's answer to DEF-004 (option c). Requirement, State in SAP
+  // Ariba SLP, Result and Exception have high importance; Function and Type medium. With Function
+  // high, Exception moved under the row at half width, so Function went back to medium (fallback
+  // of the answer); see DEF-004.
   UI.LineItem          : [
     {
       Value              : requirement_code,
@@ -342,19 +342,6 @@ annotate service.ReadinessResults with @(
       ![@HTML5.CssDefaults]: {width: '10rem'}
     },
     {
-      Value              : requirement.type_code,
-      Label              : '{i18n>RequirementType}',
-      ![@UI.Importance]  : #Medium,
-      ![@HTML5.CssDefaults]: {width: '8rem'}
-    },
-    {
-      Value              : requirement.owningFunction_code,
-      Label              : '{i18n>OwningFunction}',
-      ![@UI.Importance]  : #Medium,
-      ![@HTML5.CssDefaults]: {width: '8rem'}
-    },
-    {
-      // The state is the reason of a gap (step A3), so it stays as well
       Value              : slpState_code,
       ![@UI.Importance]  : #High,
       ![@HTML5.CssDefaults]: {width: '10rem'}
@@ -370,6 +357,18 @@ annotate service.ReadinessResults with @(
       Value              : exceptionText,
       ![@UI.Importance]  : #High,
       ![@HTML5.CssDefaults]: {width: '7rem'}
+    },
+    {
+      Value              : requirement.owningFunction_code,
+      Label              : '{i18n>OwningFunction}',
+      ![@UI.Importance]  : #Medium,
+      ![@HTML5.CssDefaults]: {width: '8rem'}
+    },
+    {
+      Value              : requirement.type_code,
+      Label              : '{i18n>RequirementType}',
+      ![@UI.Importance]  : #Medium,
+      ![@HTML5.CssDefaults]: {width: '8rem'}
     }
   ],
   UI.FieldGroup #HeaderResult: {Data: [{

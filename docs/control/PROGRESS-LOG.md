@@ -219,3 +219,17 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: DEF-004
+
+## 2026-12-01 S2 Assistant and exception request: DEF-004 attempt, deferred
+
+Done:
+- DEF-004, option (c) of the project owner: column order Requirement, State, Result, Exception, Function, Type. With Function high, Exception moved under the row at half width; Function went back to medium (fallback), order kept. Visual review of the two screens: Type hidden everywhere without "Show Details"; at half width and on tablet Exception under the row, Function and Type hidden. Result written into DEF-004; deferred by the project owner to S5 with DEF-002.
+
+In progress:
+- Nothing.
+
+Next:
+- `npm run verify:ui` on a fresh start, then `node scripts/status.mjs ready S2`.
+
+Gates: verify pass, verify:ui pass
+Open: none
