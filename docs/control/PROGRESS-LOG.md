@@ -202,3 +202,20 @@ Next:
 
 Gates: verify pass, verify:ui not run
 Open: none new
+
+## 2026-12-01 S2 Assistant and exception request: verified and handed over
+
+Done:
+- Assistant pane (D-006) with the shared library `ws.reuse`: insight, alert, result cards, AI notice, action confirmation; quick prompts; working state; conversation stored per order and user.
+- A5 to A8 work in browser runs and service tests; role Purchaser enforced for requests and for changing orders.
+- `/slice-verify`: S2-01 to S2-11 met. Visual review in three rounds; remaining findings stated in the handover; DEF-004 (Type and Function hidden) opened for the project owner.
+- Handover report `docs/control/handovers/S2.md`.
+
+In progress:
+- Nothing.
+
+Next:
+- Decision of the project owner on DEF-004; then `node scripts/status.mjs ready S2`.
+
+Gates: verify pass, verify:ui pass
+Open: DEF-004
