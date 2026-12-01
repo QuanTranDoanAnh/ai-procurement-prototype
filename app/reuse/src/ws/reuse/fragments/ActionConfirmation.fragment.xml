@@ -5,7 +5,7 @@
 	     The handler that executes the action lives in a file named ...ActionConfirmation... (UI-CNV-05). -->
 	<f:Card class="sapUiSmallMarginBottom wsAssistantCard">
 		<f:header>
-			<card:Header id="actionName" title="{msg>/action/name}" subtitle="{msg>/action/stateText}" iconSrc="sap-icon://request" />
+			<card:Header id="actionName" title="{msg>/action/name}" subtitle="{msg>/action/stateText}" />
 		</f:header>
 		<f:content>
 			<VBox class="sapUiSmallMargin">
@@ -17,7 +17,9 @@
 				<Text id="actionActor" text="{msg>/action/actor}" class="sapUiSmallMarginBottom" />
 				<VBox id="actionChange" class="sapUiSmallMarginBottom">
 					<Label text="{reuse>labelContent}" labelFor="actionContent" />
-					<TextArea id="actionContent" value="{msg>/action/content}" editable="{msg>/action/editing}" growing="true" width="100%" app:aiGenerated="true" />
+					<!-- The text as it will be sent; a text area only while the user edits it -->
+					<Text text="{msg>/action/content}" visible="{= !${msg>/action/editing} }" app:aiGenerated="true" />
+					<TextArea id="actionContent" value="{msg>/action/content}" visible="{msg>/action/editing}" growing="true" width="100%" app:aiGenerated="true" />
 					<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
 					<Label text="{reuse>labelValidity}" class="sapUiSmallMarginTop" />
 					<Text text="{msg>/action/validity}" />
@@ -25,6 +27,7 @@
 				<Label text="{reuse>labelEffect}" />
 				<Text id="actionEffect" text="{msg>/action/effect}" class="sapUiSmallMarginBottom" />
 				<MessageStrip text="{reuse>nothingSent}" type="Information" showIcon="true" visible="{msg>/action/open}" />
+				<Text text="{msg>/sourceLine}" class="sapUiTinyMarginTop wsAssistantSource" />
 				<HBox justifyContent="End" class="sapUiSmallMarginTop" visible="{msg>/action/open}">
 					<Button id="actionCancel" text="{reuse>buttonCancel}" type="Transparent" press=".onCancel" class="sapUiTinyMarginEnd" />
 					<Button id="actionEdit" text="{reuse>buttonEdit}" type="Transparent" press=".onEdit" enabled="{= !${msg>/action/editing} }" class="sapUiTinyMarginEnd" />

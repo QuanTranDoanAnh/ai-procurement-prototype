@@ -310,11 +310,12 @@ annotate service.ReadinessResults with {
   };
   isGap            @UI.Hidden;
   criticality      @UI.Hidden;
-  // With the time of the request or decision, for example "Exception requested, 1 Dec 2026, 10:32"
   exceptionState   @title: '{i18n>Exception}'  @Common: {
-    Text           : exceptionText,
+    Text           : exceptionState.name,
     TextArrangement: #TextOnly
   };
+  // In the table: the exception with the time of the request or decision ("Exception requested,
+  // 1 Dec 2026, 10:32"), empty while no exception was requested
   exceptionText    @title: '{i18n>Exception}'  @Core.Computed;
   exceptionRequest @title: '{i18n>ExceptionRequest}';
 };
@@ -330,14 +331,15 @@ annotate service.ReadinessResults with @(
     SortOrder     : [{Property: workbookRow}],
     Visualizations: ['@UI.LineItem']
   },
-  // Requirement and result have high importance and stay columns when the order has half the
-  // width (Q-004, option 2); the other columns give way first. The exception has high importance
-  // as well, so that "Exception requested" stays visible beside the assistant pane (S2, step A7).
+  // Requirement, state in SAP Ariba SLP and result have high importance and stay columns when the
+  // order has half the width (Q-004, option 2); type and function give way first. The exception
+  // has high importance as well, so that "Exception requested" stays visible beside the
+  // assistant pane (S2, step A7).
   UI.LineItem          : [
     {
       Value              : requirement_code,
       ![@UI.Importance]  : #High,
-      ![@HTML5.CssDefaults]: {width: '11rem'}
+      ![@HTML5.CssDefaults]: {width: '10rem'}
     },
     {
       Value              : requirement.type_code,
@@ -352,9 +354,10 @@ annotate service.ReadinessResults with @(
       ![@HTML5.CssDefaults]: {width: '8rem'}
     },
     {
+      // The state is the reason of a gap (step A3), so it stays as well
       Value              : slpState_code,
-      ![@UI.Importance]  : #Medium,
-      ![@HTML5.CssDefaults]: {width: '11rem'}
+      ![@UI.Importance]  : #High,
+      ![@HTML5.CssDefaults]: {width: '10rem'}
     },
     {
       Value                    : result_code,
@@ -364,9 +367,9 @@ annotate service.ReadinessResults with @(
       ![@HTML5.CssDefaults]    : {width: '9rem'}
     },
     {
-      Value              : exceptionState_code,
+      Value              : exceptionText,
       ![@UI.Importance]  : #High,
-      ![@HTML5.CssDefaults]: {width: '8rem'}
+      ![@HTML5.CssDefaults]: {width: '7rem'}
     }
   ],
   UI.FieldGroup #HeaderResult: {Data: [{

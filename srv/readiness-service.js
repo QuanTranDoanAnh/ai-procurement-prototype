@@ -147,7 +147,8 @@ export default class ReadinessService extends cds.ApplicationService {
           ? await SELECT.one.from(`${DB}.ExceptionRequests`).where({ requestNumber: row.exceptionRequest_requestNumber })
           : null;
         const time = request?.decidedAt ?? request?.requestedAt;
-        r.exceptionText = time ? text("EXCEPTION_WITH_TIME", req.locale, [name, format.format(new Date(time))]) : name;
+        // Without a request the table column stays empty; the detail shows "No exception requested"
+        r.exceptionText = row.exceptionState_code === "NONE" ? "" : time ? text("EXCEPTION_WITH_TIME", req.locale, [name, format.format(new Date(time))]) : name;
       }
     };
     this.after("READ", ReadinessResults, addExceptionText);

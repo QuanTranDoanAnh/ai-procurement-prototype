@@ -2,7 +2,7 @@
 	<!-- Alert card: the assistant did not prepare anything and says why (rule result, no AI notice) -->
 	<f:Card class="sapUiSmallMarginBottom wsAssistantCard">
 		<f:header>
-			<card:Header title="{reuse>alertTitle}" iconSrc="sap-icon://message-warning" />
+			<card:Header title="{reuse>alertTitle}" />
 		</f:header>
 		<f:content>
 			<VBox class="sapUiSmallMargin">

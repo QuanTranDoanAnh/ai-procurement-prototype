@@ -3,7 +3,7 @@
 	<!-- Insight card: an explanation that stands in for model output, with AI notice, source and time -->
 	<f:Card class="sapUiSmallMarginBottom wsAssistantCard">
 		<f:header>
-			<card:Header title="{reuse>insightTitle}" iconSrc="sap-icon://lightbulb" />
+			<card:Header title="{reuse>insightTitle}" />
 		</f:header>
 		<f:content>
 			<VBox class="sapUiSmallMargin">

@@ -2,7 +2,7 @@
 	<!-- Result card after a confirmed action: what was done and a link to the object (UI-CNV-04) -->
 	<f:Card class="sapUiSmallMarginBottom wsAssistantCard">
 		<f:header>
-			<card:Header title="{reuse>resultTitle}" iconSrc="sap-icon://message-success" />
+			<card:Header title="{reuse>resultTitle}" />
 		</f:header>
 		<f:content>
 			<VBox class="sapUiSmallMargin">

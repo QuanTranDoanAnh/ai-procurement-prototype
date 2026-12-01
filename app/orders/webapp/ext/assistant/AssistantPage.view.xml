@@ -13,17 +13,17 @@
 					<layoutData>
 						<FlexItemData growFactor="1" shrinkFactor="1" baseSize="0" />
 					</layoutData>
-					<VBox id="assistantMessages" class="sapUiSmallMarginBeginEnd sapUiSmallMarginTop">
+					<VBox id="assistantMessages" class="sapUiTinyMarginBeginEnd sapUiSmallMarginTop">
 						<Text id="assistantIntro" text="{i18n>assistantIntro}" class="sapUiSmallMarginBottom" />
 					</VBox>
-					<HBox id="assistantWorking" visible="false" alignItems="Center" class="sapUiSmallMarginBegin sapUiSmallMarginBottom">
+					<HBox id="assistantWorking" visible="false" alignItems="Center" class="sapUiTinyMarginBegin sapUiSmallMarginBottom">
 						<BusyIndicator size="1rem" class="sapUiTinyMarginEnd" />
 						<Text text="{i18n>assistantWorking}" />
 					</HBox>
 				</ScrollContainer>
 				<!-- Quick prompts: active object statuses with the AI icon, so that a long prompt wraps inside
 				     the narrow pane (a button does not wrap its text) -->
-				<VBox id="assistantQuickPrompts" class="sapUiSmallMarginBeginEnd sapUiSmallMarginBottom">
+				<VBox id="assistantQuickPrompts" class="sapUiTinyMarginBeginEnd sapUiSmallMarginBottom">
 					<ObjectStatus id="quickPrompt0" text="{i18n>aiActionQuickPromptExplain}" icon="sap-icon://ai" active="true" press=".onQuickPrompt" app:aiAction="true" class="sapUiTinyMarginBottom" />
 					<ObjectStatus id="quickPrompt1" text="{i18n>aiActionQuickPromptStatus}" icon="sap-icon://ai" active="true" press=".onQuickPrompt" app:aiAction="true" />
 				</VBox>

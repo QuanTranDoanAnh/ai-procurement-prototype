@@ -74,10 +74,11 @@ sap.ui.define(
           return; // a newer load for another order started
         }
         this.validity = this.validity ?? (await this.requestValidity());
+        const added = [];
         for (const message of messages.slice(this.rendered)) {
-          await this.addMessage(message, this.rendered++);
+          added.push(await this.addMessage(message, this.rendered++));
         }
-        this.scrollToEnd();
+        this.scrollTo(added.at(-1));
       },
 
       requestValidity: function () {
@@ -95,6 +96,7 @@ sap.ui.define(
         });
         control.setModel(card, "msg");
         this.byId("assistantMessages").addItem(control);
+        return control;
       },
 
       cardData: function (message) {
@@ -176,6 +178,12 @@ sap.ui.define(
 
       onQuickPrompt: function (event) {
         this.ask(event.getSource().getText());
+      },
+
+      /** Shows the start of the newest answer, so that a long card is read from its title (PF-14). */
+      scrollTo: function (control) {
+        const scroll = this.byId("assistantScroll");
+        setTimeout(() => (control ? scroll.scrollToElement(control, 200) : scroll.scrollTo(0, 100000, 200)), 0);
       },
 
       scrollToEnd: function () {
