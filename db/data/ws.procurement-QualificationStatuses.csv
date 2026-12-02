@@ -1,0 +1,6 @@
+code;name
+READY;Ready
+EXCEPTION_CONFIRMED;Exception confirmed
+EXCEPTION_PENDING;Exception pending
+GAP;Gap
+NOT_CHECKED;Not checked

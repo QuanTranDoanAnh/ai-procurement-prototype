@@ -1,114 +1,184 @@
-// Reads the input of the readiness check from the database, calls the check and writes its result
-// to ReadinessResults and to the summary fields of the order (decision D-022). This is the only
-// place that writes readiness values; the values themselves come from check.js.
+// Reads the input of the readiness check from the database, calls the check and stores its result
+// (decision D-034): the status per scope and product group, the coverage of a scope, and the status
+// of a requisition item. This is the only place that writes these values; the values themselves
+// come from check.js. The service recomputes them before every read, so they always follow the
+// rules, the questionnaires, the register and the date.
 import cds from "@sap/cds";
-import { check } from "./check.js";
+import { check, coverage } from "./check.js";
 
 const DB = "ws.procurement";
 
 /** Local calendar date of `time` as YYYY-MM-DD. */
-function localDate(time) {
+export function localDate(time) {
   const d = new Date(time.getTime() - time.getTimezoneOffset() * 60000);
   return d.toISOString().slice(0, 10);
 }
 
-function tables(draft) {
-  const S = cds.entities("ReadinessService");
-  return draft
-    ? { Orders: S.PurchaseOrders.drafts, Items: S.PurchaseOrderItems.drafts, Results: S.ReadinessResults.drafts }
-    : { Orders: `${DB}.PurchaseOrders`, Items: `${DB}.PurchaseOrderItems`, Results: `${DB}.ReadinessResults` };
+/** The rule base of the active version, in the shape the check takes. */
+export async function ruleBase() {
+  const { SELECT } = cds.ql;
+  const active = await SELECT.one.from(`${DB}.RuleVersions`).where({ state_code: "ACTIVE" });
+  const workbookGroups = (await SELECT.from(`${DB}.ProductGroups`).where({ inWorkbook: true })).map((g) => g.code);
+  if (!active) return { ruleVersion: null, rules: [], tabs: [], workbookGroups };
+  const version = active.version;
+  const requirements = new Map((await SELECT.from(`${DB}.Requirements`)).map((r) => [r.code, r.owningFunction_code]));
+  const tabFunctions = new Map((await SELECT.from(`${DB}.WorkbookTabs`)).map((t) => [t.code, t.function_code]));
+  const proposals = await SELECT.from(`${DB}.RuleProposals`).where({ ruleVersion_version: version });
+  const rows = await SELECT.from(`${DB}.QualificationRules`).where({ ruleVersion_version: version });
+  const rules = rows.map((r) => {
+    const p = proposals.find((x) => x.tab_code === r.tab_code && x.workbookRow === r.workbookRow);
+    return {
+      tab: r.tab_code,
+      row: r.workbookRow,
+      productGroup: r.productGroup_code ?? null,
+      operatingCompany: r.operatingCompany_code ?? null,
+      country: r.country ?? null,
+      requirement: r.requirement_code,
+      function: requirements.get(r.requirement_code),
+      flag: r.flag_code,
+      conditionType: r.conditionType_code ?? "none",
+      conditionValue: r.conditionValue ?? null,
+      proposal: p ? { state: p.state_code, finalConditionType: p.finalConditionType_code, finalConditionValue: p.finalConditionValue } : null,
+    };
+  });
+  const tabs = (await SELECT.from(`${DB}.TabReviews`).where({ ruleVersion_version: version })).map((t) => ({
+    tab: t.tab_code,
+    function: tabFunctions.get(t.tab_code),
+    state: t.state_code,
+  }));
+  return { ruleVersion: version, rules, tabs, workbookGroups };
 }
 
-/** The input of the check for one order: active rules, the supplier's states, the order's requests. */
-async function inputOf(order, items, now) {
+/** The supplier's data in SAP Ariba SLP (simulated) and in the register, for one operating company. */
+async function supplierData(supplierNumber, operatingCompany) {
   const { SELECT } = cds.ql;
-  const active = await SELECT.one.from(`${DB}.RuleVersions`).where({ active: true });
-  const rules = active
-    ? await SELECT.from(`${DB}.QualificationRules`).where({ ruleVersion_version: active.version }).orderBy("workbookRow")
-    : [];
-  const qualifications = await SELECT.from(`${DB}.SupplierQualifications`).where({
-    supplier_supplierNumber: order.supplier_supplierNumber,
-  });
-  const exceptions = await SELECT.from(`${DB}.ExceptionRequests`).where({ order_orderNumber: order.orderNumber });
-  return {
-    productGroups: items.map((i) => i.productGroup_code),
-    rules: rules.map((r) => ({
-      productGroup: r.productGroup_code,
-      requirement: r.requirement_code,
-      ruleVersion: r.ruleVersion_version,
-      workbookRow: r.workbookRow,
-    })),
-    qualifications: qualifications.map((q) => ({
-      requirement: q.requirement_code,
-      state: q.state_code,
-      stateSince: q.stateSince,
-      validTo: q.validTo,
-    })),
-    exceptions: exceptions.map((e) => ({
-      requirement: e.requirement_code,
-      status: e.status_code,
-      requestedAt: e.requestedAt,
-      requestNumber: e.requestNumber,
-    })),
-    asOf: localDate(now),
-    ruleVersion: active?.version ?? null,
-  };
+  if (!supplierNumber) return { questionnaires: null, requests: [] };
+  const questionnaires = (await SELECT.from(`${DB}.SupplierQuestionnaires`).where({ supplier_supplierNumber: supplierNumber })).map((q) => ({
+    requirement: q.requirement_code,
+    state: q.state_code,
+    validTo: q.validTo ?? null,
+  }));
+  const requests = (
+    await SELECT.from(`${DB}.ExceptionRequests`).where({ supplier_supplierNumber: supplierNumber, operatingCompany_code: operatingCompany })
+  ).map((r) => ({
+    requestNumber: r.requestNumber,
+    productGroup: r.productGroup_code,
+    requirement: r.requirement_code,
+    state: r.state_code,
+    reviewDate: r.reviewDate ?? null,
+  }));
+  return { questionnaires, requests };
+}
+
+async function operatingCompanyOf(code) {
+  const oc = await cds.ql.SELECT.one.from(`${DB}.OperatingCompanies`).where({ code });
+  return { code, country: oc?.country ?? null };
 }
 
 /**
- * Determines the readiness of one order (its draft with `draft: true`) and stores the result.
- * Returns the summary of the check.
+ * Runs the check for a supplier (or a look-up without one), an operating company and product
+ * groups, with the data of a requisition item if given. Reads, writes nothing.
  */
-export async function determine(orderNumber, { draft = false, now = new Date() } = {}) {
-  const { SELECT, INSERT, UPDATE, DELETE } = cds.ql;
-  const { Orders, Items, Results } = tables(draft);
-  const order = await SELECT.one.from(Orders).where({ orderNumber });
-  if (!order) return null;
-  const items = await SELECT.from(Items).where({ order_orderNumber: orderNumber }).orderBy("itemNumber");
-  const { ruleVersion, ...input } = await inputOf(order, items, now);
-  const { results, summary } = check(input);
-
-  const draftColumns = draft
-    ? { DraftAdministrativeData_DraftUUID: order.DraftAdministrativeData_DraftUUID, IsActiveEntity: false, HasActiveEntity: false, HasDraftEntity: false }
-    : {};
-  await DELETE.from(Results).where({ order_orderNumber: orderNumber });
-  if (results.length) {
-    await INSERT.into(Results).entries(
-      results.map((r) => ({
-        order_orderNumber: orderNumber,
-        requirement_code: r.requirement,
-        productGroup_code: r.productGroup,
-        ruleVersion: r.ruleVersion,
-        workbookRow: r.workbookRow,
-        slpState_code: r.state,
-        stateSince: r.stateSince,
-        validTo: r.validTo,
-        daysInState: r.daysInState,
-        result_code: r.result,
-        isGap: r.isGap,
-        criticality: r.criticality,
-        exceptionState_code: r.exception,
-        exceptionRequest_requestNumber: r.exceptionRequest,
-        ...draftColumns,
-      })),
-    );
-  }
-  await UPDATE(Orders)
-    .set({
-      productGroup_code: items[0]?.productGroup_code ?? null,
-      readinessStatus_code: summary.status,
-      openGapCount: summary.openGaps,
-      requirementCount: summary.requirements,
-      readinessCriticality: summary.criticality,
-      readinessRuleVersion: ruleVersion,
-      readinessDataAt: now.toISOString(),
-    })
-    .where({ orderNumber });
-  return summary;
+export async function run({ supplier, operatingCompany, productGroups, item = null, now = new Date(), base = null }) {
+  const rb = base ?? (await ruleBase());
+  const data = await supplierData(supplier, operatingCompany);
+  return check({
+    productGroups,
+    workbookGroups: rb.workbookGroups,
+    operatingCompany: await operatingCompanyOf(operatingCompany),
+    rules: rb.rules,
+    tabs: rb.tabs,
+    ruleVersion: rb.ruleVersion,
+    questionnaires: data.questionnaires,
+    requests: data.requests,
+    today: localDate(now),
+    item,
+  });
 }
 
-/** Determines the readiness of every saved order, for example after the seed data is loaded. */
+/** Checks one scope and stores the status of its product groups and its coverage. */
+export async function determineScope(ID, { now = new Date(), base = null } = {}) {
+  const { SELECT, UPDATE } = cds.ql;
+  const scope = await SELECT.one.from(`${DB}.SupplierScopes`).where({ ID });
+  if (!scope) return null;
+  const groups = await SELECT.from(`${DB}.ScopeProductGroups`).where({ scope_ID: ID });
+  const result = await run({
+    supplier: scope.supplier_supplierNumber,
+    operatingCompany: scope.operatingCompany_code,
+    productGroups: groups.map((g) => g.productGroup_code),
+    now,
+    base,
+  });
+  for (const g of result.groups) {
+    await UPDATE(`${DB}.ScopeProductGroups`)
+      .set({ status_code: g.status, criticality: g.criticality })
+      .where({ scope_ID: ID, productGroup_code: g.productGroup });
+  }
+  const c = coverage(result.groups);
+  await UPDATE(`${DB}.SupplierScopes`)
+    .set({
+      coveredCount: c.covered,
+      groupCount: c.total,
+      coverageCriticality: scope.supplier_supplierNumber ? c.criticality : null,
+      ruleVersion: result.ruleVersion,
+      checkedAt: now.toISOString(),
+    })
+    .where({ ID });
+  return result;
+}
+
+function itemTable(draft) {
+  return draft ? cds.entities("ReadinessService").PurchaseRequisitionItems.drafts : `${DB}.PurchaseRequisitionItems`;
+}
+
+/** The check of one requisition item, from its own data. Null for an item without a supplier. */
+export async function checkItem(row, { now = new Date(), base = null } = {}) {
+  if (!row?.supplier_supplierNumber || !row.materialGroup_code) return null;
+  const result = await run({
+    supplier: row.supplier_supplierNumber,
+    operatingCompany: row.operatingCompany_code,
+    productGroups: [row.materialGroup_code],
+    item: { kind: row.itemKind_code, performedOnSite: !!row.performedOnSite, value: Number(row.value ?? 0) },
+    now,
+    base,
+  });
+  return { ruleVersion: result.ruleVersion, functionsCovered: result.functionsCovered, functionsNotCovered: result.functionsNotCovered, ...result.groups[0] };
+}
+
+/** Checks one requisition item (its draft with `draft: true`) and stores the status. */
+export async function determineItem({ requisitionNumber, itemNumber }, { draft = false, now = new Date(), base = null } = {}) {
+  const { SELECT, UPDATE } = cds.ql;
+  const table = itemTable(draft);
+  const row = await SELECT.one.from(table).where({ requisitionNumber, itemNumber });
+  if (!row) return null;
+  const result = await checkItem(row, { now, base });
+  await UPDATE(table)
+    .set({
+      status_code: result?.status ?? null,
+      criticality: result?.criticality ?? null,
+      ruleVersion: result?.ruleVersion ?? null,
+      checkedAt: result ? now.toISOString() : null,
+    })
+    .where({ requisitionNumber, itemNumber });
+  return result;
+}
+
+/** Checks every scope. */
+export async function determineScopes(now = new Date()) {
+  const base = await ruleBase();
+  for (const { ID } of await cds.ql.SELECT.from(`${DB}.SupplierScopes`).columns("ID")) await determineScope(ID, { now, base });
+}
+
+/** Checks every saved requisition item. */
+export async function determineItems(now = new Date()) {
+  const base = await ruleBase();
+  for (const key of await cds.ql.SELECT.from(`${DB}.PurchaseRequisitionItems`).columns("requisitionNumber", "itemNumber")) {
+    await determineItem(key, { now, base });
+  }
+}
+
+/** Checks everything, for example after the seed data is loaded. */
 export async function determineAll(now = new Date()) {
-  const orders = await cds.ql.SELECT.from(`${DB}.PurchaseOrders`).columns("orderNumber");
-  for (const { orderNumber } of orders) await determine(orderNumber, { now });
+  await determineScopes(now);
+  await determineItems(now);
 }

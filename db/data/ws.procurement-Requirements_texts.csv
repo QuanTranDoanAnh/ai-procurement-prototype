@@ -2,12 +2,12 @@ locale;code;name
 de;REG;Lieferantenregistrierung
 de;QUALQ;Qualitätsfragebogen
 de;HRQ;Menschenrechtsfragebogen
-de;HSEQ;HSE-Fragebogen
 de;CYBQ;Fragebogen Cybersicherheit
 de;DPQ;Datenschutzfragebogen
-de;OTACC;Zugang zu Betriebstechnik (OT)
-de;ONSITE;Arbeitssicherheit vor Ort
+de;HSEQ;HSE-Fragebogen für Arbeiten vor Ort
 de;HAZMAT;Umgang mit Gefahrstoffen
+de;CDM;Baustellensicherheit (CDM)
+de;OTACC;Fragebogen OT-Zugang
+de;QMEVID;Nachweis Qualitätsmanagement
 de;REMOTE;Fernzugriff auf IT-Systeme
 de;PERSDATA;Verarbeitung personenbezogener Daten
-de;QMEVID;Nachweis Qualitätsmanagement

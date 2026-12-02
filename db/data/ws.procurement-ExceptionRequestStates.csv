@@ -1,0 +1,9 @@
+code;name
+REQUESTED;Requested
+RETURNED;Returned
+CONFIRMED;Confirmed
+REJECTED;Rejected
+DUE_FOR_REVIEW;Due for review
+SUPERSEDED;Superseded
+WITHDRAWN;Withdrawn
+CLOSED;Closed as no longer needed

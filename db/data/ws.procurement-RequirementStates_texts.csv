@@ -1,0 +1,8 @@
+locale;code;name
+de;COMPLETE;Vollständig
+de;EXCEPTION_CONFIRMED;Ausnahme bestätigt
+de;IN_PROGRESS;In Bearbeitung
+de;MISSING;Fehlt
+de;EXPIRED;Abgelaufen
+de;EXCEPTION_PENDING;Ausnahme offen
+de;NOT_DETERMINED;Nicht ermittelt

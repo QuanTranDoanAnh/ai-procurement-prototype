@@ -1,8 +1,19 @@
 code;name
 CHECK_RUN;Check run
-WARNING_ISSUED;Warning issued
-EXPLANATION_GIVEN;Explanation given
-EXCEPTION_REQUESTED;Exception requested
-ORDER_SAVED;Order saved
-EXCEPTION_CONFIRMED;Exception confirmed
-EXCEPTION_REJECTED;Exception rejected
+WARNING_SHOWN;Warning shown
+JUSTIFICATION_RECORDED;Justification recorded
+SAVED;Saved
+PRODUCT_GROUP_ADDED;Product group added
+REQUESTED;Exception requested
+RETURNED;Returned with a question
+ANSWERED;Question answered
+CONFIRMED;Exception confirmed
+REJECTED;Exception rejected
+WITHDRAWN;Request withdrawn
+CLOSED;Closed as no longer needed
+SUPERSEDED;Superseded
+DUE_FOR_REVIEW;Due for review
+IMPORTED;Imported
+TAB_SIGNED_OFF;Tab signed off
+PROPOSAL_DECIDED;Proposal decided
+ACTIVATED;Activated

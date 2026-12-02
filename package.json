@@ -59,7 +59,18 @@
             ],
             "attr": {
               "firstName": "Anna",
-              "lastName": "Becker"
+              "lastName": "Becker",
+              "operatingCompany": "OPCO_A"
+            }
+          },
+          "ben": {
+            "roles": [
+              "Purchaser"
+            ],
+            "attr": {
+              "firstName": "Ben",
+              "lastName": "Krüger",
+              "operatingCompany": "OPCO_A"
             }
           },
           "jonas": {
@@ -67,9 +78,18 @@
               "FunctionRepresentative"
             ],
             "attr": {
-              "function": "HSE",
               "firstName": "Jonas",
               "lastName": "Weber"
+            }
+          },
+          "katrin": {
+            "roles": [
+              "FunctionRepresentative",
+              "TabOwner"
+            ],
+            "attr": {
+              "firstName": "Katrin",
+              "lastName": "Vogel"
             }
           },
           "miriam": {
@@ -89,12 +109,16 @@
       "folders": [
         "_i18n"
       ]
+    },
+    "fiori": {
+      "draft_messages": false
     }
   },
   "workspaces": [
     "app/*"
   ],
   "sapux": [
-    "app/orders"
+    "app/readiness",
+    "app/requisitions"
   ]
 }

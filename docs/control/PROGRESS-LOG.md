@@ -233,3 +233,40 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: none
+
+## 2026-12-02 S6 Re-baseline: data model, readiness check, supplier list
+
+Done:
+- Branch `feature/20261202_02_s6-rebaseline-readiness-supplier-list`, slice started.
+- Plan with the inventory of S0 to S2 presented; approved by the project owner with the proposed choices (coverage state, `EXC-1010` seeded as due for review, `ws.rules`/`ws.mailbox` config left to S10/S11, requisition page without flexible column layout, save warning kept until S9, look-up without status).
+
+- Service: schema of architecture 2.1 to 2.4, check of section 3 as a pure function, store recomputed before each read (D-034), seed data of DATA-SPEC 2 to 4 and 6, requisition service with warning and save warning (D-041).
+- Apps: `app/readiness` (SupplierList, SupplierReadiness with default content), `app/requisitions` converted from `app/orders`; launchpad with two tiles; assistant pane, scripted assistant, order screens and their tests retired.
+- Requisition page without flexible column layout requested `sap/cards/ap` (404); kept the flexible column layout with the page in full screen (D-036).
+- 132 tests; `npm ci` + `npm start` checked; `/slice-verify`: S6-01 to S6-14 met.
+
+In progress:
+- Nothing.
+
+Next:
+- `/slice-handover`.
+
+Gates: verify pass, verify:ui pass
+Open: none
+
+## 2026-12-02 S6 Visual review and handover
+
+Done:
+- Visual review in five rounds (`ui-reviewer`). Fixed: existing status label with origin; column "Status per Product Group"; requisition list sorted by number; subsection "Determined by Rule" with rule version, data time and functions covered; warning reworded; "(simulated)" in the object type; DraftMessages console error (`cds.fiori.draft_messages: false`); column importance and widths for tablet and desktop. Screen `requisition-qualification` registered.
+- Round 2 saw stale screenshots: a server left from an earlier start held port 4004. Stopped; every later run on a fresh server.
+- Q-005 (status words of the supplier list without semantic state) and DEF-005 (FUTURE FATAL console messages) recorded.
+- Handover report `docs/control/handovers/S6.md`. Test count is 129 (the entry above says 132; 129 is correct).
+
+In progress:
+- Nothing.
+
+Next:
+- Review of S6 by the project owner; decisions on Q-005, N1 (data time, handover section 6), and the proposals for DEF-002 and DEF-004 (carry over to S7).
+
+Gates: verify pass, verify:ui pass
+Open: Q-005 (DEF-005 rejected: message of SAPUI5 1.136 for every SAP Fiori elements app)

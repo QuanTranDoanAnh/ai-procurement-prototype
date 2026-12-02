@@ -1,234 +1,354 @@
-// Seed data whose dates depend on the day the service starts (DATA-SPEC section 5:
-// "Compute dates relative to the start date of the service, not as fixed dates").
-// Every date below is an offset in days before the start of the service. No date is
-// written as a fixed calendar date. Code lists, requirements, rules and suppliers are
-// in db/data/*.csv because they carry no date.
+// Seed data whose dates depend on the day the service starts (DATA-SPEC.md version 3.1, section 7:
+// "Compute them relative to the start date of the service, not as fixed dates"). Every date below
+// is an offset in days before the start of the service; a negative offset lies in the future. No
+// date is written as a calendar date. Code lists, requirements, suppliers and rules carry no date
+// and are in db/data/*.csv (decision D-013). No status of the readiness check is seeded.
 
-const ANNA = "Anna Becker";
-const JONAS = "Jonas Weber";
-const MIRIAM = "Miriam Scholz";
+export const ANNA = "Anna Becker";
+export const BEN = "Ben Krüger";
+export const JONAS = "Jonas Weber";
+export const KATRIN = "Katrin Vogel";
+export const MIRIAM = "Miriam Scholz";
 
+// DATA-SPEC 2.2 and 2.3
 export const ruleVersions = [
-  { version: 7, importedDaysAgo: 20, importedBy: MIRIAM, active: true },
+  { version: "2026-12", importedDaysAgo: 40, state: "ACTIVE", activatedBy: MIRIAM, activatedDaysAgo: 30 },
+  { version: "2027-01", importedDaysAgo: 8, state: "IN_REVIEW" },
 ];
 
-// State of each requirement for each supplier in SAP Ariba SLP (simulated).
-// [supplier, requirement, state, state since (days ago), valid to (days ago, optional)]
-export const supplierQualifications = [
-  // Nordwind Metall GmbH: qualified for Steel components; two gaps for On-site installation services
-  ["100482", "REG", "COMPLETE", 84],
-  ["100482", "QUALQ", "APPROVED", 71],
-  ["100482", "HRQ", "APPROVED", 66],
-  ["100482", "HSEQ", "NOT_REQUESTED", 84],
-  ["100482", "OTACC", "WITH_SUPPLIER", 12],
-  // Alpenblick Verpackung KG: all requirements of Packaging materials met
-  ["100533", "REG", "COMPLETE", 88],
-  ["100533", "QUALQ", "APPROVED", 63],
-  ["100533", "HRQ", "APPROVED", 59],
-  // Rheintal Logistik AG: HSE questionnaire approved but expired 30 days ago
-  ["100517", "REG", "COMPLETE", 87],
-  ["100517", "QUALQ", "APPROVED", 72],
-  ["100517", "HRQ", "APPROVED", 68],
-  ["100517", "HSEQ", "APPROVED", 89, 30],
-  // Hansekontor Elektronik GmbH: Electronic components met; one gap for IT services and software
-  ["100561", "REG", "COMPLETE", 86],
-  ["100561", "QUALQ", "APPROVED", 70],
-  ["100561", "HRQ", "APPROVED", 64],
-  ["100561", "QMEVID", "APPROVED", 61],
-  ["100561", "HAZMAT", "APPROVED", 57],
-  ["100561", "CYBQ", "APPROVED", 55],
-  ["100561", "DPQ", "APPROVED", 52],
-  ["100561", "REMOTE", "NOT_REQUESTED", 86],
-  ["100561", "PERSDATA", "APPROVED", 50],
-  // Bodensee Präzisionsteile GmbH: Steel components met
-  ["100411", "REG", "COMPLETE", 85],
-  ["100411", "QUALQ", "APPROVED", 69],
-  ["100411", "HRQ", "APPROVED", 62],
-  // Weserland Industriebau GmbH & Co. KG: installation and steel met; on-site safety in approval
-  ["100436", "REG", "COMPLETE", 83],
-  ["100436", "QUALQ", "APPROVED", 74],
-  ["100436", "HRQ", "APPROVED", 67],
-  ["100436", "HSEQ", "APPROVED", 60],
-  ["100436", "OTACC", "APPROVED", 48],
-  ["100436", "ONSITE", "IN_APPROVAL", 9],
-  // Taunus Datentechnik AG: IT services and software met
-  ["100458", "REG", "COMPLETE", 82],
-  ["100458", "CYBQ", "APPROVED", 65],
-  ["100458", "DPQ", "APPROVED", 58],
-  ["100458", "REMOTE", "APPROVED", 54],
-  ["100458", "PERSDATA", "APPROVED", 49],
-  // Salzach Anlagentechnik GmbH: steel met; HSE requested and OT access not requested
-  ["100497", "REG", "COMPLETE", 81],
-  ["100497", "QUALQ", "APPROVED", 73],
-  ["100497", "HRQ", "APPROVED", 65],
-  ["100497", "HSEQ", "REQUESTED", 34],
-  ["100497", "OTACC", "NOT_REQUESTED", 81],
-  // Emmental Feinmechanik AG: electronic components met; on-site safety not requested
-  ["100504", "REG", "COMPLETE", 80],
-  ["100504", "QUALQ", "APPROVED", 70],
-  ["100504", "HRQ", "APPROVED", 63],
-  ["100504", "QMEVID", "APPROVED", 56],
-  ["100504", "HAZMAT", "APPROVED", 51],
-  ["100504", "ONSITE", "NOT_REQUESTED", 80],
-  // Spreewald Gebäudeservice GmbH: facility services met
-  ["100526", "REG", "COMPLETE", 79],
-  ["100526", "HRQ", "APPROVED", 66],
-  ["100526", "HSEQ", "APPROVED", 60],
-  ["100526", "ONSITE", "APPROVED", 53],
-  // Lechtal Kunststoffverpackungen GmbH: quality questionnaire requested
-  ["100549", "REG", "COMPLETE", 78],
-  ["100549", "QUALQ", "REQUESTED", 21],
-  ["100549", "HRQ", "APPROVED", 61],
-  // Mainfranken Ingenieurbüro GmbH: engineering met; data protection questionnaire expired
-  ["100572", "REG", "COMPLETE", 77],
-  ["100572", "QUALQ", "APPROVED", 69],
-  ["100572", "HRQ", "APPROVED", 62],
-  ["100572", "ONSITE", "APPROVED", 55],
-  ["100572", "CYBQ", "APPROVED", 50],
-  ["100572", "DPQ", "EXPIRED", 15, 15],
-  ["100572", "REMOTE", "APPROVED", 47],
-  ["100572", "PERSDATA", "APPROVED", 45],
-  // Nordsee Spedition KG: logistics met; on-site safety not requested
-  ["100588", "REG", "COMPLETE", 76],
-  ["100588", "QUALQ", "APPROVED", 68],
-  ["100588", "HRQ", "APPROVED", 63],
-  ["100588", "HSEQ", "APPROVED", 57],
-  ["100588", "ONSITE", "NOT_REQUESTED", 76],
-  // Inntal Elektrotechnik GmbH: hazardous materials with the supplier
-  ["100593", "REG", "COMPLETE", 75],
-  ["100593", "QUALQ", "APPROVED", 67],
-  ["100593", "HRQ", "APPROVED", 60],
-  ["100593", "QMEVID", "APPROVED", 52],
-  ["100593", "HAZMAT", "WITH_SUPPLIER", 18],
+// [version, tab, state, signed off by, days ago]
+export const tabReviews = [
+  ["2026-12", "GEN", "SIGNED_OFF", "Sabine Hartmann", 34],
+  ["2026-12", "QUAL", "SIGNED_OFF", "Thomas Lindner", 33],
+  ["2026-12", "HR", "SIGNED_OFF", "Claudia Wendt", 33],
+  ["2026-12", "HSE", "SIGNED_OFF", KATRIN, 32],
+  ["2026-12", "OT", "SIGNED_OFF", "Ralf Neumann", 31],
+  ["2026-12", "CYB", "IN_REVIEW"],
+  ["2026-12", "DP", "IN_REVIEW"],
+  ["2027-01", "GEN", "SIGNED_OFF", "Sabine Hartmann", 6],
+  ["2027-01", "QUAL", "SIGNED_OFF", "Thomas Lindner", 5],
+  ["2027-01", "HR", "SIGNED_OFF", "Claudia Wendt", 5],
+  ["2027-01", "OT", "SIGNED_OFF", "Ralf Neumann", 4],
+  ["2027-01", "HSE", "IN_REVIEW"],
+  ["2027-01", "CYB", "NOT_IN_SCOPE"],
+  ["2027-01", "DP", "NOT_IN_SCOPE"],
 ];
 
-// Product groups a supplier is qualified for (supplier, product group, qualified since in days ago).
-// A supplier is listed only if it meets every rule of the group (checked by test/seed.test.js).
-export const supplierProductGroups = [
-  ["100482", "STEEL", 66],
-  ["100533", "PACK", 59],
-  ["100561", "ELEC", 57],
-  ["100411", "STEEL", 62],
-  ["100436", "INSTALL", 48],
-  ["100436", "STEEL", 67],
-  ["100458", "ITSW", 49],
-  ["100497", "STEEL", 65],
-  ["100504", "ELEC", 51],
-  ["100526", "FAC", 53],
-  ["100572", "ENG", 55],
-  ["100588", "LOGI", 57],
+// DATA-SPEC 2.4: proposals for the HSE tab of version 2027-01. The comment is stored as written.
+export const ruleProposals = [
+  {
+    row: 118,
+    comment: "No*, only if work is carried out on our sites",
+    proposed: ["serviceOnSite", null],
+    text: ["Applies when the service is performed on a site of the customer.", "Gilt, wenn die Leistung an einem Standort des Kunden erbracht wird."],
+    state: "ACCEPTED",
+    decidedBy: KATRIN,
+    decidedDaysAgo: 3,
+    final: ["serviceOnSite", null],
+  },
+  {
+    row: 231,
+    comment: "above 50k only",
+    proposed: ["valueAtLeast", "50000"],
+    text: ["Applies when the purchase value is at least EUR 50,000 per year.", "Gilt ab einem Einkaufswert von 50.000 EUR pro Jahr."],
+    state: "CORRECTED",
+    decidedBy: KATRIN,
+    decidedDaysAgo: 3,
+    final: ["valueAtLeast", "50000"],
+  },
+  {
+    row: 245,
+    comment: "check with HSE DE",
+    proposed: ["none", null],
+    text: ["No condition could be derived from the comment.", "Aus dem Kommentar ließ sich keine Bedingung ableiten."],
+    state: "OPEN",
+  },
+  {
+    row: 302,
+    comment: "Yes for UK (CDM)",
+    proposed: ["countryIs", "GB"],
+    text: ["Applies when the operating company is in the United Kingdom.", "Gilt, wenn die Gesellschaft im Vereinigten Königreich liegt."],
+    state: "OPEN",
+  },
+  {
+    row: 241,
+    comment: "nur bei Montage beim Kunden vor Ort",
+    proposed: ["serviceOnSite", null],
+    text: ["Applies when the service is performed on a site of the customer.", "Gilt, wenn die Leistung an einem Standort des Kunden erbracht wird."],
+    state: "ACCEPTED",
+    decidedBy: KATRIN,
+    decidedDaysAgo: 2,
+    final: ["serviceOnSite", null],
+  },
+  {
+    row: 250,
+    comment: "only > 100k",
+    proposed: ["valueAtLeast", "100000"],
+    text: ["Applies when the purchase value is at least EUR 100,000.", "Gilt ab einem Einkaufswert von 100.000 EUR."],
+    state: "ACCEPTED",
+    decidedBy: KATRIN,
+    decidedDaysAgo: 2,
+    final: ["valueAtLeast", "100000"],
+  },
+  {
+    row: 256,
+    comment: "UK sites only",
+    proposed: ["countryIs", "GB"],
+    text: ["Applies when the operating company is in the United Kingdom.", "Gilt, wenn die Gesellschaft im Vereinigten Königreich liegt."],
+    state: "ACCEPTED",
+    decidedBy: KATRIN,
+    decidedDaysAgo: 2,
+    final: ["countryIs", "GB"],
+  },
+  {
+    row: 262,
+    comment: "on-site support >25k p.a.",
+    proposed: ["valueAtLeast", "25000"],
+    text: ["Applies when the purchase value is at least EUR 25,000 per year.", "Gilt ab einem Einkaufswert von 25.000 EUR pro Jahr."],
+    state: "CORRECTED",
+    decidedBy: KATRIN,
+    decidedDaysAgo: 1,
+    final: ["serviceOnSite", null],
+  },
 ];
 
-// Purchase orders. items: [short text, product group, quantity, unit, net price]
-export const purchaseOrders = [
-  // Named orders of DATA-SPEC section 2.4
-  { orderNumber: "4500018731", supplier: "100482", group: "P10", daysAgo: 3, createdBy: ANNA,
-    items: [["Installation of steel platforms at the plant", "INSTALL", 1, "EA", 148500]] },
-  { orderNumber: "4500018732", supplier: "100482", group: "P10", daysAgo: 3, createdBy: ANNA,
-    items: [["Installation of steel platforms at the plant", "INSTALL", 1, "EA", 62400]] },
-  { orderNumber: "4500018744", supplier: "100533", group: "P20", daysAgo: 1, createdBy: ANNA,
-    items: [["Corrugated shipping boxes 600 x 400 x 400 mm", "PACK", 12000, "EA", 1.18],
-            ["Stretch film 23 µm, 500 mm", "PACK", 240, "EA", 21.5]] },
-  { orderNumber: "4500018736", supplier: "100517", group: "P30", daysAgo: 6, createdBy: ANNA,
-    items: [["Road freight Rosenheim to Linz, full truckloads, Q1", "LOGI", 36, "EA", 1240]] },
-  { orderNumber: "4500018727", supplier: "100561", group: "P40", daysAgo: 41, createdBy: ANNA,
-    items: [["Maintenance of test bench software, 12 months", "ITSW", 12, "EA", 2950],
-            ["Remote support hours for test bench software", "ITSW", 40, "H", 118]] },
-
-  // Complete
-  { orderNumber: "4500018702", supplier: "100482", group: "P10", daysAgo: 58, createdBy: ANNA,
-    items: [["Steel brackets S235, hot-dip galvanised", "STEEL", 2400, "EA", 7.85]] },
-  { orderNumber: "4500018719", supplier: "100533", group: "P20", daysAgo: 30, createdBy: "Felix Brandt",
-    items: [["Pallet covers, recycled PE", "PACK", 3000, "EA", 1.42]] },
-  { orderNumber: "4500018712", supplier: "100561", group: "P40", daysAgo: 45, createdBy: ANNA,
-    items: [["Control boards for conveyor drives", "ELEC", 320, "EA", 186],
-            ["Cable harness for control cabinet", "ELEC", 320, "EA", 42.3]] },
-  { orderNumber: "4500018703", supplier: "100411", group: "P10", daysAgo: 57, createdBy: "Felix Brandt",
-    items: [["Turned shafts 42CrMo4, ground", "STEEL", 600, "EA", 64.9]] },
-  { orderNumber: "4500018706", supplier: "100436", group: "P10", daysAgo: 52, createdBy: ANNA,
-    items: [["Assembly of conveyor frame at the plant", "INSTALL", 1, "EA", 87600],
-            ["Steel frame parts for conveyor", "STEEL", 1, "EA", 41200]] },
-  { orderNumber: "4500018708", supplier: "100458", group: "P40", daysAgo: 50, createdBy: "Sabine Krüger",
-    items: [["Licences for quality inspection software, 12 months", "ITSW", 45, "EA", 420]] },
-  { orderNumber: "4500018721", supplier: "100458", group: "P40", daysAgo: 27, createdBy: "Sabine Krüger",
-    items: [["Interface adaptation for warehouse system", "ITSW", 96, "H", 135]] },
-  { orderNumber: "4500018725", supplier: "100497", group: "P10", daysAgo: 22, createdBy: ANNA,
-    items: [["Welded base frames for pumps", "STEEL", 40, "EA", 1380]] },
-  { orderNumber: "4500018713", supplier: "100504", group: "P40", daysAgo: 44, createdBy: "Felix Brandt",
-    items: [["Precision encoders, 2048 pulses", "ELEC", 150, "EA", 238]] },
-  { orderNumber: "4500018705", supplier: "100526", group: "P50", daysAgo: 54, createdBy: "Sabine Krüger",
-    items: [["Building cleaning, administration building, 6 months", "FAC", 6, "EA", 9850]] },
-  { orderNumber: "4500018709", supplier: "100572", group: "P60", daysAgo: 49, createdBy: ANNA,
-    items: [["Structural analysis of mezzanine floor", "ENG", 1, "EA", 18400]] },
-  { orderNumber: "4500018704", supplier: "100588", group: "P30", daysAgo: 55, createdBy: "Felix Brandt",
-    items: [["Container transport Bremerhaven to plant", "LOGI", 24, "EA", 865]] },
-  { orderNumber: "4500018718", supplier: "100588", group: "P30", daysAgo: 31, createdBy: ANNA,
-    items: [["Groupage freight, weekly tour, Q1", "LOGI", 13, "EA", 1720]] },
-
-  // With gaps
-  { orderNumber: "4500018741", supplier: "100517", group: "P30", daysAgo: 4, createdBy: "Felix Brandt",
-    items: [["Express freight of spare parts to Graz", "LOGI", 1, "EA", 3860]] },
-  { orderNumber: "4500018729", supplier: "100504", group: "P60", daysAgo: 12, createdBy: ANNA,
-    items: [["Commissioning support for assembly line at the plant", "ENG", 120, "H", 142]] },
-  { orderNumber: "4500018723", supplier: "100436", group: "P60", daysAgo: 25, createdBy: ANNA,
-    items: [["Engineering of hall crane foundations", "ENG", 1, "EA", 26900]] },
-  { orderNumber: "4500018735", supplier: "100572", group: "P40", daysAgo: 9, createdBy: "Sabine Krüger",
-    items: [["Configuration of maintenance planning software", "ITSW", 160, "H", 128]] },
-  { orderNumber: "4500018733", supplier: "100549", group: "P20", daysAgo: 8, createdBy: ANNA,
-    items: [["Blister trays, PET, customised", "PACK", 25000, "EA", 0.64],
-            ["Tooling for blister trays", "PACK", 1, "EA", 7800]] },
-
-  // All gaps covered by confirmed exceptions
-  { orderNumber: "4500018710", supplier: "100497", group: "P10", daysAgo: 47, createdBy: ANNA,
-    items: [["Installation of pump skids at the plant", "INSTALL", 1, "EA", 412300]] },
-  { orderNumber: "4500018720", supplier: "100593", group: "P40", daysAgo: 29, createdBy: "Felix Brandt",
-    items: [["Potting compound for sensor modules", "ELEC", 800, "KG", 31.6]] },
-  { orderNumber: "4500018714", supplier: "100588", group: "P50", daysAgo: 43, createdBy: "Sabine Krüger",
-    items: [["Waste disposal service at the plant, 6 months", "FAC", 6, "EA", 4150]] },
+// DATA-SPEC 3.1: 18 scopes with a supplier and one look-up. [ID, supplier, operating company, days ago, product groups]
+export const scopes = [
+  ["SCP-0001", "100482", "OPCO_A", 84, ["STEEL", "INSTALL"]],
+  ["SCP-0002", "100533", "OPCO_A", 88, ["PACK"]],
+  ["SCP-0003", "100517", "OPCO_A", 87, ["LOGI"]],
+  ["SCP-0004", "100561", "OPCO_A", 86, ["ELEC"]],
+  ["SCP-0005", "100574", "OPCO_A", 82, ["PACK"]],
+  ["SCP-0006", "100590", "OPCO_B", 79, ["INSTALL"]],
+  ["SCP-0007", "100603", "OPCO_A", 21, ["DRONE"]],
+  ["SCP-0008", "100611", "OPCO_A", 85, ["LOGI"]],
+  ["SCP-0009", "100627", "OPCO_A", 76, ["ELEC"]],
+  ["SCP-0010", "100634", "OPCO_A", 74, ["INSTALL"]],
+  ["SCP-0011", "100411", "OPCO_A", 85, ["STEEL"]],
+  ["SCP-0012", "100411", "OPCO_B", 61, ["STEEL"]],
+  ["SCP-0013", "100458", "OPCO_A", 82, ["ITSW"]],
+  ["SCP-0014", "100526", "OPCO_A", 71, ["FAC"]],
+  ["SCP-0015", "100572", "OPCO_A", 80, ["ENG"]],
+  ["SCP-0016", "100572", "OPCO_B", 57, ["ENG"]],
+  ["SCP-0017", "100497", "OPCO_A", 78, ["STEEL", "INSTALL"]],
+  ["SCP-0018", "100504", "OPCO_A", 69, ["ELEC"]],
+  ["LKP-0001", null, "OPCO_A", 1, ["INSTALL"]],
 ];
 
-// Exception register (DATA-SPEC section 2.5). Days ago for requested and decided.
+// DATA-SPEC 3.1: questionnaire states that differ from the default. Every other requirement that a
+// rule of a supplier's product groups can demand is registered (Supplier registration) or approved
+// and valid (db/seed/index.js). [supplier, requirement, state, since (days ago), valid to (days ago)]
+export const questionnaires = [
+  ["100482", "REG", "REGISTERED", 84],
+  ["100482", "QUALQ", "APPROVED", 71, -456],
+  ["100482", "HRQ", "APPROVED", 66, -456],
+  ["100482", "HSEQ", "NOT_SENT", 84],
+  ["100482", "OTACC", "NOT_SENT", 84],
+  ["100482", "QMEVID", "NOT_SENT", 84],
+  ["100533", "HAZMAT", "NOT_SENT", 88],
+  ["100517", "HAZMAT", "APPROVED", 89, 30],
+  ["100561", "HAZMAT", "NOT_SENT", 86],
+  ["100574", "OTACC", "NOT_SENT", 82],
+  ["100590", "CDM", "NOT_SENT", 79],
+  ["100603", "REG", "REGISTERED", 21],
+  ["100611", "HAZMAT", "NOT_SENT", 85],
+  ["100627", "HAZMAT", "NOT_SENT", 76],
+  ["100634", "OTACC", "NOT_SENT", 74],
+  // The two other suppliers with a gap
+  ["100497", "HRQ", "SENT", 52],
+  ["100497", "HSEQ", "NOT_SENT", 78],
+  ["100497", "OTACC", "SENT", 9],
+  ["100504", "QUALQ", "IN_APPROVAL", 44],
+  ["100504", "HRQ", "SENT", 33],
+];
+
+// DATA-SPEC 3.3: one entry per function and operating company, except Human Rights for B.
+// [function, operating company, representative, user, deputy, user]
+export const directory = [
+  ["PROC", "OPCO_A", "Sabine Hartmann", null, "Felix Brandt", null],
+  ["PROC", "OPCO_B", "Oliver Grant", null, null, null],
+  ["QUAL", "OPCO_A", "Thomas Lindner", null, "Petra Kühn", null],
+  ["QUAL", "OPCO_B", "Helen Carter", null, null, null],
+  ["HR", "OPCO_A", "Claudia Wendt", null, "Markus Seidel", null],
+  ["HSE", "OPCO_A", KATRIN, "katrin", "Stefan Roth", null],
+  ["HSE", "OPCO_B", "James Whitfield", null, null, null],
+  ["OT", "OPCO_A", JONAS, "jonas", BEN, "ben"],
+  ["OT", "OPCO_B", "Daniel Hughes", null, null, null],
+  ["CYB", "OPCO_A", "Andreas Pohl", null, null, null],
+  ["CYB", "OPCO_B", "Sarah Mitchell", null, null, null],
+  ["DP", "OPCO_A", "Julia Engel", null, null, null],
+  ["DP", "OPCO_B", "Laura Bennett", null, null, null],
+];
+
+// DATA-SPEC 3.2: the exception register. All for Operating Company A.
 export const exceptionRequests = [
-  { requestNumber: "EXC-1001", order: "4500018710", requirement: "HSEQ", function: "HSE",
-    requestedBy: ANNA, requestedDaysAgo: 46, status: "CONFIRMED", decidedBy: JONAS, decidedDaysAgo: 45,
-    justification: "The pump skids must be installed during the planned shutdown. The HSE questionnaire has been sent to the supplier and is being answered in parallel.",
-    condition: "The supplier's site manager attends the safety briefing before work starts." },
-  { requestNumber: "EXC-1002", order: "4500018710", requirement: "OTACC", function: "OT",
-    requestedBy: ANNA, requestedDaysAgo: 46, status: "CONFIRMED", decidedBy: "Daniel Seidel", decidedDaysAgo: 44,
-    justification: "The installation touches the pump control only through the existing local panel. The OT questionnaire will be requested after the shutdown.",
-    condition: "Access to the plant network only with an escort from the OT team." },
-  { requestNumber: "EXC-1003", order: "4500018727", requirement: "REMOTE", function: "CYB",
-    requestedBy: ANNA, requestedDaysAgo: 40, status: "CONFIRMED", decidedBy: "Tobias Krämer", decidedDaysAgo: 38,
-    justification: "Remote support is needed for the test bench software from the start of the maintenance contract. The questionnaire on remote access has been requested in parallel.",
-    condition: "Remote sessions only through the customer's jump host, each session logged." },
-  { requestNumber: "EXC-1004", order: "4500018723", requirement: "ONSITE", function: "HSE",
-    requestedBy: ANNA, requestedDaysAgo: 24, status: "REJECTED", decidedBy: JONAS, decidedDaysAgo: 22,
-    justification: "The engineers need two site visits to measure the hall. The questionnaire on on-site work safety is in approval.",
-    reasonOfRejection: "Site visits in the crane hall are not possible without an approved on-site work safety questionnaire. Approval is expected within two weeks." },
-  { requestNumber: "EXC-1005", order: "4500018735", requirement: "DPQ", function: "DP",
-    requestedBy: "Sabine Krüger", requestedDaysAgo: 8, status: "REJECTED", decidedBy: "Katharina Vogt", decidedDaysAgo: 7,
-    justification: "The configuration work uses no personal data. The renewal of the data protection questionnaire has been requested.",
-    reasonOfRejection: "The maintenance planning software holds names of technicians. The questionnaire must be renewed before work starts." },
-  { requestNumber: "EXC-1006", order: "4500018720", requirement: "HAZMAT", function: "HSE",
-    requestedBy: "Felix Brandt", requestedDaysAgo: 28, status: "CONFIRMED", decidedBy: JONAS, decidedDaysAgo: 27,
-    justification: "The potting compound is needed for the series start of the sensor modules. The supplier is completing the questionnaire on hazardous materials.",
-    condition: "Delivery only with the current safety data sheet, checked by goods receipt." },
-  { requestNumber: "EXC-1007", order: "4500018736", requirement: "HSEQ", function: "HSE",
-    requestedBy: ANNA, requestedDaysAgo: 2, status: "REQUESTED",
-    justification: "The road freight contract starts next week and the carrier's drivers load at our ramps. The renewal of the HSE questionnaire has been requested in parallel." },
-  { requestNumber: "EXC-1008", order: "4500018733", requirement: "QUALQ", function: "QUAL",
-    requestedBy: ANNA, requestedDaysAgo: 5, status: "REQUESTED",
-    justification: "The blister trays are needed for a customer sample run. The supplier is answering the quality questionnaire." },
-  { requestNumber: "EXC-1009", order: "4500018714", requirement: "ONSITE", function: "HSE",
-    requestedBy: "Sabine Krüger", requestedDaysAgo: 42, status: "CONFIRMED", decidedBy: JONAS, decidedDaysAgo: 41,
-    justification: "The waste disposal contract must continue without interruption. The supplier's drivers only use the marked collection points." },
+  {
+    requestNumber: "EXC-1003",
+    supplier: "100574",
+    productGroup: "PACK",
+    requirement: "OTACC",
+    function: "OT",
+    requestedBy: ANNA,
+    requestedDaysAgo: 124,
+    justification: "Lechtal delivers packaging material to the goods receipt only. Its staff does not enter the plant and has no access to control systems.",
+    state: "CONFIRMED",
+    decidedBy: JONAS,
+    decidedDaysAgo: 120,
+    reason: "Deliveries end at the goods receipt; no access to OT equipment.",
+    reviewDaysAgo: -240,
+    ruleVersion: "2026-06",
+  },
+  {
+    requestNumber: "EXC-1004",
+    supplier: "100497",
+    productGroup: "STEEL",
+    requirement: "HRQ",
+    function: "HR",
+    requestedBy: ANNA,
+    requestedDaysAgo: 50,
+    justification: "The human rights questionnaire is with the supplier. Salzach produces in Austria only and has a published code of conduct.",
+    state: "CONFIRMED",
+    decidedBy: "Claudia Wendt",
+    decidedDaysAgo: 46,
+    reason: "Production in Austria only; code of conduct reviewed. Valid until the questionnaire is approved.",
+    reviewDaysAgo: -180,
+    ruleVersion: "2026-06",
+  },
+  {
+    requestNumber: "EXC-1005",
+    supplier: "100561",
+    productGroup: "ELEC",
+    requirement: "HAZMAT",
+    function: "HSE",
+    requestedBy: ANNA,
+    requestedDaysAgo: 64,
+    justification: "Hansekontor supplies assembled boards in sealed packaging. No hazardous materials are handled on our sites.",
+    state: "CONFIRMED",
+    decidedBy: KATRIN,
+    decidedDaysAgo: 60,
+    reason: "Sealed goods, no handling of hazardous materials on our sites.",
+    reviewDaysAgo: -300,
+    ruleVersion: "2026-06",
+  },
+  {
+    requestNumber: "EXC-1006",
+    supplier: "100504",
+    productGroup: "ELEC",
+    requirement: "QUALQ",
+    function: "QUAL",
+    requestedBy: BEN,
+    requestedDaysAgo: 40,
+    justification: "The quality questionnaire is in approval. Emmental holds an ISO 9001 certificate that our quality team has checked.",
+    state: "CONFIRMED",
+    decidedBy: "Thomas Lindner",
+    decidedDaysAgo: 37,
+    reason: "ISO 9001 certificate checked; questionnaire in approval.",
+    reviewDaysAgo: -150,
+    ruleVersion: "2026-06",
+  },
+  {
+    requestNumber: "EXC-1007",
+    supplier: "100634",
+    productGroup: "INSTALL",
+    requirement: "OTACC",
+    function: "OT",
+    requestedBy: ANNA,
+    requestedDaysAgo: 3,
+    justification: "Weserland mounts mechanical parts only and works accompanied by our site team. It has no access to control systems or networks.",
+    state: "REQUESTED",
+    ruleVersion: "2026-12",
+  },
+  {
+    requestNumber: "EXC-1008",
+    supplier: "100504",
+    productGroup: "ELEC",
+    requirement: "HRQ",
+    function: "HR",
+    requestedBy: BEN,
+    requestedDaysAgo: 30,
+    justification: "The supplier has answered most questions by e-mail. The questionnaire will follow.",
+    state: "REJECTED",
+    decidedBy: "Claudia Wendt",
+    decidedDaysAgo: 27,
+    reason: "Answers by e-mail do not replace the questionnaire for a supplier with production outside the EU.",
+    ruleVersion: "2026-06",
+  },
+  {
+    requestNumber: "EXC-1009",
+    supplier: "100627",
+    productGroup: "ELEC",
+    requirement: "HAZMAT",
+    function: "HSE",
+    requestedBy: BEN,
+    requestedDaysAgo: 2,
+    justification: "Inntal supplies relays and connectors in closed packaging. No hazardous materials are handled on our sites.",
+    state: "REQUESTED",
+    ruleVersion: "2026-12",
+  },
+  {
+    requestNumber: "EXC-1010",
+    supplier: "100611",
+    productGroup: "LOGI",
+    requirement: "HAZMAT",
+    function: "HSE",
+    requestedBy: ANNA,
+    requestedDaysAgo: 398,
+    justification: "Nordsee Spedition carries general cargo for us. Dangerous goods go with another forwarder.",
+    state: "DUE_FOR_REVIEW",
+    decidedBy: KATRIN,
+    decidedDaysAgo: 395,
+    reason: "General cargo only; dangerous goods excluded by contract.",
+    reviewDaysAgo: 5,
+    dueDaysAgo: 4,
+    ruleVersion: "2025-09",
+  },
+  {
+    requestNumber: "EXC-1011",
+    supplier: "100497",
+    productGroup: "INSTALL",
+    requirement: "OTACC",
+    function: "OT",
+    requestedBy: BEN,
+    requestedDaysAgo: 1,
+    justification: "Salzach extends a filling line it built itself. Control changes are made by our own automation team.",
+    state: "REQUESTED",
+    ruleVersion: "2026-12",
+  },
 ];
 
-// Orders for which the check found gaps when the order was created, so that the history
-// records "warning issued" at that time (DATA-SPEC section 4). This is a record of the past,
-// not the current readiness: the current readiness is computed by the check from slice S1 on.
-export const ordersWithWarningAtCreation = [
-  "4500018731", "4500018732", "4500018736", "4500018727",
-  "4500018741", "4500018729", "4500018723", "4500018735", "4500018733",
-  "4500018710", "4500018720", "4500018714",
+/** Cards that were not delivered (DATA-SPEC 3.3): [request, recipient] */
+export const undeliveredCards = [["EXC-1009", "Stefan Roth"]];
+
+// DATA-SPEC 4: 18 requisition items in 16 requisitions.
+// [requisition, item, short text, supplier, material group, kind, on site, quantity, unit, value, days ago, opco, created by]
+export const requisitionItems = [
+  ["10004512", 10, "One-day installation of a replacement part", "100482", "INSTALL", "SERVICE", true, 1, "DAY", 8400, 6],
+  ["10004518", 10, "Welded steel brackets, batch of 1,200", "100482", "STEEL", "MATERIAL", false, 1200, "PC", 62400, 12],
+  ["10004521", 10, "Corrugated shipping boxes, 600 x 400 mm", "100533", "PACK", "MATERIAL", false, 8000, "PC", 11920, 9],
+  ["10004525", 10, "Sensor control boards", "100561", "ELEC", "MATERIAL", false, 400, "PC", 27640, 15],
+  ["10004530", 10, "Drone inspection of the flare stack", "100603", "DRONE", "SERVICE", true, 1, "DAY", 7500, 5],
+  ["10004533", 10, "Installation of conveyor guard rails", null, "INSTALL", "SERVICE", true, 2, "DAY", 5600, 2],
+  ["10004536", 10, "Mounting of a pump skid", "100634", "INSTALL", "SERVICE", true, 3, "DAY", 19800, 4],
+  ["10004503", 10, "Turned steel shafts, 40 mm", "100411", "STEEL", "MATERIAL", false, 320, "PC", 24800, 41],
+  ["10004503", 20, "Fitting of the shafts at the plant", "100411", "INSTALL", "SERVICE", true, 1, "DAY", 6200, 41],
+  ["10004507", 10, "Annual licence, scheduling software", "100458", "ITSW", "SERVICE", false, 1, "YR", 36500, 33],
+  ["10004509", 10, "Window cleaning, administration building", "100526", "FAC", "SERVICE", true, 4, "MON", 18900, 28],
+  ["10004514", 10, "Structural calculation for a mezzanine floor", "100572", "ENG", "SERVICE", false, 1, "AU", 74000, 22],
+  ["10004516", 10, "Installation of a filling line extension", "100497", "INSTALL", "SERVICE", true, 12, "DAY", 46200, 19],
+  ["10004520", 10, "Freight forwarding of chemical drums, first quarter", "100517", "LOGI", "SERVICE", false, 1, "AU", 312000, 17],
+  ["10004539", 10, "Stretch film, 23 µm", "100533", "PACK", "MATERIAL", false, 350, "RL", 14350, 25],
+  ["10004539", 20, "Return transport of reusable crates", "100533", "LOGI", "SERVICE", false, 1, "AU", 3900, 25],
+  ["10004541", 10, "Thermoformed plastic trays", "100574", "PACK", "MATERIAL", false, 6000, "PC", 9780, 11],
+  ["10004544", 10, "Installation of safety barriers at the Leeds site", "100590", "INSTALL", "SERVICE", true, 8, "DAY", 96000, 14, "OPCO_B", "Emma Walsh"],
+];
+
+/** Purchasing group per requisition */
+export const purchasingGroups = { A11: ["10004512", "10004518", "10004503", "10004516"], A14: ["10004521", "10004539", "10004541"], A17: ["10004525", "10004530", "10004507"], A20: ["10004533", "10004536", "10004509", "10004514", "10004520", "10004544"] };
+
+// DATA-SPEC 4: justifications of the four items saved with a gap before the demo. [requisition, item, text]
+export const justifications = [
+  ["10004503", 20, "Bodensee fits the shafts in half a day, supervised by our maintenance team. The line needs them before the shutdown ends."],
+  ["10004516", 10, "The extension must be installed during the planned shutdown. Salzach built the original line and works under our permit-to-work system."],
+  ["10004520", 10, "Rheintal is the only forwarder with capacity for the volumes of the first quarter. The renewal of the questionnaire is under way with the supplier."],
+  ["10004539", 20, "Return transport of empty crates only, no hazardous goods. Our regular forwarder cannot take this load this month."],
 ];

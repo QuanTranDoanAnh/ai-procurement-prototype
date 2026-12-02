@@ -1,145 +1,290 @@
-// Loads the dated seed data of db/seed/data.js into the database, with every date
-// computed from the moment the service starts. Called once after the in-memory database
-// has been deployed (srv/server.js). The undated seed data comes from db/data/*.csv.
+// Loads the dated seed data of db/seed/data.js into the database, with every date computed from
+// the moment the service starts (decision D-013). Called once after the in-memory database has
+// been deployed (srv/server.js). The undated seed data comes from db/data/*.csv.
+//
+// The history entries "check run" carry the result of the readiness check; they are written by
+// `loadCheckHistory` after the check has run (srv/server.js), never from seeded values.
 import cds from "@sap/cds";
 import {
+  ANNA,
+  MIRIAM,
+  directory,
   exceptionRequests,
-  ordersWithWarningAtCreation,
-  purchaseOrders,
+  justifications,
+  purchasingGroups,
+  questionnaires,
+  requisitionItems,
+  ruleProposals,
   ruleVersions,
-  supplierProductGroups,
-  supplierQualifications,
+  scopes,
+  tabReviews,
+  undeliveredCards,
 } from "./data.js";
 
 const NS = "ws.procurement";
 const DAY = 24 * 60 * 60 * 1000;
 
 /** Time `days` days before `start`, at the given hour and minute (local time of the service). */
-function at(start, days, hour = 9, minute = 0) {
+export function at(start, days, hour = 9, minute = 0) {
   const d = new Date(start.getTime() - days * DAY);
   d.setHours(hour, minute, 0, 0);
   return d.toISOString();
 }
 
-/** Calendar date `days` days before `start`, as YYYY-MM-DD. */
-function date(start, days) {
-  return at(start, days, 12).slice(0, 10);
+/** Calendar date `days` days before `start`, as YYYY-MM-DD (local time of the service). */
+export function date(start, days) {
+  const d = new Date(start.getTime() - days * DAY);
+  d.setHours(12, 0, 0, 0);
+  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
+}
+
+/** Deterministic small number from a text, for composed offsets. */
+function spread(text, range) {
+  let h = 0;
+  for (const c of text) h = (h * 31 + c.charCodeAt(0)) % 9973;
+  return h % range;
+}
+
+function entry(objectType, objectKey, time, person, event, detail = null) {
+  return { ID: cds.utils.uuid(), objectType, objectKey, time, person, event_code: event, detail };
+}
+
+/** Requirements that a rule of one of `groups` can demand (flag Yes or No*, any version). */
+async function demandable(groups) {
+  const { SELECT } = cds.ql;
+  const workbook = (await SELECT.from(`${NS}.ProductGroups`).where({ inWorkbook: true })).map((g) => g.code);
+  const rules = await SELECT.from(`${NS}.QualificationRules`).where({ flag_code: { in: ["YES", "NO_STAR"] } });
+  return new Set(
+    rules
+      .filter((r) => (r.productGroup_code ? groups.includes(r.productGroup_code) : groups.some((g) => workbook.includes(g))))
+      .map((r) => r.requirement_code),
+  );
 }
 
 export async function loadSeed(start = new Date()) {
   const { INSERT } = cds.ql;
+  const history = [];
 
+  // Rule base (DATA-SPEC 2.2 to 2.4)
   await INSERT.into(`${NS}.RuleVersions`).entries(
     ruleVersions.map((v) => ({
       version: v.version,
       importedAt: at(start, v.importedDaysAgo, 10, 15),
-      importedBy: v.importedBy,
-      active: v.active,
+      state_code: v.state,
+      activatedBy: v.activatedBy ?? null,
+      activatedAt: v.activatedDaysAgo === undefined ? null : at(start, v.activatedDaysAgo, 16, 0),
     })),
   );
-
-  await INSERT.into(`${NS}.SupplierQualifications`).entries(
-    supplierQualifications.map(([supplier, requirement, state, sinceDaysAgo, validToDaysAgo]) => ({
-      supplier_supplierNumber: supplier,
-      requirement_code: requirement,
+  for (const v of ruleVersions) {
+    history.push(entry("RuleVersion", v.version, at(start, v.importedDaysAgo, 10, 15), MIRIAM, "IMPORTED"));
+    if (v.activatedDaysAgo !== undefined) history.push(entry("RuleVersion", v.version, at(start, v.activatedDaysAgo, 16, 0), v.activatedBy, "ACTIVATED"));
+  }
+  await INSERT.into(`${NS}.TabReviews`).entries(
+    tabReviews.map(([version, tab, state, by, daysAgo]) => ({
+      ruleVersion_version: version,
+      tab_code: tab,
       state_code: state,
-      stateSince: date(start, sinceDaysAgo),
-      validTo: validToDaysAgo === undefined ? null : date(start, validToDaysAgo),
+      signedOffBy: by ?? null,
+      signedOffAt: daysAgo === undefined ? null : at(start, daysAgo, 11, 30),
     })),
   );
-
-  await INSERT.into(`${NS}.SupplierProductGroups`).entries(
-    supplierProductGroups.map(([supplier, group, sinceDaysAgo]) => ({
-      supplier_supplierNumber: supplier,
-      productGroup_code: group,
-      qualifiedSince: date(start, sinceDaysAgo),
-    })),
+  for (const [version, tab, state, by, daysAgo] of tabReviews) {
+    if (state === "SIGNED_OFF") history.push(entry("RuleVersion", version, at(start, daysAgo, 11, 30), by, "TAB_SIGNED_OFF", tab));
+  }
+  const proposals = ruleProposals.map((p) => ({
+    ruleVersion_version: "2027-01",
+    tab_code: "HSE",
+    workbookRow: p.row,
+    comment: p.comment,
+    proposedConditionType_code: p.proposed[0],
+    proposedConditionValue: p.proposed[1],
+    proposedText: p.text[0],
+    state_code: p.state,
+    decidedBy: p.decidedBy ?? null,
+    decidedAt: p.decidedDaysAgo === undefined ? null : at(start, p.decidedDaysAgo, 14, 10 + (p.row % 40)),
+    finalConditionType_code: p.final?.[0] ?? null,
+    finalConditionValue: p.final?.[1] ?? null,
+  }));
+  await INSERT.into(`${NS}.RuleProposals`).entries(proposals);
+  await INSERT.into(`${NS}.RuleProposals.texts`).entries(
+    ruleProposals.map((p) => ({ locale: "de", ruleVersion_version: "2027-01", tab_code: "HSE", workbookRow: p.row, proposedText: p.text[1] })),
   );
-
-  const history = [];
-  const addHistory = (order, time, person, event, detail = null) =>
-    history.push({
-      ID: cds.utils.uuid(),
-      objectType: "PurchaseOrder",
-      objectKey: order,
-      time,
-      person,
-      event_code: event,
-      detail,
-    });
-
-  const warned = new Set(ordersWithWarningAtCreation);
-  const orders = [];
-  const items = [];
-  for (const po of purchaseOrders) {
-    const created = at(start, po.daysAgo, 8 + (Number(po.orderNumber.slice(-2)) % 8), 10 + (Number(po.orderNumber.slice(-1)) * 4));
-    let netValue = 0;
-    po.items.forEach(([shortText, group, quantity, unit, netPrice], i) => {
-      netValue += quantity * netPrice;
-      items.push({
-        order_orderNumber: po.orderNumber,
-        itemNumber: (i + 1) * 10,
-        shortText,
-        productGroup_code: group,
-        quantity,
-        unit,
-        netPrice,
-      });
-    });
-    orders.push({
-      orderNumber: po.orderNumber,
-      supplier_supplierNumber: po.supplier,
-      purchasingGroup: po.group,
-      orderDate: date(start, po.daysAgo),
-      netValue: Math.round(netValue * 100) / 100,
-      currency_code: "EUR",
-      createdBy: po.createdBy,
-      savedAt: created,
-    });
-    addHistory(po.orderNumber, created, "System", "CHECK_RUN");
-    if (warned.has(po.orderNumber)) addHistory(po.orderNumber, created, "System", "WARNING_ISSUED");
+  for (const p of proposals.filter((x) => x.decidedAt)) {
+    history.push(entry("RuleVersion", "2027-01", p.decidedAt, p.decidedBy, "PROPOSAL_DECIDED", `HSE ${p.workbookRow} ${p.state_code}`));
   }
 
-  const order = Object.fromEntries(purchaseOrders.map((po) => [po.orderNumber, po]));
-  const requests = exceptionRequests.map((r) => {
-    const po = order[r.order];
-    const requestedAt = at(start, r.requestedDaysAgo, 10, 30);
-    const decidedAt = r.decidedDaysAgo === undefined ? null : at(start, r.decidedDaysAgo, 14, 45);
-    addHistory(r.order, requestedAt, r.requestedBy, "EXCEPTION_REQUESTED", r.requestNumber);
-    if (r.status === "CONFIRMED") addHistory(r.order, decidedAt, r.decidedBy, "EXCEPTION_CONFIRMED", r.requestNumber);
-    if (r.status === "REJECTED") addHistory(r.order, decidedAt, r.decidedBy, "EXCEPTION_REJECTED", r.requestNumber);
-    return {
+  // Scopes and questionnaires (DATA-SPEC 3.1)
+  await INSERT.into(`${NS}.SupplierScopes`).entries(
+    scopes.map(([ID, supplier, opco, daysAgo]) => ({
+      ID,
+      supplier_supplierNumber: supplier,
+      operatingCompany_code: opco,
+      createdAt: at(start, daysAgo, 9, 5 + spread(ID, 50)),
+    })),
+  );
+  await INSERT.into(`${NS}.ScopeProductGroups`).entries(
+    scopes.flatMap(([ID, , , , groups]) => groups.map((g) => ({ scope_ID: ID, productGroup_code: g }))),
+  );
+
+  const explicit = new Map(questionnaires.map((q) => [`${q[0]}/${q[1]}`, q]));
+  const bySupplier = new Map();
+  for (const [, supplier, , , groups] of scopes.filter((s) => s[1])) {
+    bySupplier.set(supplier, [...(bySupplier.get(supplier) ?? []), ...groups]);
+  }
+  const rows = [];
+  for (const [supplier, groups] of bySupplier) {
+    const wanted = await demandable(groups);
+    for (const q of questionnaires.filter((x) => x[0] === supplier)) wanted.add(q[1]);
+    for (const requirement of wanted) {
+      const key = `${supplier}/${requirement}`;
+      const since = 45 + spread(key, 40);
+      const [, , state, sinceDaysAgo, validToDaysAgo] = explicit.get(key) ?? [
+        supplier,
+        requirement,
+        requirement === "REG" ? "REGISTERED" : "APPROVED",
+        since,
+        requirement === "REG" ? undefined : -(365 + spread(key, 300)),
+      ];
+      rows.push({
+        supplier_supplierNumber: supplier,
+        requirement_code: requirement,
+        state_code: state,
+        stateSince: date(start, sinceDaysAgo),
+        validTo: validToDaysAgo === undefined ? null : date(start, validToDaysAgo),
+      });
+    }
+  }
+  await INSERT.into(`${NS}.SupplierQuestionnaires`).entries(rows);
+
+  // Exception register, directory and cards (DATA-SPEC 3.2, 3.3)
+  await INSERT.into(`${NS}.ExceptionRequests`).entries(
+    exceptionRequests.map((r) => ({
       requestNumber: r.requestNumber,
-      order_orderNumber: r.order,
+      supplier_supplierNumber: r.supplier,
+      productGroup_code: r.productGroup,
+      operatingCompany_code: "OPCO_A",
       requirement_code: r.requirement,
-      supplier_supplierNumber: po.supplier,
-      productGroup_code: po.items[0][1],
       function_code: r.function,
       requestedBy: r.requestedBy,
-      requestedAt,
+      requestedAt: at(start, r.requestedDaysAgo, 10, 30),
       justification: r.justification,
-      validity_code: "THIS_ORDER",
-      status_code: r.status,
+      state_code: r.state,
       decidedBy: r.decidedBy ?? null,
-      decidedAt,
-      condition: r.condition ?? null,
-      reasonOfRejection: r.reasonOfRejection ?? null,
+      decidedAt: r.decidedDaysAgo === undefined ? null : at(start, r.decidedDaysAgo, 14, 45),
+      reason: r.reason ?? null,
+      reviewDate: r.reviewDaysAgo === undefined ? null : date(start, r.reviewDaysAgo),
+      ruleVersion: r.ruleVersion,
+    })),
+  );
+  const decisionEvent = { CONFIRMED: "CONFIRMED", REJECTED: "REJECTED", DUE_FOR_REVIEW: "CONFIRMED" };
+  for (const r of exceptionRequests) {
+    history.push(entry("ExceptionRequest", r.requestNumber, at(start, r.requestedDaysAgo, 10, 30), r.requestedBy, "REQUESTED"));
+    if (decisionEvent[r.state]) history.push(entry("ExceptionRequest", r.requestNumber, at(start, r.decidedDaysAgo, 14, 45), r.decidedBy, decisionEvent[r.state]));
+    if (r.state === "DUE_FOR_REVIEW") history.push(entry("ExceptionRequest", r.requestNumber, at(start, r.dueDaysAgo, 0, 5), "System", "DUE_FOR_REVIEW"));
+  }
+
+  await INSERT.into(`${NS}.ApproverDirectory`).entries(
+    directory.map(([fn, opco, rep, repUser, deputy, deputyUser]) => ({
+      function_code: fn,
+      operatingCompany_code: opco,
+      representative: rep,
+      representativeUser: repUser,
+      deputy,
+      deputyUser,
+    })),
+  );
+  const undelivered = new Set(undeliveredCards.map(([req, who]) => `${req}/${who}`));
+  const cards = [];
+  for (const r of exceptionRequests) {
+    const [, , rep, repUser, deputy, deputyUser] = directory.find(([fn, opco]) => fn === r.function && opco === "OPCO_A");
+    for (const [recipient, user] of [[rep, repUser], [deputy, deputyUser]].filter(([name]) => name)) {
+      cards.push({
+        request_requestNumber: r.requestNumber,
+        recipient,
+        recipientUser: user,
+        sentAt: at(start, r.requestedDaysAgo, 10, 31),
+        delivered: !undelivered.has(`${r.requestNumber}/${recipient}`),
+        state_code: ["REQUESTED", "RETURNED"].includes(r.state) ? "OPEN" : "DECIDED",
+      });
+    }
+  }
+  await INSERT.into(`${NS}.DecisionCards`).entries(cards);
+
+  // Requisition items and justifications (DATA-SPEC 4)
+  const groupOf = (req) => Object.keys(purchasingGroups).find((g) => purchasingGroups[g].includes(req));
+  const items = requisitionItems.map(([req, item, shortText, supplier, group, kind, onSite, quantity, unit, value, daysAgo, opco, createdBy]) => ({
+    requisitionNumber: req,
+    itemNumber: item,
+    historyKey: `${req}/${item}`,
+    shortText,
+    operatingCompany_code: opco ?? "OPCO_A",
+    supplier_supplierNumber: supplier,
+    materialGroup_code: group,
+    itemKind_code: kind,
+    performedOnSite: onSite,
+    quantity,
+    unit,
+    value,
+    currency_code: "EUR",
+    purchasingGroup: groupOf(req),
+    createdBy: createdBy ?? ANNA,
+    createdOn: date(start, daysAgo),
+    savedAt: at(start, daysAgo, 8 + spread(req, 8), 5 + spread(`${req}${item}`, 50)),
+  }));
+  await INSERT.into(`${NS}.PurchaseRequisitionItems`).entries(items);
+
+  const recorded = justifications.map(([req, item, text]) => {
+    const saved = items.find((i) => i.requisitionNumber === req && i.itemNumber === item).savedAt;
+    return {
+      ID: cds.utils.uuid(),
+      requisitionNumber: req,
+      itemNumber: item,
+      user: ANNA,
+      time: saved,
+      text,
+      status_code: "GAP",
+      ruleVersion: "2026-12",
+      stillApplies: true,
     };
   });
+  await INSERT.into(`${NS}.RequisitionJustifications`).entries(recorded);
 
-  // 4500018727 carries the full sequence (DATA-SPEC section 4): check, warning, explanation,
-  // request, save, confirmation, check. Check, warning, request and confirmation are added above.
-  const full = requests.find((r) => r.order_orderNumber === "4500018727");
-  const explainedAt = new Date(new Date(full.requestedAt).getTime() - 10 * 60 * 1000).toISOString();
-  const savedAt = new Date(new Date(full.requestedAt).getTime() + 5 * 60 * 1000).toISOString();
-  const recheckAt = new Date(new Date(full.decidedAt).getTime() + 60 * 1000).toISOString();
-  addHistory("4500018727", explainedAt, "Anna Becker", "EXPLANATION_GIVEN");
-  addHistory("4500018727", savedAt, "Anna Becker", "ORDER_SAVED");
-  addHistory("4500018727", recheckAt, "System", "CHECK_RUN");
-  orders.find((o) => o.orderNumber === "4500018727").savedAt = savedAt;
+  await INSERT.into(`${NS}.HistoryEntries`).entries(history);
+}
 
-  await INSERT.into(`${NS}.PurchaseOrders`).entries(orders);
-  await INSERT.into(`${NS}.PurchaseOrderItems`).entries(items);
-  await INSERT.into(`${NS}.ExceptionRequests`).entries(requests);
+/**
+ * History of the first check of each scope and requisition item (DATA-SPEC section 6), written
+ * after the check has run at start: "check run" at the time of creation with the status the check
+ * gives, and for the items saved with a gap the warning, the justification and the save.
+ */
+export async function loadCheckHistory() {
+  const { SELECT, INSERT } = cds.ql;
+  const history = [];
+  const scopeRows = await SELECT.from(`${NS}.SupplierScopes`).where({ supplier_supplierNumber: { "!=": null } });
+  for (const s of scopeRows) {
+    const groups = await SELECT.from(`${NS}.ScopeProductGroups`).where({ scope_ID: s.ID }).orderBy("productGroup_code");
+    const detail = `${groups.map((g) => `${g.productGroup_code}:${g.status_code}`).join(",")}|${s.ruleVersion}`;
+    history.push(entry("SupplierScope", s.ID, s.createdAt, "System", "CHECK_RUN", detail));
+  }
+  const justified = await SELECT.from(`${NS}.RequisitionJustifications`);
+  for (const i of await SELECT.from(`${NS}.PurchaseRequisitionItems`)) {
+    const key = i.historyKey;
+    if (!i.supplier_supplierNumber) {
+      history.push(entry("RequisitionItem", key, i.savedAt, i.createdBy, "SAVED"));
+      continue;
+    }
+    const created = new Date(new Date(i.savedAt).getTime() - 4 * 60 * 1000).toISOString();
+    history.push(entry("RequisitionItem", key, created, "System", "CHECK_RUN", `${i.status_code}|${i.ruleVersion}`));
+    const j = justified.find((x) => x.requisitionNumber === i.requisitionNumber && x.itemNumber === i.itemNumber);
+    const withWarning = ["GAP", "EXCEPTION_PENDING"].includes(i.status_code);
+    if (j) {
+      // Saved with a gap before the demo: warning, justification, save
+      history.push(entry("RequisitionItem", key, new Date(new Date(created).getTime() + 1000).toISOString(), "System", "WARNING_SHOWN", i.status_code));
+      history.push(entry("RequisitionItem", key, new Date(new Date(i.savedAt).getTime() - 1000).toISOString(), j.user, "JUSTIFICATION_RECORDED", j.text));
+    }
+    // An item with a warning and no justification was checked but not saved since (steps B2, B5, B9)
+    if (j || !withWarning) history.push(entry("RequisitionItem", key, i.savedAt, i.createdBy, "SAVED"));
+  }
   await INSERT.into(`${NS}.HistoryEntries`).entries(history);
 }

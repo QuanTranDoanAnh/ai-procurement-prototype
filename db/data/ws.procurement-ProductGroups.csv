@@ -1,9 +1,10 @@
-code;name
-STEEL;Steel components
-INSTALL;On-site installation services
-PACK;Packaging materials
-LOGI;Logistics services
-ELEC;Electronic components
-ITSW;IT services and software
-ENG;Engineering services
-FAC;Facility services
+code;name;parent_code;inWorkbook
+STEEL;Steel components;;true
+INSTALL;On-site installation services;;true
+PACK;Packaging materials;;true
+LOGI;Logistics services;;true
+ELEC;Electronic components;;true
+ITSW;IT services and software;;true
+ENG;Engineering services;;true
+FAC;Facility services;;true
+DRONE;Drone inspection services;ENG;false

@@ -11,5 +11,5 @@ if (process.argv.includes("--if-missing") && existsSync(path.join(FRAMEWORK_DIR,
 }
 console.log("Building SAPUI5 with library preloads into gen/ui5. This takes about 7 minutes.");
 const started = Date.now();
-await buildApp(path.join(cds.root, "app", "orders"), FRAMEWORK_DIR, { all: true });
+await buildApp(path.join(cds.root, "app", "requisitions"), FRAMEWORK_DIR, { all: true });
 console.log(`SAPUI5 built in ${Math.round((Date.now() - started) / 1000)} s.`);

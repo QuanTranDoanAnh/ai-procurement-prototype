@@ -1,13 +1,13 @@
-code;name;type_code;owningFunction_code
-REG;Supplier registration;REG;PROC
-QUALQ;Quality questionnaire;QUEST;QUAL
-HRQ;Human rights questionnaire;QUEST;HR
-HSEQ;HSE questionnaire;QUEST;HSE
-CYBQ;Cyber security questionnaire;QUEST;CYB
-DPQ;Data protection questionnaire;QUEST;DP
-OTACC;Access to operational technology;MODQ;OT
-ONSITE;On-site work safety;MODQ;HSE
-HAZMAT;Handling of hazardous materials;MODQ;HSE
-REMOTE;Remote access to IT systems;MODQ;CYB
-PERSDATA;Processing of personal data;MODQ;DP
-QMEVID;Quality management evidence;MODQ;QUAL
+code;name;kind_code;owningFunction_code
+REG;Supplier registration;CENTRAL;PROC
+QUALQ;Quality questionnaire;CENTRAL;QUAL
+HRQ;Human rights questionnaire;CENTRAL;HR
+CYBQ;Cyber security questionnaire;CENTRAL;CYB
+DPQ;Data protection questionnaire;CENTRAL;DP
+HSEQ;HSE questionnaire for work on site;MODULAR;HSE
+HAZMAT;Handling of hazardous materials;MODULAR;HSE
+CDM;Construction site safety (CDM);MODULAR;HSE
+OTACC;OT access questionnaire;MODULAR;OT
+QMEVID;Quality management evidence;MODULAR;QUAL
+REMOTE;Remote access to IT systems;MODULAR;CYB
+PERSDATA;Processing of personal data;MODULAR;DP

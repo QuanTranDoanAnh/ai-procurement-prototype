@@ -5,7 +5,7 @@
 	<version>0.0.1</version>
 	<copyright></copyright>
 	<title>Fragments shared by the apps of the prototype</title>
-	<documentation>AI notice, cards and action confirmation used by the purchase order and the mailbox.</documentation>
+	<documentation>AI notice and action confirmation shared by the apps (decision D-039).</documentation>
 	<dependencies>
 		<dependency>
 			<libraryName>sap.ui.core</libraryName>
