@@ -292,3 +292,26 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: none (DEF-002 and DEF-004 to be updated at handover)
+
+## 2026-12-03 S7 Visual review and handover
+
+Done:
+- Visual review in three rounds (`ui-reviewer`). Fixed:
+  - existing IT status removed from the readiness view (S7.md, Notes);
+  - one section per table on the readiness page;
+  - look-up product groups without a Status column;
+  - "In SAP Ariba SLP (simulated)" as column and section title;
+  - SAP Ariba SLP page: country by name, column widths;
+  - padding of the explanation.
+- Four screens added: `readiness-source`, `readiness-explanation`, `readiness-expired`, `readiness-not-checked`.
+- The result of S7 is added to DEF-002 and DEF-004; their status is left to the project owner.
+- Handover report `docs/control/handovers/S7.md`.
+
+In progress:
+- Nothing.
+
+Next:
+- Review of S7 by the project owner: DEF-002 and DEF-004, the open review points of handover section 6.
+
+Gates: verify pass, verify:ui pass
+Open: DEF-002, DEF-004 (status for the project owner)

@@ -176,12 +176,6 @@ annotate service.SupplierScopes with @(
       Value                : groupStatusText,
       ![@UI.Importance]    : #High,
       ![@HTML5.CssDefaults]: {width: '18rem'}
-    },
-    {
-      Value                : supplier.qualificationStatus_code,
-      Label                : '{i18n>ExistingStatusShort}',
-      ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '9rem'}
     }
   ],
   // Header action: adds a product group; the result includes it at once (step A7)
@@ -198,10 +192,6 @@ annotate service.SupplierScopes with @(
     Value                    : coverageText,
     Criticality              : coverageCriticality,
     CriticalityRepresentation: #WithIcon
-  }]},
-  UI.FieldGroup #HeaderExisting: {Data: [{
-    Value: supplier.qualificationStatus_code,
-    Label: '{i18n>ExistingStatusShort}'
   }]},
   // Where the result comes from (UI-AI-08): rule, rule version, time of the data, functions
   UI.FieldGroup #Source: {
@@ -226,53 +216,50 @@ annotate service.SupplierScopes with @(
       ID           : 'HeaderCoverage',
       Target       : '@UI.FieldGroup#HeaderCoverage',
       ![@UI.Hidden]: isLookup
+    }
+  ],
+  // One section per table (D-043): product groups, requirements, those under a condition, where
+  // the result comes from, history. A look-up shows its own tables without states (D-044).
+  UI.Facets             : [
+    {
+      $Type        : 'UI.ReferenceFacet',
+      ID           : 'ProductGroups',
+      Label        : '{i18n>ProductGroups}',
+      Target       : 'productGroups/@UI.LineItem',
+      ![@UI.Hidden]: isLookup
     },
     {
       $Type        : 'UI.ReferenceFacet',
-      ID           : 'HeaderExisting',
-      Target       : '@UI.FieldGroup#HeaderExisting',
-      ![@UI.Hidden]: isLookup
-    }
-  ],
-  UI.Facets             : [
-    {
-      $Type : 'UI.ReferenceFacet',
-      ID    : 'ProductGroups',
-      Label : '{i18n>ProductGroups}',
-      Target: 'productGroups/@UI.LineItem'
+      ID           : 'LookupProductGroups',
+      Label        : '{i18n>ProductGroups}',
+      Target       : 'productGroups/@UI.LineItem#LookUp',
+      ![@UI.Hidden]: isNotLookup
     },
     {
-      $Type : 'UI.CollectionFacet',
-      ID    : 'Requirements',
-      Label : '{i18n>Requirements}',
-      Facets: [
-        {
-          $Type        : 'UI.ReferenceFacet',
-          ID           : 'RequirementTable',
-          Label        : '{i18n>Requirements}',
-          Target       : 'requirements/@UI.PresentationVariant',
-          ![@UI.Hidden]: isLookup
-        },
-        {
-          $Type        : 'UI.ReferenceFacet',
-          ID           : 'LookupTable',
-          Label        : '{i18n>Requirements}',
-          Target       : 'requirements/@UI.PresentationVariant#LookUp',
-          ![@UI.Hidden]: isNotLookup
-        },
-        {
-          // Titled by the table itself ("Applies Under a Condition"), so that the title appears once
-          $Type : 'UI.ReferenceFacet',
-          ID    : 'Conditional',
-          Target: 'conditionalRequirements/@UI.LineItem#Conditional'
-        },
-        {
-          $Type : 'UI.ReferenceFacet',
-          ID    : 'DeterminedByRule',
-          Label : '{i18n>DeterminedByRule}',
-          Target: '@UI.FieldGroup#Source'
-        }
-      ]
+      $Type        : 'UI.ReferenceFacet',
+      ID           : 'Requirements',
+      Label        : '{i18n>Requirements}',
+      Target       : 'requirements/@UI.PresentationVariant',
+      ![@UI.Hidden]: isLookup
+    },
+    {
+      $Type        : 'UI.ReferenceFacet',
+      ID           : 'LookupRequirements',
+      Label        : '{i18n>Requirements}',
+      Target       : 'requirements/@UI.PresentationVariant#LookUp',
+      ![@UI.Hidden]: isNotLookup
+    },
+    {
+      $Type : 'UI.ReferenceFacet',
+      ID    : 'Conditional',
+      Label : '{i18n>AppliesUnderCondition}',
+      Target: 'conditionalRequirements/@UI.LineItem#Conditional'
+    },
+    {
+      $Type : 'UI.ReferenceFacet',
+      ID    : 'DeterminedByRule',
+      Label : '{i18n>DeterminedByRule}',
+      Target: '@UI.FieldGroup#Source'
     },
     {
       $Type        : 'UI.ReferenceFacet',
@@ -334,6 +321,19 @@ annotate service.ScopeProductGroups with @(
       CriticalityRepresentation: #WithIcon,
       ![@UI.Importance]        : #High,
       ![@HTML5.CssDefaults]    : {width: '10rem'}
+    },
+    {
+      Value                : reasonText,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '16rem'}
+    }
+  ],
+  // Look-up without a supplier: no status, because there is nothing to compare with (step A8)
+  UI.LineItem #LookUp                                    : [
+    {
+      Value                : productGroup_code,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '16rem'}
     },
     {
       Value                : reasonText,
@@ -459,7 +459,7 @@ annotate service.ScopeRequirements with @(
     {
       Value                : slpStateText,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '11rem'}
+      ![@HTML5.CssDefaults]: {width: '12.5rem'}
     },
     {
       Value                : function_code,
@@ -587,7 +587,7 @@ annotate service.ScopeRequirements with @(
     {
       $Type        : 'UI.ReferenceFacet',
       ID           : 'Slp',
-      Label        : '{i18n>SlpStateSimulated}',
+      Label        : '{i18n>InSlp}',
       Target       : '@UI.FieldGroup#Slp',
       ![@UI.Hidden]: isLookup
     },

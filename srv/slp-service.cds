@@ -11,7 +11,9 @@ service SlpService @(path: '/odata/v4/slp') {
   @readonly
   entity SlpSuppliers      as projection on db.Suppliers {
         *,
-        questionnaires : redirected to SlpQuestionnaires
+        questionnaires : redirected to SlpQuestionnaires,
+        // The country in the language of the request ("Germany")
+        virtual null as countryName : String(60)
       };
 
   @readonly

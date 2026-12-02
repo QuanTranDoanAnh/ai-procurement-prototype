@@ -8,7 +8,8 @@ annotate service.SlpSuppliers with {
   supplierNumber      @title: '{i18n>SupplierNumber}';
   name                @title: '{i18n>SupplierName}';
   city                @title: '{i18n>City}';
-  country             @title: '{i18n>Country}';
+  country             @title: '{i18n>Country}'  @Common.Text: countryName  @Common.TextArrangement: #TextOnly;
+  countryName         @title: '{i18n>Country}'  @Core.Computed;
   qualificationStatus @title: '{i18n>ExistingStatus}'  @Common: {
     Text           : qualificationStatus.name,
     TextArrangement: #TextOnly
@@ -16,6 +17,8 @@ annotate service.SlpSuppliers with {
 };
 
 annotate service.SlpSuppliers with @(
+  Capabilities.SortRestrictions.NonSortableProperties    : [countryName],
+  Capabilities.FilterRestrictions.NonFilterableProperties: [countryName],
   UI.HeaderInfo         : {
     TypeName      : '{i18n>SlpSupplier}',
     TypeNamePlural: '{i18n>SlpSuppliers}',
@@ -120,28 +123,34 @@ annotate service.SlpQuestionnaires with @(
       Label : '{i18n>ApproveQuestionnaire}'
     },
     {
-      Value            : requirement_code,
-      ![@UI.Importance]: #High
+      Value                : requirement_code,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '18rem'}
     },
     {
-      Value            : kind_code,
-      ![@UI.Importance]: #Medium
+      Value                : kind_code,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '7rem'}
     },
     {
-      Value            : owningFunction_code,
-      ![@UI.Importance]: #Medium
+      Value                : owningFunction_code,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '9rem'}
     },
     {
-      Value            : state_code,
-      ![@UI.Importance]: #High
+      Value                : state_code,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '15rem'}
     },
     {
-      Value            : stateSince,
-      ![@UI.Importance]: #High
+      Value                : stateSince,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '8rem'}
     },
     {
-      Value            : validTo,
-      ![@UI.Importance]: #High
+      Value                : validTo,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '8rem'}
     }
   ]
 );

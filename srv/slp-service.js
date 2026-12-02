@@ -14,7 +14,14 @@ async function requirementName(code, locale) {
 
 export default class SlpService extends cds.ApplicationService {
   init() {
-    const { SlpQuestionnaires } = this.entities;
+    const { SlpSuppliers, SlpQuestionnaires } = this.entities;
+
+    this.after("READ", SlpSuppliers, async (rows, req) => {
+      for (const r of [rows].flat().filter(Boolean)) {
+        const code = r.country ?? (await cds.ql.SELECT.one.from(SlpSuppliers).columns("country").where({ supplierNumber: r.supplierNumber }))?.country;
+        r.countryName = code ? new Intl.DisplayNames([req.locale || "en"], { type: "region" }).of(code) : null;
+      }
+    });
 
     const keyOf = (req) => {
       const p = req.params.at(-1) ?? {};

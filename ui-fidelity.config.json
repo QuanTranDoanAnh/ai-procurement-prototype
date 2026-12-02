@@ -107,6 +107,72 @@
       ]
     },
     {
+      "name": "readiness-source",
+      "url": "/launchpad.html#SupplierReadiness-display&/SupplierScopes('SCP-0001')",
+      "waitFor": ".sapUxAPObjectPageLayout .sapUiMdcTable",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='SupplierReadiness--fe::FacetSection::Conditional-anchor']"
+        },
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        ".sapUxAPObjectPageLayout",
+        "[id$='fe::FacetSection::DeterminedByRule']"
+      ]
+    },
+    {
+      "name": "readiness-explanation",
+      "url": "/launchpad.html#SupplierReadiness-display&/SupplierScopes('SCP-0001')/requirements(scope_ID='SCP-0001',productGroup_code='INSTALL',requirement_code='HSEQ')?layout=EndColumnFullScreen",
+      "waitFor": "[id*='RequirementDetail'] .sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='RequirementDetail--fe::CustomSection::Explanation-anchor']"
+        },
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        "[id$='RequirementDetail--fe::CustomSection::Explanation']"
+      ]
+    },
+    {
+      "name": "readiness-expired",
+      "url": "/launchpad.html#SupplierReadiness-display&/SupplierScopes('SCP-0003')/requirements(scope_ID='SCP-0003',productGroup_code='LOGI',requirement_code='HAZMAT')",
+      "waitFor": "[id*='RequirementDetail'] .sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        ".sapFFCL",
+        "[id*='RequirementDetail'] .sapUxAPObjectPageLayout"
+      ]
+    },
+    {
+      "name": "readiness-not-checked",
+      "url": "/launchpad.html#SupplierReadiness-display&/SupplierScopes('SCP-0007')",
+      "waitFor": ".sapUxAPObjectPageLayout .sapUiMdcTable",
+      "steps": [
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        ".sapUxAPObjectPageLayout"
+      ]
+    },
+    {
       "name": "slp-supplier",
       "url": "/launchpad.html#SlpSupplier-display&/SlpSuppliers('100482')",
       "waitFor": ".sapUxAPObjectPageLayout .sapUiMdcTable",

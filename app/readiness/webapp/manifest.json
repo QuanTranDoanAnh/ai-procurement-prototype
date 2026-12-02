@@ -207,6 +207,11 @@
                   "tableSettings": {
                     "type": "ResponsiveTable"
                   }
+                },
+                "productGroups/@com.sap.vocabularies.UI.v1.LineItem#LookUp": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable"
+                  }
                 }
               }
             }
