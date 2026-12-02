@@ -11,7 +11,9 @@ service ReadinessService @(path: '/odata/v4/readiness') {
         *,
         operatingCompany.country as country,
         // "1 of 2" in the language of the request, computed when read (srv/readiness-service.js)
-        virtual null             as coverageText : String(40)
+        virtual null             as coverageText    : String(40),
+        // "On-site installation services: Gap, Steel components: Ready": one status per product group
+        virtual null             as groupStatusText : String(500)
       }
       where
         supplier.supplierNumber is not null;
@@ -30,7 +32,9 @@ service ReadinessService @(path: '/odata/v4/readiness') {
         // The warning above the content, in the language of the request (srv/readiness-service.js)
         virtual null as warningText : String(1000),
         // Reason of the status "Not checked"
-        virtual null as reasonText  : String(300)
+        virtual null as reasonText    : String(300),
+        // Functions whose rules are signed off, and those not covered yet (position C6)
+        virtual null as functionsText : String(500)
       };
 
   @readonly

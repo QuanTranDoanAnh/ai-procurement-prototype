@@ -119,6 +119,13 @@ describe("S6-03 the two lists", () => {
     assert.deepEqual(data.value.map((s) => s.ID), ["SCP-0001", "SCP-0003", "SCP-0008", "SCP-0017", "SCP-0018"]);
   });
 
+  it("names the status of each product group in words, never one status for the supplier", async () => {
+    const { data } = await GET("/odata/v4/readiness/SupplierScopes('SCP-0001')?$select=groupStatusText", anna);
+    assert.equal(data.groupStatusText, "On-site installation services: Gap, Steel components: Ready");
+    const drone = await GET("/odata/v4/readiness/SupplierScopes('SCP-0007')?$select=groupStatusText", anna);
+    assert.equal(drone.data.groupStatusText, "Drone inspection services: Not checked");
+  });
+
   it("gives the text in German", async () => {
     const { data } = await GET("/odata/v4/readiness/SupplierScopes('SCP-0001')", { ...anna, headers: { "Accept-Language": "de" } });
     assert.equal(data.coverageText, "1 von 2");

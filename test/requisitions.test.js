@@ -17,7 +17,7 @@ const status = (p) => p.then((r) => r.status, (e) => e.response?.status ?? e.sta
 const messages = (r) => JSON.parse(r.headers["sap-messages"] ?? "[]");
 
 async function read(r, i = 10, active = true, headers = {}) {
-  const { data } = await GET(`${itemUrl(r, i, active)}?$select=status_code,criticality,warningText,reasonText,ruleVersion`, as("anna", headers));
+  const { data } = await GET(`${itemUrl(r, i, active)}?$select=status_code,criticality,warningText,reasonText,ruleVersion,functionsText`, as("anna", headers));
   return data;
 }
 
@@ -31,13 +31,20 @@ describe("S6-13 the warning of the requisition", () => {
     assert.deepEqual([r.status_code, r.criticality, r.ruleVersion], ["GAP", 2, "2026-12"]);
     assert.equal(
       r.warningText,
-      "On-site installation services: 2 of 5 requirements are not covered: HSE questionnaire for work on site (Missing); OT access questionnaire (Missing). The requisition can be saved.",
+      "For On-site installation services, 2 of 5 requirements are not covered: HSE questionnaire for work on site (Missing); OT access questionnaire (Missing). The requisition can be saved.",
     );
   });
 
   it("10004512 in German", async () => {
     const r = await read("10004512", 10, true, { "Accept-Language": "de" });
-    assert.match(r.warningText, /^Montageleistungen vor Ort: 2 von 5 Anforderungen sind nicht abgedeckt: HSE-Fragebogen für Arbeiten vor Ort \(Fehlt\); Fragebogen OT-Zugang \(Fehlt\)\./);
+    assert.match(r.warningText, /^Für Montageleistungen vor Ort sind 2 von 5 Anforderungen nicht abgedeckt: HSE-Fragebogen für Arbeiten vor Ort \(Fehlt\); Fragebogen OT-Zugang \(Fehlt\)\./);
+  });
+
+  it("names the functions with signed-off rules and those not covered yet (position C6)", async () => {
+    assert.equal(
+      (await read("10004512")).functionsText,
+      "Signed-off rules of Procurement, Quality, Human Rights, HSE, OT. Not covered yet: Cyber, Data Protection.",
+    );
   });
 
   it("10004521, item 10: Ready, no warning", async () => {
@@ -73,7 +80,7 @@ describe("S6-13 the warning of the requisition", () => {
     const all = messages(saved);
     assert.ok(all.every((m) => m.numericSeverity < 4), "no message of type error");
     const warning = all.find((m) => m.numericSeverity === 3);
-    assert.match(warning?.message, /^The requisition was saved\. On-site installation services: 2 of 5 requirements are not covered/);
+    assert.match(warning?.message, /^The requisition was saved\. For On-site installation services, 2 of 5 requirements are not covered/);
     const { data } = await GET(`${itemUrl("10004512")}/history?$orderby=time desc&$select=event_code,person,detailText`, anna);
     assert.deepEqual(data.value.slice(0, 2).map((h) => h.event_code).sort(), ["SAVED", "WARNING_SHOWN"]);
     assert.equal(data.value.find((h) => h.event_code === "SAVED").person, "Anna Becker");

@@ -60,6 +60,23 @@
         ".sapUxAPObjectPageLayout",
         ".sapUxAPObjectPageLayout .sapMMsgStripWarning"
       ]
+    },
+    {
+      "name": "requisition-qualification",
+      "url": "/launchpad.html#PurchaseRequisition-manage&/PurchaseRequisitionItems(requisitionNumber='10004512',itemNumber=10,IsActiveEntity=true)",
+      "waitFor": ".sapUxAPObjectPageLayout .sapMMsgStripWarning:visible",
+      "steps": [
+        {
+          "click": "[id$='fe::FacetSection::Qualification-anchor']"
+        },
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        ".sapUxAPObjectPageLayout",
+        "[id*='QualificationResult']"
+      ]
     }
   ]
 }

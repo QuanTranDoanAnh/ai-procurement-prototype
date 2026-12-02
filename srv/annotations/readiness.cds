@@ -45,6 +45,7 @@ annotate service.SupplierScopes with {
   country             @title: '{i18n>Country}';
   createdAt           @title: '{i18n>CreatedOn}';
   coverageText        @title: '{i18n>ProductGroupsCovered}'  @Core.Computed;
+  groupStatusText     @title: '{i18n>StatusPerProductGroup}'  @Core.Computed;
   coveredCount        @title: '{i18n>ProductGroupsCovered}'  @UI.Hidden;
   groupCount          @UI.Hidden;
   coverageCriticality @UI.Hidden;
@@ -59,6 +60,15 @@ annotate service.SupplierScopes with @(
     Title         : {Value: supplier.name},
     Description   : {Value: supplier_supplierNumber}
   },
+  // Computed texts in the language of the request: not sortable, not filterable
+  Capabilities.SortRestrictions.NonSortableProperties    : [
+    coverageText,
+    groupStatusText
+  ],
+  Capabilities.FilterRestrictions.NonFilterableProperties: [
+    coverageText,
+    groupStatusText
+  ],
   UI.SelectionFields    : [
     supplier_supplierNumber,
     operatingCompany_code,
@@ -74,36 +84,35 @@ annotate service.SupplierScopes with @(
     {
       Value                : supplier_supplierNumber,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '18rem'}
-    },
-    {
-      Value                : supplier.city,
-      Label                : '{i18n>City}',
-      ![@UI.Importance]    : #Medium,
-      ![@HTML5.CssDefaults]: {width: '10rem'}
+      ![@HTML5.CssDefaults]: {width: '16rem'}
     },
     {
       Value                : operatingCompany_code,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '12rem'}
+      ![@HTML5.CssDefaults]: {width: '11rem'}
     },
     {
       Value                : country,
-      ![@UI.Importance]    : #Medium,
-      ![@HTML5.CssDefaults]: {width: '6rem'}
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '5rem'}
     },
     {
       Value                    : coverageText,
       Criticality              : coverageCriticality,
       CriticalityRepresentation: #WithIcon,
       ![@UI.Importance]        : #High,
-      ![@HTML5.CssDefaults]    : {width: '11rem'}
+      ![@HTML5.CssDefaults]    : {width: '11.5rem'}
+    },
+    {
+      Value                : groupStatusText,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '18rem'}
     },
     {
       Value                : supplier.qualificationStatus_code,
-      Label                : '{i18n>ExistingQualificationStatusShort}',
-      ![@UI.Importance]    : #Medium,
-      ![@HTML5.CssDefaults]: {width: '12rem'}
+      Label                : '{i18n>ExistingStatusShort}',
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '9rem'}
     }
   ],
   UI.FieldGroup #HeaderScope: {Data: [
@@ -117,7 +126,7 @@ annotate service.SupplierScopes with @(
   }]},
   UI.FieldGroup #HeaderExisting: {Data: [{
     Value: supplier.qualificationStatus_code,
-    Label: '{i18n>ExistingQualificationStatusShort}'
+    Label: '{i18n>ExistingStatusShort}'
   }]},
   UI.HeaderFacets       : [
     {

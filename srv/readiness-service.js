@@ -54,6 +54,18 @@ async function warningText(result, locale) {
   return text(key, locale, [group, open.length, result.requirements.length, list]);
 }
 
+/** "Signed-off rules: Procurement, Quality, … Not covered yet: Cyber, Data Protection" */
+async function functionsText(result, locale) {
+  if (!result) return null;
+  const all = await names("Functions", [...result.functionsCovered, ...result.functionsNotCovered], locale);
+  // The order of the workbook's tabs, as in demo step A2
+  const ORDER = ["PROC", "QUAL", "HR", "HSE", "OT", "CYB", "DP"];
+  const list = (codes) => [...codes].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).map((c) => all.get(c)).join(", ");
+  return result.functionsNotCovered.length
+    ? text("FUNCTIONS_PARTLY", locale, [list(result.functionsCovered), list(result.functionsNotCovered)])
+    : text("FUNCTIONS_ALL", locale, [list(result.functionsCovered)]);
+}
+
 async function reasonText(result, locale) {
   if (result?.status !== "NOT_CHECKED") return null;
   const group = (await names("ProductGroups", [result.productGroup], locale)).get(result.productGroup);
@@ -122,12 +134,25 @@ export default class ReadinessService extends cds.ApplicationService {
       }
     });
 
-    // "1 of 2"
+    // "1 of 2" and the status of each product group in words
     this.after("READ", SupplierScopes, async (rows, req) => {
-      if (!wanted(req, "coverageText")) return;
+      const wantsCoverage = wanted(req, "coverageText");
+      const wantsGroups = wanted(req, "groupStatusText");
+      if (!wantsCoverage && !wantsGroups) return;
       for (const r of [rows].flat().filter(Boolean)) {
-        const s = "coveredCount" in r && "groupCount" in r ? r : await SELECT.one.from(`${DB}.SupplierScopes`).columns("coveredCount", "groupCount").where({ ID: r.ID });
-        r.coverageText = text("COVERAGE", req.locale, [s?.coveredCount ?? 0, s?.groupCount ?? 0]);
+        if (wantsCoverage) {
+          const s = "coveredCount" in r && "groupCount" in r ? r : await SELECT.one.from(`${DB}.SupplierScopes`).columns("coveredCount", "groupCount").where({ ID: r.ID });
+          r.coverageText = text("COVERAGE", req.locale, [s?.coveredCount ?? 0, s?.groupCount ?? 0]);
+        }
+        if (wantsGroups) {
+          const groups = await SELECT.from(`${DB}.ScopeProductGroups`).where({ scope_ID: r.ID });
+          const groupNames = await names("ProductGroups", groups.map((g) => g.productGroup_code), req.locale);
+          const statusNames = await names("QualificationStatuses", groups.map((g) => g.status_code), req.locale);
+          r.groupStatusText = groups
+            .map((g) => `${groupNames.get(g.productGroup_code)}: ${statusNames.get(g.status_code) ?? "-"}`)
+            .sort()
+            .join(", ");
+        }
       }
     });
 
@@ -135,7 +160,8 @@ export default class ReadinessService extends cds.ApplicationService {
     const addItemTexts = async (rows, req) => {
       const wantsWarning = wanted(req, "warningText");
       const wantsReason = wanted(req, "reasonText");
-      if (!wantsWarning && !wantsReason) return;
+      const wantsFunctions = wanted(req, "functionsText");
+      if (!wantsWarning && !wantsReason && !wantsFunctions) return;
       const base = await ruleBase();
       for (const r of [rows].flat().filter(Boolean)) {
         const source = isDraft(r, req) ? Items.drafts : `${DB}.PurchaseRequisitionItems`;
@@ -143,6 +169,7 @@ export default class ReadinessService extends cds.ApplicationService {
         const result = await checkItem(row, { base });
         if (wantsWarning) r.warningText = await warningText(result, req.locale);
         if (wantsReason) r.reasonText = await reasonText(result, req.locale);
+        if (wantsFunctions) r.functionsText = await functionsText(result, req.locale);
       }
     };
     this.after("READ", Items, addItemTexts);

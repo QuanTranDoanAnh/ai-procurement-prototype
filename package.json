@@ -109,6 +109,9 @@
       "folders": [
         "_i18n"
       ]
+    },
+    "fiori": {
+      "draft_messages": false
     }
   },
   "workspaces": [

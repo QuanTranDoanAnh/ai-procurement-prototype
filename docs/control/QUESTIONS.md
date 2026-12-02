@@ -12,6 +12,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-002 | Decision D-003 loads SAPUI5 from the SAP content delivery network, but the UI fidelity check PF-C09 reports every script, style or font from another host as an error, and its list allowedAssetHosts is empty. How is SAPUI5 loaded? | S0 | S0-05 | answered | 2026-11-29 |
 | Q-003 | ws-ui.config.json registers the routing target RequirementResultPage for ws.orders, guardrails.json requires three targets for ws.orders, and the lint rule manifest-fe-templates then requires the target in the manifest. The target shows a readiness result, which is built in S1 (ReadinessResults is left out of S0). How does S0 pass this? | S0 | S0-04 (ESLint) | answered | 2026-11-30 |
 | Q-004 | With three columns on desktop (list, order, requirement detail), either the order column or the detail column is too narrow to look right. Which trade-off does the demo accept? | S1 | Visual review of order-requirement (S1-06 is met) | answered | 2026-11-30 |
+| Q-005 | The supplier list shows "Status per Product Group" as one text cell ("On-site installation services: Gap, Steel components: Ready") without semantic state. Keep it, drop it, or move the per-group status into slice S7? | S6 | Visual review of readiness-list (S6-03 is met) | open | 2026-12-02 |
 
 ## Q-001
 
@@ -69,3 +70,16 @@ Options:
 Recommendation: option 1. The detail is what step A4 is about, and it is complete and readable; the order stays visible as S1-06 requires. Nothing is blocked; the handover of S1 states the gap.
 
 Answer of 30 November 2026 (project owner, entered by Claude Code on the owner's instruction): option 2 (`ThreeColumnsMidExpanded`). One more attempt, limited to two changes: (a) "Open in SAP Ariba (simulated)" as a link or button in the content of the detail, not as a header action; (b) Requirement and Result with high importance in the readiness table. No custom CSS, no custom routing. Option 2 stays whatever the result; what remains is recorded under DEF-002, which the owner will defer. Done: both changes made; the result is in DEF-002.
+
+## Q-005
+
+Context: S6-03 asks for "Product groups covered" as text with semantic state ("1 of 2"). The visual review of S6, round 1, found that the same "0 of 1" is critical for a supplier with a gap and neutral for a supplier whose only product group is not checked, so only the colour tells them apart (UI design standards 6.4). Round 2 added the column "Status per Product Group" with the status words of each product group. Rounds 3 and 4 mark that the words in this column carry no semantic state: a table cell of SAP Fiori elements takes one criticality, and the cell holds several product groups.
+
+Options:
+1. Keep both columns: the count with its state, and the words without state (current).
+2. Drop the word column and show the count alone, as S6-03 and step A1 describe. The ambiguity of "0 of 1" stays until the page is opened.
+3. Show one row per scope and product group, with the status word and its semantic state per row. This changes the screen structure of SupplierList and step A1 ("1 of 2" per supplier), so it needs a decision and possibly a change of the S7 specification.
+
+Recommendation: option 1 for S6. Decide between 1 and 3 together with the readiness page of slice S7, where each product group gets its own status with semantic state.
+
+Blocked until the answer: nothing in S6.

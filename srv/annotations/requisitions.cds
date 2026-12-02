@@ -98,6 +98,7 @@ annotate service.PurchaseRequisitionItems with {
   checkedAt         @title: '{i18n>CheckedAt}'  @readonly;
   warningText       @Core.Computed  @UI.Hidden;
   reasonText        @title: '{i18n>Reason}'  @Core.Computed;
+  functionsText     @title: '{i18n>FunctionsCovered}'  @Core.Computed;
 };
 
 annotate service.PurchaseRequisitionItems with @(
@@ -120,7 +121,8 @@ annotate service.PurchaseRequisitionItems with @(
       'ruleVersion',
       'checkedAt',
       'warningText',
-      'reasonText'
+      'reasonText',
+      'functionsText'
     ],
     TargetEntities  : [
       status,
@@ -129,7 +131,7 @@ annotate service.PurchaseRequisitionItems with @(
     ]
   },
   UI.HeaderInfo        : {
-    TypeName      : '{i18n>RequisitionItem}',
+    TypeName      : '{i18n>RequisitionItemSimulated}',
     TypeNamePlural: '{i18n>RequisitionItems}',
     Title         : {Value: requisitionNumber},
     Description   : {Value: shortText}
@@ -148,10 +150,6 @@ annotate service.PurchaseRequisitionItems with @(
   UI.PresentationVariant: {
     SortOrder     : [
       {
-        Property  : createdOn,
-        Descending: true
-      },
-      {
         Property  : requisitionNumber,
         Descending: true
       },
@@ -163,7 +161,7 @@ annotate service.PurchaseRequisitionItems with @(
     {
       Value                : requisitionNumber,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '7.5rem'}
+      ![@HTML5.CssDefaults]: {width: '10.5rem'}
     },
     {
       Value                : itemNumber,
@@ -172,18 +170,18 @@ annotate service.PurchaseRequisitionItems with @(
     },
     {
       Value                : shortText,
-      ![@UI.Importance]    : #Medium,
-      ![@HTML5.CssDefaults]: {width: '12.5rem'}
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '9.5rem'}
     },
     {
       Value                : supplier_supplierNumber,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '14rem'}
+      ![@HTML5.CssDefaults]: {width: '11rem'}
     },
     {
       Value                : materialGroup_code,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '11rem'}
+      ![@HTML5.CssDefaults]: {width: '10rem'}
     },
     {
       Value                : value,
@@ -195,13 +193,13 @@ annotate service.PurchaseRequisitionItems with @(
       Criticality              : criticality,
       CriticalityRepresentation: #WithIcon,
       ![@UI.Importance]        : #High,
-      ![@HTML5.CssDefaults]    : {width: '10rem'}
+      ![@HTML5.CssDefaults]    : {width: '11.5rem'}
     },
     {
       Value                : supplier.qualificationStatus_code,
-      Label                : '{i18n>ExistingQualificationStatusShort}',
-      ![@UI.Importance]    : #Medium,
-      ![@HTML5.CssDefaults]: {width: '8rem'}
+      Label                : '{i18n>ExistingStatusShort}',
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '9rem'}
     }
   ],
   UI.FieldGroup #HeaderSupplier: {Data: [
@@ -220,7 +218,7 @@ annotate service.PurchaseRequisitionItems with @(
     },
     {
       Value: supplier.qualificationStatus_code,
-      Label: '{i18n>ExistingQualificationStatusShort}'
+      Label: '{i18n>ExistingStatusShort}'
     }
   ]},
   UI.HeaderFacets      : [
@@ -261,10 +259,21 @@ annotate service.PurchaseRequisitionItems with @(
       ]
     },
     {
-      $Type : 'UI.ReferenceFacet',
+      $Type : 'UI.CollectionFacet',
       ID    : 'Qualification',
       Label : '{i18n>Qualification}',
-      Target: '@UI.FieldGroup#Qualification'
+      Facets: [{
+        $Type : 'UI.ReferenceFacet',
+        ID    : 'QualificationResult',
+        Label : '{i18n>DeterminedByRule}',
+        Target: '@UI.FieldGroup#Qualification'
+      },
+      {
+        $Type : 'UI.ReferenceFacet',
+        ID    : 'ExistingDisplay',
+        Label : '{i18n>ExistingDisplay}',
+        Target: '@UI.FieldGroup#ExistingDisplay'
+      }]
     },
     {
       $Type : 'UI.ReferenceFacet',
@@ -303,11 +312,15 @@ annotate service.PurchaseRequisitionItems with @(
         ![@UI.Hidden]: (reasonText is null)
       },
       {Value: ruleVersion},
-      {Value: checkedAt},
       {
-        Value: supplier.qualificationStatus_code,
-        Label: '{i18n>ExistingQualificationStatus}'
-      }
+        Value: checkedAt,
+        Label: '{i18n>SlpDataAt}'
+      },
+      {Value: functionsText}
     ]
-  }
+  },
+  UI.FieldGroup #ExistingDisplay: {Data: [{
+    Value: supplier.qualificationStatus_code,
+    Label: '{i18n>ExistingStatus}'
+  }]}
 );

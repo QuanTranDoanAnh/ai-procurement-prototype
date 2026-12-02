@@ -7,7 +7,7 @@ annotate service.Suppliers with {
   name                @title: '{i18n>SupplierName}';
   city                @title: '{i18n>City}';
   country             @title: '{i18n>Country}';
-  qualificationStatus @title: '{i18n>ExistingQualificationStatus}'  @Common: {
+  qualificationStatus @title: '{i18n>ExistingStatus}'  @Common: {
     Text           : qualificationStatus.name,
     TextArrangement: #TextOnly
   };
@@ -34,7 +34,7 @@ annotate service.ItemKinds with {
 };
 
 annotate service.SupplierStatuses with {
-  code @title: '{i18n>ExistingQualificationStatus}'  @Common.Text: name  @Common.TextArrangement: #TextOnly;
+  code @title: '{i18n>ExistingStatus}'  @Common.Text: name  @Common.TextArrangement: #TextOnly;
 };
 
 annotate service.Requirements with {
@@ -78,7 +78,7 @@ annotate service.HistoryEntries with @(
     },
     {
       Value            : person,
-      ![@UI.Importance]: #Medium
+      ![@UI.Importance]: #High
     },
     {
       Value            : detailText,
