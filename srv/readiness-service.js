@@ -18,7 +18,9 @@ async function names(entity, codes, locale) {
 
 /** "EUR 50,000" in the language of the request. */
 function money(value, locale) {
-  return new Intl.NumberFormat(locale || "en", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(Number(value));
+  return new Intl.NumberFormat(locale || "en", { style: "currency", currency: "EUR", currencyDisplay: "code", maximumFractionDigits: 0 })
+    .format(Number(value))
+    .replace(/ /g, " ");
 }
 
 /** Why a requirement that needs purchase data applies, for example "the value of the item is at least EUR 50,000". */

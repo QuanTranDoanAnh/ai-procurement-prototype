@@ -53,7 +53,7 @@ describe("S6-13 the warning of the requisition", () => {
   });
 
   it("10004518: names why Quality management evidence applies", async () => {
-    assert.match((await read("10004518")).warningText, /Quality management evidence \(Missing, applies because the value of the item is €50,000 or more\)/);
+    assert.match((await read("10004518")).warningText, /Quality management evidence \(Missing, applies because the value of the item is EUR 50,000 or more\)/);
   });
 
   it("10004536: names the pending request", async () => {

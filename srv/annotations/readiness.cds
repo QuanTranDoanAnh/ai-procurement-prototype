@@ -261,9 +261,9 @@ annotate service.SupplierScopes with @(
           ![@UI.Hidden]: isNotLookup
         },
         {
+          // Titled by the table itself ("Applies Under a Condition"), so that the title appears once
           $Type : 'UI.ReferenceFacet',
           ID    : 'Conditional',
-          Label : '{i18n>AppliesUnderCondition}',
           Target: 'conditionalRequirements/@UI.LineItem#Conditional'
         },
         {
@@ -440,14 +440,14 @@ annotate service.ScopeRequirements with @(
     {
       Value                : productGroupName,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '8rem'}
+      ![@HTML5.CssDefaults]: {width: '10rem'}
     },
     {
       $Type                : 'UI.DataFieldForAnnotation',
       Target               : '@UI.FieldGroup#RequirementCell',
       Label                : '{i18n>Requirement}',
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '13rem'}
+      ![@HTML5.CssDefaults]: {width: '12rem'}
     },
     {
       Value                    : state_code,

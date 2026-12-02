@@ -189,7 +189,8 @@
               "controlConfiguration": {
                 "conditionalRequirements/@com.sap.vocabularies.UI.v1.LineItem#Conditional": {
                   "tableSettings": {
-                    "type": "ResponsiveTable"
+                    "type": "ResponsiveTable",
+                    "header": "{i18n>appliesUnderCondition}"
                   }
                 },
                 "productGroups/@com.sap.vocabularies.UI.v1.LineItem": {

@@ -277,11 +277,18 @@ Done:
 - Branch `feature/20261202_03_s7-readiness-view`, slice started.
 - Plan approved by the project owner, with the data model change (`ScopeRequirements`, `hasGroupNotCovered`, `isLookup`) and a separate `SlpService` for the simulated SAP Ariba SLP (S7-09).
 
+- Service: `ScopeRequirements` written by the store from the check (D-043); texts of source, state in SAP Ariba SLP, rule, condition, next step; explanation only for the state it was written for; actions `addProductGroup` and `checkWithoutSupplier`; look-ups left out of the list (D-044); history "check run" on a changed status and "product group added".
+- `SlpService` with `srv/sim/slp.js` and app `app/slp` with tile (D-045). Prepared explanations of DATA-SPEC 3.4, plus In progress for Nordwind HSE and Missing for Alpenblick Logistics (D-046 for the seed test).
+- Readiness page, requirement detail in the third column with the explanation section and the AI notice of `ws.reuse`; link to SAP Ariba SLP in the section "Next Step".
+- Grouped requirement rows tried three times without effect in SAP Fiori elements 1.136; product group column instead (recorded in D-043). Header action to SAP Ariba SLP moved to the overflow in the third column; replaced by a link in the form.
+- Amounts in words as "EUR 50,000" (demo script); this also changes the requisition warning of S6.
+- 155 tests. Demo steps A3 to A5, A7 and A8 run in a browser (Playwright); A6, A9, A10 checked on screen; German checked on the requirement page.
+
 In progress:
-- Service layer: requirement results, texts, actions, SAP Ariba SLP service, seed explanations.
+- Nothing.
 
 Next:
-- Annotations and `RequirementDetail`, `app/slp`, configuration, tests, `/slice-verify`.
+- `/slice-handover`.
 
-Gates: verify not run, verify:ui not run
-Open: none
+Gates: verify pass, verify:ui pass
+Open: none (DEF-002 and DEF-004 to be updated at handover)

@@ -116,7 +116,7 @@ describe("A6 a requirement that needs purchase data is listed apart (S7-08)", ()
     assert.equal(qm.requirement_code, "QMEVID");
     assert.equal(qm.productGroup_code, "STEEL");
     assert.equal(qm.sourceText, "Quality tab, row 96");
-    assert.equal(qm.conditionText, "For a purchase of €50,000 or more");
+    assert.equal(qm.conditionText, "For a purchase of EUR 50,000 or more");
     assert.equal(qm.state_code, null, "no state: it does not count for the status");
     const s = await scope("SCP-0001");
     assert.equal(s.productGroups.find((g) => g.productGroup_code === "STEEL").status_code, "READY");
