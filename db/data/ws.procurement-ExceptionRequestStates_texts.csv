@@ -1,0 +1,9 @@
+locale;code;name
+de;REQUESTED;Angefragt
+de;RETURNED;Zurückgegeben
+de;CONFIRMED;Bestätigt
+de;REJECTED;Abgelehnt
+de;DUE_FOR_REVIEW;Überprüfung fällig
+de;SUPERSEDED;Abgelöst
+de;WITHDRAWN;Zurückgezogen
+de;CLOSED;Erledigt

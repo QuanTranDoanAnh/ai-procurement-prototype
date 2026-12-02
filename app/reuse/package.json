@@ -1,6 +1,6 @@
 {
   "name": "reuse",
   "version": "0.0.1",
-  "description": "UI5 library ws.reuse: fragments shared by the apps (AI notice, cards, action confirmation). Built and served by the root project (srv/ui5-serving.js, decision D-006).",
+  "description": "UI5 library ws.reuse: fragments shared by the apps (AI notice, action confirmation). Built and served by the root project (srv/ui5-serving.js, decisions D-006 and D-039).",
   "private": true
 }

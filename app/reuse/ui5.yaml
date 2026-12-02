@@ -1,4 +1,4 @@
-# Library of fragments shared by the apps (decision D-006). Built and served by the service
+# Library of fragments shared by the apps (decisions D-006 and D-039). Built and served by the service
 # (srv/ui5-serving.js) from the pinned framework version; nothing from another host.
 specVersion: "4.0"
 metadata:

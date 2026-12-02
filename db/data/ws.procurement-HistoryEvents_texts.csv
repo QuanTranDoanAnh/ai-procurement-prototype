@@ -1,8 +1,19 @@
 locale;code;name
 de;CHECK_RUN;Prüfung durchgeführt
-de;WARNING_ISSUED;Warnung ausgegeben
-de;EXPLANATION_GIVEN;Erklärung gegeben
-de;EXCEPTION_REQUESTED;Ausnahme angefordert
-de;ORDER_SAVED;Bestellung gesichert
-de;EXCEPTION_CONFIRMED;Ausnahme bestätigt
-de;EXCEPTION_REJECTED;Ausnahme abgelehnt
+de;WARNING_SHOWN;Warnung angezeigt
+de;JUSTIFICATION_RECORDED;Begründung erfasst
+de;SAVED;Gesichert
+de;PRODUCT_GROUP_ADDED;Warengruppe hinzugefügt
+de;REQUESTED;Ausnahme angefragt
+de;RETURNED;Mit Rückfrage zurückgegeben
+de;ANSWERED;Rückfrage beantwortet
+de;CONFIRMED;Ausnahme bestätigt
+de;REJECTED;Ausnahme abgelehnt
+de;WITHDRAWN;Anfrage zurückgezogen
+de;CLOSED;Als erledigt geschlossen
+de;SUPERSEDED;Abgelöst
+de;DUE_FOR_REVIEW;Überprüfung fällig
+de;IMPORTED;Importiert
+de;TAB_SIGNED_OFF;Registerblatt freigegeben
+de;PROPOSAL_DECIDED;Vorschlag entschieden
+de;ACTIVATED;Aktiviert

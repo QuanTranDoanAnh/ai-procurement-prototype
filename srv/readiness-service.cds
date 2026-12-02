@@ -1,97 +1,97 @@
 using {ws.procurement as db} from '../db/schema';
 
-/** WP1: purchase orders and their qualification readiness */
+/** WP1: suppliers and their readiness, requisitions (PROTOTYPE-ARCHITECTURE.md, section 1) */
 @requires: 'authenticated-user'
 service ReadinessService @(path: '/odata/v4/readiness') {
 
-  // Orders are edited, never created or deleted (review of S0)
+  // The readiness view lists the scopes with a supplier. How a look-up without a supplier opens the
+  // same page is decided in slice S7. Every result field is written by srv/readiness/store.js (D-034).
+  @readonly
+  entity SupplierScopes            as projection on db.SupplierScopes {
+        *,
+        operatingCompany.country as country,
+        // "1 of 2" in the language of the request, computed when read (srv/readiness-service.js)
+        virtual null             as coverageText : String(40)
+      }
+      where
+        supplier.supplierNumber is not null;
+
+  @readonly
+  entity ScopeProductGroups        as projection on db.ScopeProductGroups;
+
+  // Requisition items are changed, never created or deleted (D-041)
   @odata.draft.enabled
   @Capabilities: {
     InsertRestrictions.Insertable: false,
     DeleteRestrictions.Deletable : false
   }
-  entity PurchaseOrders         as projection on db.PurchaseOrders {
+  entity PurchaseRequisitionItems  as projection on db.PurchaseRequisitionItems {
         *,
-        // Texts in the language of the request, computed when read (srv/readiness-service.js)
-        virtual null as readinessText : String(40),
-        virtual null as warningText   : String(600),
-        virtual null as noRulesText   : String(300)
-      };
-
-  // Only the product group of an item can be changed; items are not added or removed
-  @Capabilities: {
-    InsertRestrictions.Insertable: false,
-    DeleteRestrictions.Deletable : false
-  }
-  entity PurchaseOrderItems     as projection on db.PurchaseOrderItems;
-
-  // Written by the service from the readiness check only
-  @readonly
-  entity ReadinessResults       as projection on db.ReadinessResults {
-        *,
-        virtual null as stateText     : String(120),
-        // "Exception requested, 1 Dec 2026, 10:32": state with the time of the request or decision
-        virtual null as exceptionText : String(120)
-      } actions {
-        /** Says what the real solution would open in SAP Ariba; changes nothing (simulated) */
-        action openInAriba();
+        // The warning above the content, in the language of the request (srv/readiness-service.js)
+        virtual null as warningText : String(1000),
+        // Reason of the status "Not checked"
+        virtual null as reasonText  : String(300)
       };
 
   @readonly
-  entity ReadinessStatuses      as projection on db.ReadinessStatuses;
+  entity RequisitionJustifications as projection on db.RequisitionJustifications;
 
   @readonly
-  entity ReadinessResultTypes   as projection on db.ReadinessResultTypes;
-
-  @readonly
-  entity ExceptionStates        as projection on db.ExceptionStates;
-
-  @readonly
-  entity SlpStates              as projection on db.SlpStates;
-
-  @readonly
-  entity SupplierStatuses       as projection on db.SupplierStatuses;
-
-  @readonly
-  entity HistoryEvents          as projection on db.HistoryEvents;
-
-  @readonly
-  entity Suppliers              as projection on db.Suppliers;
-
-  @readonly
-  entity SupplierQualifications as projection on db.SupplierQualifications;
-
-  @readonly
-  entity SupplierProductGroups  as projection on db.SupplierProductGroups;
-
-  @readonly
-  entity ExceptionRequests      as projection on db.ExceptionRequests;
-
-  @readonly
-  entity HistoryEntries         as projection on db.HistoryEntries {
+  entity HistoryEntries            as projection on db.HistoryEntries {
         *,
-        // The detail in the language of the request, for example "2 gaps" for a check run. Based on
-        // the stored detail rather than virtual: CAP leaves a virtual element without a value out of
-        // the response, and SAP Fiori elements then logs an error for the missing property.
-        // srv/readiness-service.js replaces the value when it is read.
-        detail as detailText : String(200)
+        // The detail in the language of the request. Based on the stored detail rather than
+        // virtual: CAP leaves a virtual element without a value out of the response.
+        detail as detailText : String(500)
       };
 
-  // Rules are read-only (architecture section 4.1)
+  // Master data, SAP Ariba SLP (simulated) and the register: read only (architecture section 4.1)
   @readonly
-  entity Requirements           as projection on db.Requirements;
+  entity Suppliers                 as projection on db.Suppliers;
 
   @readonly
-  entity RuleVersions           as projection on db.RuleVersions;
+  entity SupplierQuestionnaires    as projection on db.SupplierQuestionnaires;
 
   @readonly
-  entity QualificationRules     as projection on db.QualificationRules;
+  entity ExceptionRequests         as projection on db.ExceptionRequests;
 
   @readonly
-  entity ProductGroups          as projection on db.ProductGroups;
+  entity Requirements              as projection on db.Requirements;
 
   @readonly
-  entity Functions              as projection on db.Functions;
+  entity RuleVersions              as projection on db.RuleVersions;
+
+  @readonly
+  entity QualificationRules        as projection on db.QualificationRules;
+
+  @readonly
+  entity ProductGroups             as projection on db.ProductGroups;
+
+  @readonly
+  entity Functions                 as projection on db.Functions;
+
+  @readonly
+  entity OperatingCompanies        as projection on db.OperatingCompanies;
+
+  @readonly
+  entity QualificationStatuses     as projection on db.QualificationStatuses;
+
+  @readonly
+  entity RequirementStates         as projection on db.RequirementStates;
+
+  @readonly
+  entity QuestionnaireStates       as projection on db.QuestionnaireStates;
+
+  @readonly
+  entity SupplierStatuses          as projection on db.SupplierStatuses;
+
+  @readonly
+  entity ExceptionRequestStates    as projection on db.ExceptionRequestStates;
+
+  @readonly
+  entity ItemKinds                 as projection on db.ItemKinds;
+
+  @readonly
+  entity HistoryEvents             as projection on db.HistoryEvents;
 
   /** The signed-in user, for the user menu of the launchpad sandbox */
   type User {
@@ -101,32 +101,4 @@ service ReadinessService @(path: '/odata/v4/readiness') {
   }
 
   function currentUser() returns User;
-
-  // Scripted assistant of the purchase order (architecture section 5). Each user sees only the
-  // own conversation and the own prepared actions.
-  @readonly
-  @restrict: [{
-    grant: 'READ',
-    where: 'user = $user'
-  }]
-  entity AssistantMessages      as projection on db.AssistantMessages;
-
-  @readonly
-  @restrict: [{
-    grant: 'READ',
-    where: 'askedBy = $user'
-  }]
-  entity PreparedActions        as projection on db.PreparedActions;
-
-  @readonly
-  entity ExceptionValidities    as projection on db.ExceptionValidities;
-
-  /** The user's message and the assistant's answer; nothing is requested or sent */
-  action ask(order : String(10), text : String(500))                 returns many AssistantMessages;
-
-  /** Creates the exception request of a prepared action with the justification on the card */
-  action confirmAction(action : UUID, justification : String(1000)) returns many AssistantMessages;
-
-  /** Discards a prepared action; nothing is sent */
-  action cancelAction(action : UUID)                                  returns many AssistantMessages;
 }

@@ -1,0 +1,6 @@
+locale;code;name
+de;READY;Bereit
+de;EXCEPTION_CONFIRMED;Ausnahme bestätigt
+de;EXCEPTION_PENDING;Ausnahme offen
+de;GAP;Lücke
+de;NOT_CHECKED;Nicht geprüft

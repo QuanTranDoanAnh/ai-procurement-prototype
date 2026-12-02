@@ -39,7 +39,8 @@
 
   function shellConfig(t, user) {
     const applications = {
-      "PurchaseOrder-manage": application("ws.orders", "apps/orders"),
+      "SupplierReadiness-display": application("ws.readiness", "apps/readiness"),
+      "PurchaseRequisition-manage": application("ws.requisitions", "apps/requisitions"),
     };
     return {
       defaultRenderer: "fiori2",
@@ -68,13 +69,23 @@
                   isVisible: true,
                   tiles: [
                     {
-                      id: "ws_tile_orders",
+                      id: "ws_tile_readiness",
                       tileType: "sap.ushell.ui.tile.StaticTile",
                       properties: {
-                        title: t.ordersTitle,
+                        title: t.readinessTitle,
                         subtitle: t.tileSubtitle,
-                        icon: "sap-icon://sales-order",
-                        targetURL: "#PurchaseOrder-manage",
+                        icon: "sap-icon://supplier",
+                        targetURL: "#SupplierReadiness-display",
+                      },
+                    },
+                    {
+                      id: "ws_tile_requisitions",
+                      tileType: "sap.ushell.ui.tile.StaticTile",
+                      properties: {
+                        title: t.requisitionsTitle,
+                        subtitle: t.tileSubtitle,
+                        icon: "sap-icon://request",
+                        targetURL: "#PurchaseRequisition-manage",
                       },
                     },
                   ],

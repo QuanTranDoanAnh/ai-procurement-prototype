@@ -1,0 +1,8 @@
+code;name
+COMPLETE;Complete
+EXCEPTION_CONFIRMED;Exception confirmed
+IN_PROGRESS;In progress
+MISSING;Missing
+EXPIRED;Expired
+EXCEPTION_PENDING;Exception pending
+NOT_DETERMINED;Not determined

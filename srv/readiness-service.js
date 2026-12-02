@@ -1,33 +1,94 @@
 import cds from "@sap/cds";
-import { determine } from "./readiness/store.js";
-import * as assistant from "./assistant/index.js";
+import { State } from "./readiness/check.js";
+import { checkItem, determineItem, determineScopes, ruleBase } from "./readiness/store.js";
 
 const DB = "ws.procurement";
-const IN_PROGRESS = new Set(["REQUESTED", "WITH_SUPPLIER", "IN_APPROVAL"]);
-const { SELECT, INSERT } = cds.ql;
+const { SELECT, INSERT, UPDATE } = cds.ql;
 // Without a language in the request, the default texts (English) are used
 const text = (key, locale, args) => cds.i18n.messages.at(key, locale ?? "", args);
 
-/** Names of the product groups `codes` in the language `locale`, separated by commas. */
-async function groupNames(codes, locale) {
-  if (!codes.length) return "";
-  const rows = await SELECT.from(`${DB}.ProductGroups`).where({ code: { in: codes } });
-  const texts = await SELECT.from(`${DB}.ProductGroups.texts`).where({ code: { in: codes }, locale });
-  const name = (code) => texts.find((t) => t.code === code)?.name ?? rows.find((r) => r.code === code)?.name ?? code;
-  return codes.map(name).join(", ");
+/** Names of the codes `codes` of a code list (or of Requirements) in the language `locale`. */
+async function names(entity, codes, locale) {
+  const wanted = [...new Set(codes.filter(Boolean))];
+  if (!wanted.length) return new Map();
+  const base = await SELECT.from(`${DB}.${entity}`).columns("code", "name").where({ code: { in: wanted } });
+  const local = locale ? await SELECT.from(`${DB}.${entity}.texts`).columns("code", "name").where({ code: { in: wanted }, locale }) : [];
+  return new Map(wanted.map((c) => [c, local.find((t) => t.code === c)?.name ?? base.find((b) => b.code === c)?.name ?? c]));
 }
 
-function readinessText(order, locale) {
-  if (!order.readinessStatus_code) return null;
-  if (order.readinessStatus_code === "GAPS") {
-    return order.openGapCount === 1 ? text("READINESS_ONE_GAP", locale) : text("READINESS_GAPS", locale, [order.openGapCount]);
+/** "EUR 50,000" in the language of the request. */
+function money(value, locale) {
+  return new Intl.NumberFormat(locale || "en", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(Number(value));
+}
+
+/** Why a requirement that needs purchase data applies, for example "the value of the item is at least EUR 50,000". */
+function because(req, locale) {
+  switch (req.because?.conditionType) {
+    case "valueAtLeast":
+      return text("BECAUSE_VALUE", locale, [money(req.because.conditionValue, locale)]);
+    case "serviceOnSite":
+      return text("BECAUSE_ON_SITE", locale);
+    default:
+      return null;
   }
-  return null; // Complete and Exception confirmed: the name of the code list, see the annotation Common.Text
+}
+
+/**
+ * The warning above the content of a requisition item (PO-TO-PR-CONVERSION.md, section 7): the
+ * material group, the number of requirements that apply and are not covered, and each of them
+ * with its state. Null when the status does not warn.
+ */
+async function warningText(result, locale) {
+  if (!result || !["GAP", "EXCEPTION_PENDING"].includes(result.status)) return null;
+  const open = result.requirements.filter((r) => r.state !== State.Complete && r.state !== State.ExceptionConfirmed);
+  const reqNames = await names("Requirements", open.map((r) => r.requirement), locale);
+  const stateNames = await names("RequirementStates", open.map((r) => r.state), locale);
+  const group = (await names("ProductGroups", [result.productGroup], locale)).get(result.productGroup);
+  const list = open
+    .map((r) => {
+      const details = [stateNames.get(r.state), r.request?.requestNumber, because(r, locale)].filter(Boolean).join(", ");
+      return `${reqNames.get(r.requirement)} (${details})`;
+    })
+    .join("; ");
+  const key = open.length === 1 ? "WARNING_ONE" : "WARNING_MANY";
+  return text(key, locale, [group, open.length, result.requirements.length, list]);
+}
+
+async function reasonText(result, locale) {
+  if (result?.status !== "NOT_CHECKED") return null;
+  const group = (await names("ProductGroups", [result.productGroup], locale)).get(result.productGroup);
+  return text("NOT_CHECKED_NO_RULE", locale, [group, result.ruleVersion]);
+}
+
+/** Detail of a history entry in the language of the request. */
+async function historyDetail(row, locale) {
+  if (row.detail == null) return null;
+  if (row.event_code === "CHECK_RUN") {
+    const [statuses, version] = String(row.detail).split("|");
+    const pairs = statuses.split(",").map((p) => p.split(":"));
+    if (pairs.length === 1 && pairs[0].length === 1) {
+      const status = (await names("QualificationStatuses", [pairs[0][0]], locale)).get(pairs[0][0]);
+      return text("HISTORY_CHECK_ITEM", locale, [status, version]);
+    }
+    const groups = await names("ProductGroups", pairs.map((p) => p[0]), locale);
+    const statusNames = await names("QualificationStatuses", pairs.map((p) => p[1]), locale);
+    const list = pairs.map(([g, s]) => `${groups.get(g)}: ${statusNames.get(s) ?? "-"}`).join(", ");
+    return text("HISTORY_CHECK_SCOPE", locale, [list, version]);
+  }
+  if (row.event_code === "WARNING_SHOWN") return (await names("QualificationStatuses", [row.detail], locale)).get(row.detail);
+  if (row.event_code === "TAB_SIGNED_OFF") return (await names("WorkbookTabs", [row.detail], locale)).get(row.detail);
+  if (row.event_code === "PROPOSAL_DECIDED") {
+    const [tab, rowNumber, state] = String(row.detail).split(" ");
+    const stateName = (await names("ProposalStates", [state], locale)).get(state);
+    return text("HISTORY_PROPOSAL", locale, [tab, rowNumber, stateName]);
+  }
+  return row.detail;
 }
 
 export default class ReadinessService extends cds.ApplicationService {
   init() {
-    const { PurchaseOrders, PurchaseOrderItems, ReadinessResults, HistoryEntries } = this.entities;
+    const { SupplierScopes, ScopeProductGroups, PurchaseRequisitionItems, HistoryEntries } = this.entities;
+    const Items = PurchaseRequisitionItems;
 
     // Name of the signed-in user, from the mock users in package.json (cds.requires.auth.users)
     this.on("currentUser", (req) => ({
@@ -36,211 +97,124 @@ export default class ReadinessService extends cds.ApplicationService {
       lastName: req.user.attr.lastName ?? null,
     }));
 
-    // Orders are changed, never created or deleted (review of S0)
-    this.before(["CREATE", "NEW", "DELETE", "CANCEL"], PurchaseOrders, (req) => {
-      if (req.event === "CANCEL" && req.target.isDraft) return; // discarding a draft is allowed
-      req.reject(405, text("ORDER_NOT_CREATED_OR_DELETED", req.locale));
-    });
-
-    // Texts in the language of the request. They need stored columns the request may not select,
-    // so these are read here when they are missing.
+    // Whether the request asks for a column (or for all of them)
     const wanted = (req, name) => {
       const columns = req.query?.SELECT?.columns;
       return !columns || columns.some((c) => c === "*" || c.ref?.[0] === name || c.as === name);
     };
     // A row is a draft when it says so, or when the request reads drafts and the row has no flag
     const isDraft = (row, req) => row.IsActiveEntity === false || (row.IsActiveEntity === undefined && !!req.target?.isDraft);
-    const stored = async (row, entity, key, names, req) => {
-      if (names.every((n) => n in row)) return row;
-      const source = isDraft(row, req) ? entity.drafts : entity;
-      return { ...row, ...(await SELECT.one.from(source).columns(names).where(key)) };
-    };
-    const addTexts = async (orders, req) => {
-      for (const order of [orders].flat().filter(Boolean)) {
-        if (wanted(req, "readinessText")) {
-          const o = await stored(order, PurchaseOrders, { orderNumber: order.orderNumber }, ["readinessStatus_code", "openGapCount"], req);
-          order.readinessText = readinessText(o, req.locale) ?? (await statusName(o, req.locale));
-        }
-        const wants = (name) => wanted(req, name);
-        if (wants("warningText")) order.warningText = await warningText(order, req);
-        if (wants("noRulesText")) order.noRulesText = await noRulesText(order, req);
+
+    // One source (architecture 4.1): the stored results are computed again before each read (D-034)
+    this.before("READ", [SupplierScopes, ScopeProductGroups], () => determineScopes(new Date()));
+    this.before("READ", Items, async () => {
+      const now = new Date();
+      const base = await ruleBase();
+      for (const key of await SELECT.from(`${DB}.PurchaseRequisitionItems`).columns("requisitionNumber", "itemNumber")) {
+        await determineItem(key, { now, base });
       }
-    };
-    this.after("READ", PurchaseOrders, addTexts);
-    this.after("READ", PurchaseOrders.drafts, addTexts);
+    });
+    this.before("READ", Items.drafts, async () => {
+      const now = new Date();
+      const base = await ruleBase();
+      for (const key of await SELECT.from(Items.drafts).columns("requisitionNumber", "itemNumber")) {
+        await determineItem(key, { draft: true, now, base });
+      }
+    });
 
-    const statusName = async (order, locale) => {
-      if (!order.readinessStatus_code) return null;
-      const t = await SELECT.one.from(`${DB}.ReadinessStatuses.texts`).where({ code: order.readinessStatus_code, locale });
-      const base = await SELECT.one.from(`${DB}.ReadinessStatuses`).where({ code: order.readinessStatus_code });
-      return t?.name ?? base?.name ?? null;
-    };
-
-    // The facts behind the warning are read again here, so that the text matches the stored result
-    const facts = async (order, req) => {
-      const draft = isDraft(order, req);
-      const S = this.entities;
-      const key = order.orderNumber;
-      const head = await SELECT.one.from(draft ? S.PurchaseOrders.drafts : `${DB}.PurchaseOrders`).where({ orderNumber: key });
-      if (!head) return null;
-      const items = await SELECT.from(draft ? S.PurchaseOrderItems.drafts : `${DB}.PurchaseOrderItems`)
-        .where({ order_orderNumber: key })
-        .orderBy("itemNumber");
-      const supplier = await SELECT.one.from(`${DB}.Suppliers`).where({ supplierNumber: head.supplier_supplierNumber });
-      const qualified = await SELECT.from(`${DB}.SupplierProductGroups`).where({ supplier_supplierNumber: head.supplier_supplierNumber });
-      const orderGroups = [...new Set(items.map((i) => i.productGroup_code))];
-      return { head, supplier, qualifiedGroups: qualified.map((q) => q.productGroup_code), orderGroups, locale: req.locale };
-    };
-
-    const warningText = async (order, req) => {
-      const f = await facts(order, req);
-      if (!f || f.head.readinessStatus_code !== "GAPS") return null;
-      const own = await groupNames(f.orderGroups, f.locale);
-      return f.qualifiedGroups.length
-        ? text("READINESS_WARNING", f.locale, [f.supplier?.name, await groupNames(f.qualifiedGroups, f.locale), own, f.head.requirementCount, f.head.openGapCount])
-        : text("READINESS_WARNING_NO_GROUPS", f.locale, [f.supplier?.name, own, f.head.requirementCount, f.head.openGapCount]);
-    };
-
-    const noRulesText = async (order, req) => {
-      const f = await facts(order, req);
-      if (!f) return null;
-      const rules = await SELECT.from(`${DB}.QualificationRules`)
-        .columns("productGroup_code")
-        .where({ ruleVersion_version: f.head.readinessRuleVersion });
-      const without = f.orderGroups.filter((g) => !rules.some((r) => r.productGroup_code === g));
-      return without.length ? text("READINESS_NO_RULES", f.locale, [await groupNames(without, f.locale), f.head.readinessRuleVersion]) : null;
-    };
-
-    // "With the supplier for 12 days"
-    const addStateText = async (rows, req) => {
-      if (!wanted(req, "stateText")) return;
+    // "1 of 2"
+    this.after("READ", SupplierScopes, async (rows, req) => {
+      if (!wanted(req, "coverageText")) return;
       for (const r of [rows].flat().filter(Boolean)) {
-        const key = { order_orderNumber: r.order_orderNumber, requirement_code: r.requirement_code };
-        const row = await stored(r, ReadinessResults, key, ["slpState_code", "daysInState"], req);
-        const state = await SELECT.one.from(`${DB}.SlpStates`).where({ code: row.slpState_code });
-        const local = await SELECT.one.from(`${DB}.SlpStates.texts`).where({ code: row.slpState_code, locale: req.locale });
-        const name = local?.name ?? state?.name;
-        if (!name) continue;
-        // The duration matters while a requirement is in progress (journey 1, variant "in progress")
-        if (row.daysInState == null || !IN_PROGRESS.has(row.slpState_code)) {
-          r.stateText = name;
-          continue;
-        }
-        r.stateText = row.daysInState === 1 ? text("STATE_FOR_ONE_DAY", req.locale, [name]) : text("STATE_FOR_DAYS", req.locale, [name, row.daysInState]);
+        const s = "coveredCount" in r && "groupCount" in r ? r : await SELECT.one.from(`${DB}.SupplierScopes`).columns("coveredCount", "groupCount").where({ ID: r.ID });
+        r.coverageText = text("COVERAGE", req.locale, [s?.coveredCount ?? 0, s?.groupCount ?? 0]);
       }
-    };
-    this.after("READ", ReadinessResults, addStateText);
-    this.after("READ", ReadinessResults.drafts, addStateText);
+    });
 
-    // "Exception requested, 1 Dec 2026, 10:32": the exception state with the time of the request
-    // or of the decision (step A7)
-    const addExceptionText = async (rows, req) => {
-      if (!wanted(req, "exceptionText")) return;
-      const format = new Intl.DateTimeFormat(req.locale || "en", { dateStyle: "medium", timeStyle: "short" });
+    // Warning and reason of a requisition item, from a check of its current data
+    const addItemTexts = async (rows, req) => {
+      const wantsWarning = wanted(req, "warningText");
+      const wantsReason = wanted(req, "reasonText");
+      if (!wantsWarning && !wantsReason) return;
+      const base = await ruleBase();
       for (const r of [rows].flat().filter(Boolean)) {
-        const key = { order_orderNumber: r.order_orderNumber, requirement_code: r.requirement_code };
-        const row = await stored(r, ReadinessResults, key, ["exceptionState_code", "exceptionRequest_requestNumber"], req);
-        const base = await SELECT.one.from(`${DB}.ExceptionStates`).where({ code: row.exceptionState_code });
-        const local = await SELECT.one.from(`${DB}.ExceptionStates.texts`).where({ code: row.exceptionState_code, locale: req.locale });
-        const name = local?.name ?? base?.name ?? "";
-        const request = row.exceptionRequest_requestNumber
-          ? await SELECT.one.from(`${DB}.ExceptionRequests`).where({ requestNumber: row.exceptionRequest_requestNumber })
-          : null;
-        const time = request?.decidedAt ?? request?.requestedAt;
-        // Without a request the table shows the short "None"; the detail shows "No exception requested"
-        r.exceptionText = row.exceptionState_code === "NONE" ? text("EXCEPTION_NONE_SHORT", req.locale) : time ? text("EXCEPTION_WITH_TIME", req.locale, [name, format.format(new Date(time))]) : name;
+        const source = isDraft(r, req) ? Items.drafts : `${DB}.PurchaseRequisitionItems`;
+        const row = await SELECT.one.from(source).where({ requisitionNumber: r.requisitionNumber, itemNumber: r.itemNumber });
+        const result = await checkItem(row, { base });
+        if (wantsWarning) r.warningText = await warningText(result, req.locale);
+        if (wantsReason) r.reasonText = await reasonText(result, req.locale);
       }
     };
-    this.after("READ", ReadinessResults, addExceptionText);
-    this.after("READ", ReadinessResults.drafts, addExceptionText);
+    this.after("READ", Items, addItemTexts);
+    this.after("READ", Items.drafts, addItemTexts);
 
-    // Scripted assistant (architecture section 5): ask, confirmAction, cancelAction
-    this.on("ask", (req) => assistant.ask(req.data.order, req.data.text, req.user, req.locale));
-    this.on("confirmAction", (req) =>
-      assistant.confirm(req.data.action, req.data.justification, req.user, req.locale, (code, message) => req.reject(code, message)),
-    );
-    this.on("cancelAction", (req) => assistant.cancel(req.data.action, req.user, req.locale, (code, message) => req.reject(code, message)));
-
-    // History detail: check runs store "<status> <open gaps>", warnings and saves the open gaps
     this.after("READ", HistoryEntries, async (rows, req) => {
       if (!wanted(req, "detailText")) return;
-
       for (const r of [rows].flat().filter(Boolean)) {
-        const row = await stored(r, HistoryEntries, { ID: r.ID }, ["event_code", "detail"], req);
-        if (row.detail == null) continue;
-        const [first, second] = String(row.detail).split(" ");
-        if (row.event_code === "CHECK_RUN" && second !== undefined) {
-          const o = { readinessStatus_code: first, openGapCount: Number(second) };
-          r.detailText = readinessText(o, req.locale) ?? (await statusName(o, req.locale));
-        } else if (["WARNING_ISSUED", "ORDER_SAVED"].includes(row.event_code) && /^\d+$/.test(row.detail)) {
-          r.detailText = readinessText({ readinessStatus_code: "GAPS", openGapCount: Number(row.detail) }, req.locale);
-        } else {
-          r.detailText = row.detail;
-        }
+        const row = "event_code" in r && "detail" in r ? r : await SELECT.one.from(`${DB}.HistoryEntries`).columns("event_code", "detail").where({ ID: r.ID });
+        r.detailText = await historyDetail(row, req.locale);
       }
     });
 
-    // Changing and saving an order needs the role Purchaser (architecture section 7)
-    this.before(["EDIT", "SAVE"], PurchaseOrders, (req) => {
-      if (!req.user.is("Purchaser")) req.reject(403, text("ORDER_ONLY_PURCHASER", req.locale));
+    // Requisition items are changed, never created or deleted (D-041)
+    this.before(["CREATE", "NEW", "DELETE", "CANCEL"], Items, (req) => {
+      if (req.event === "CANCEL" && req.target.isDraft) return; // discarding a draft is allowed
+      req.reject(405, text("ITEM_NOT_CREATED_OR_DELETED", req.locale));
     });
 
-    // Recalculate in the draft: when editing starts and when an item changes (rule "Recalculate")
-    this.after("EDIT", PurchaseOrders, async (result) => {
-      if (result?.orderNumber) await determine(result.orderNumber, { draft: true });
-    });
-    this.after("UPDATE", PurchaseOrderItems.drafts, async (_, req) => {
-      const orderNumber = req.data.order_orderNumber ?? req.params?.[0]?.orderNumber ?? req.params?.[0];
-      const key = typeof orderNumber === "object" ? orderNumber.orderNumber : orderNumber;
-      if (key) await determine(key, { draft: true });
+    // Changing and saving a requisition needs the role Purchaser (architecture section 7)
+    this.before(["EDIT", "SAVE"], Items, (req) => {
+      if (!req.user.is("Purchaser")) req.reject(403, text("ITEM_ONLY_PURCHASER", req.locale));
     });
 
-    // Save: never blocked (rule "Never block"); history and a warning with the open gaps
-    this.before("SAVE", PurchaseOrders, async (req) => {
-      const orderNumber = req.data.orderNumber;
-      const before = await SELECT.one.from(`${DB}.PurchaseOrders`).where({ orderNumber });
-      const summary = await determine(orderNumber, { draft: true });
-      req._readiness = { before, summary };
+    // The check runs when the item is opened for editing and when one of its inputs changes (4.3)
+    const keyOf = (req) => {
+      const p = req.params?.at(-1) ?? {};
+      return { requisitionNumber: p.requisitionNumber ?? req.data.requisitionNumber, itemNumber: Number(p.itemNumber ?? req.data.itemNumber) };
+    };
+    this.after("EDIT", Items, async (result) => {
+      if (result?.requisitionNumber) await determineItem(result, { draft: true });
     });
-    this.after("SAVE", PurchaseOrders, async (result, req) => {
-      const { before, summary } = req._readiness ?? {};
-      const orderNumber = req.data.orderNumber;
+    this.after("UPDATE", Items.drafts, async (_, req) => {
+      const key = keyOf(req);
+      if (key.requisitionNumber) await determineItem(key, { draft: true });
+    });
+
+    // Save: never refused; with a gap the save returns a warning (D-041). History of the check.
+    this.before("SAVE", Items, async (req) => {
+      const key = keyOf(req);
+      const before = await SELECT.one.from(`${DB}.PurchaseRequisitionItems`).where(key);
+      const result = await determineItem(key, { draft: true });
+      req._check = { key, before, result };
+    });
+    this.after("SAVE", Items, async (saved, req) => {
+      const { key, before, result } = req._check ?? {};
+      if (!key) return saved;
       const now = new Date();
+      const objectKey = `${key.requisitionNumber}/${key.itemNumber}`;
       const person = [req.user.attr.firstName, req.user.attr.lastName].filter(Boolean).join(" ") || req.user.id;
-      const history = [];
-      const changed = !before || before.readinessStatus_code !== summary.status || before.openGapCount !== summary.openGaps;
-      const entry = (event, detail = null, time = now) => ({
-        ID: cds.utils.uuid(), objectType: "PurchaseOrder", objectKey: orderNumber, time: time.toISOString(), person, event_code: event, detail,
+      const entry = (event, detail = null, who = person) => ({
+        ID: cds.utils.uuid(),
+        objectType: "RequisitionItem",
+        objectKey,
+        time: now.toISOString(),
+        person: who,
+        event_code: event,
+        detail,
       });
-      if (changed) {
-        history.push({ ...entry("CHECK_RUN", `${summary.status} ${summary.openGaps}`), person: "System" });
-        if (summary.warning) history.push({ ...entry("WARNING_ISSUED", `${summary.openGaps}`), person: "System" });
+      const warns = ["GAP", "EXCEPTION_PENDING"].includes(result?.status);
+      const history = [];
+      if (result && (before?.status_code !== result.status || before?.ruleVersion !== result.ruleVersion)) {
+        history.push(entry("CHECK_RUN", `${result.status}|${result.ruleVersion}`, "System"));
       }
-      history.push(entry("ORDER_SAVED", summary.warning ? `${summary.openGaps}` : null));
+      if (warns) history.push(entry("WARNING_SHOWN", result.status, "System"));
+      history.push(entry("SAVED"));
       await INSERT.into(`${DB}.HistoryEntries`).entries(history);
-      await cds.ql.UPDATE(`${DB}.PurchaseOrders`).set({ savedAt: now.toISOString() }).where({ orderNumber });
-      // With open gaps, pending requests or rejected exceptions the save names their numbers
-      const parts = [];
-      const count = (n, one, many) => (n === 1 ? text(one, req.locale) : text(many, req.locale, [n]));
-      if (summary.openGaps) parts.push(count(summary.openGaps, "SAVED_ONE_GAP_PART", "SAVED_GAPS_PART"));
-      if (summary.pendingRequests) parts.push(count(summary.pendingRequests, "SAVED_ONE_PENDING", "SAVED_PENDING"));
-      if (summary.rejectedExceptions) parts.push(count(summary.rejectedExceptions, "SAVED_ONE_REJECTED", "SAVED_REJECTED"));
-      if (parts.length) {
-        req.warn({
-          message: [text("SAVED", req.locale), ...parts, text("SAVED_NOT_BLOCKED", req.locale)].join(" "),
-          numericSeverity: 3,
-        });
+      await UPDATE(`${DB}.PurchaseRequisitionItems`).set({ savedAt: now.toISOString() }).where(key);
+      if (warns) {
+        req.warn({ message: `${text("SAVED", req.locale)} ${await warningText(result, req.locale)}`, numericSeverity: 3 });
       }
-      return result;
-    });
-
-    // Open in SAP Ariba (simulated): says what would open; changes nothing
-    this.on("openInAriba", ReadinessResults, async (req) => {
-      const key = req.params.at(-1);
-      const orderNumber = key.order_orderNumber ?? key.order?.orderNumber;
-      const order = await SELECT.one.from(`${DB}.PurchaseOrders`).where({ orderNumber });
-      const supplier = await SELECT.one.from(`${DB}.Suppliers`).where({ supplierNumber: order?.supplier_supplierNumber });
-      req.info(text("OPEN_IN_ARIBA", req.locale, [supplier?.supplierNumber, supplier?.name]));
+      return saved;
     });
 
     return super.init();

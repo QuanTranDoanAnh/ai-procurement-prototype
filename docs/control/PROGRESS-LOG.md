@@ -233,3 +233,18 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: none
+
+## 2026-12-02 S6 Re-baseline: data model, readiness check, supplier list
+
+Done:
+- Branch `feature/20261202_02_s6-rebaseline-readiness-supplier-list`, slice started.
+- Plan with the inventory of S0 to S2 presented; approved by the project owner with the proposed choices (coverage state, `EXC-1010` seeded as due for review, `ws.rules`/`ws.mailbox` config left to S10/S11, requisition page without flexible column layout, save warning kept until S9, look-up without status).
+
+In progress:
+- Service, check and seed data; then apps, launchpad and configuration.
+
+Next:
+- Tests, `npm run verify`, `npm run verify:ui`, `/slice-verify`.
+
+Gates: verify not run, verify:ui not run
+Open: none

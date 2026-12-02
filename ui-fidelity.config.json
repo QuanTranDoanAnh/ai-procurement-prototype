@@ -27,14 +27,16 @@
   ],
   "users": {
     "anna": "",
+    "ben": "",
     "jonas": "",
+    "katrin": "",
     "miriam": ""
   },
   "defaultUser": "anna",
   "screens": [
     {
-      "name": "orders-list",
-      "url": "/launchpad.html#PurchaseOrder-manage",
+      "name": "readiness-list",
+      "url": "/launchpad.html#SupplierReadiness-display",
       "waitFor": ".sapUiMdcTable",
       "expect": [
         ".sapFDynamicPage",
@@ -42,8 +44,8 @@
       ]
     },
     {
-      "name": "orders-list-filtered",
-      "url": "/launchpad.html#PurchaseOrder-manage?readinessStatus_code=GAPS",
+      "name": "requisitions-list",
+      "url": "/launchpad.html#PurchaseRequisition-manage",
       "waitFor": ".sapUiMdcTable",
       "expect": [
         ".sapFDynamicPage",
@@ -51,171 +53,13 @@
       ]
     },
     {
-      "name": "order-readiness",
-      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018731',IsActiveEntity=true)",
-      "waitFor": ".sapUxAPObjectPageLayout",
+      "name": "requisition-warning",
+      "url": "/launchpad.html#PurchaseRequisition-manage&/PurchaseRequisitionItems(requisitionNumber='10004512',itemNumber=10,IsActiveEntity=true)",
+      "waitFor": ".sapMMsgStripWarning",
       "expect": [
         ".sapUxAPObjectPageLayout",
-        ".sapMMsgStripWarning",
-        "[id*='fe::table::readinessResults::LineItem']"
+        ".sapMMsgStripWarning"
       ]
-    },
-    {
-      "name": "order-readiness-section",
-      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018731',IsActiveEntity=true)",
-      "waitFor": "[id*='fe::table::readinessResults::LineItem']",
-      "steps": [
-        {
-          "click": "[id$='fe::FacetSection::Readiness-anchor']"
-        },
-        {
-          "wait": "[id*='fe::table::readinessResults::LineItem']"
-        },
-        {
-          "pause": 1200
-        },
-        {
-          "press": "Tab"
-        },
-        {
-          "pause": 800
-        }
-      ],
-      "expect": [
-        ".sapUxAPObjectPageLayout",
-        "[id*='fe::table::readinessResults::LineItem']"
-      ]
-    },
-    {
-      "name": "order-requirement",
-      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018731',IsActiveEntity=true)",
-      "waitFor": "[id*='fe::table::readinessResults::LineItem']",
-      "steps": [
-        {
-          "click": "[id$='fe::FacetSection::Readiness-anchor']"
-        },
-        {
-          "pause": 1500
-        },
-        {
-          "click": "[id*='fe::table::readinessResults::LineItem'] >> text=HSE questionnaire"
-        },
-        {
-          "wait": ".sapFFCLColumnEnd .sapUxAPObjectPageLayout"
-        },
-        {
-          "pause": 1500
-        }
-      ],
-      "expect": [
-        ".sapFFCLColumnMid .sapUxAPObjectPageLayout",
-        ".sapFFCLColumnEnd .sapUxAPObjectPageLayout"
-      ]
-    },
-    {
-      "name": "order-complete",
-      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018744',IsActiveEntity=true)",
-      "waitFor": ".sapUxAPObjectPageLayout",
-      "expect": [
-        ".sapUxAPObjectPageLayout",
-        "[id*='fe::table::readinessResults::LineItem']"
-      ]
-    },
-    {
-      "name": "order-complete-section",
-      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018744',IsActiveEntity=true)",
-      "waitFor": "[id*='fe::table::readinessResults::LineItem']",
-      "steps": [
-        {
-          "click": "[id$='fe::FacetSection::Readiness-anchor']"
-        },
-        {
-          "wait": "[id*='fe::table::readinessResults::LineItem']"
-        },
-        {
-          "pause": 1200
-        },
-        {
-          "press": "Tab"
-        },
-        {
-          "pause": 800
-        }
-      ],
-      "expect": [
-        ".sapUxAPObjectPageLayout",
-        "[id*='fe::table::readinessResults::LineItem']"
-      ]
-    },
-    {
-      "name": "order-assistant",
-      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018731',IsActiveEntity=true)",
-      "waitFor": "[id$='openAssistant']",
-      "steps": [
-        {
-          "click": "[id$='openAssistant']"
-        },
-        {
-          "wait": "[id$='assistantPane']"
-        },
-        {
-          "click": "[id$='quickPrompt0']"
-        },
-        {
-          "wait": "[id$='assistantPane'] .sapFCard [id$='aiNotice']"
-        },
-        {
-          "pause": 800
-        }
-      ],
-      "expect": [
-        "[id$='assistantPane']",
-        "[id$='assistantPane'] .sapFCard"
-      ],
-      "conversation": {
-        "pane": "[id$='assistantPane']",
-        "input": "[id$='promptInput']",
-        "card": ".sapFCard",
-        "notice": "[id$='aiNotice']"
-      }
-    },
-    {
-      "name": "order-action-confirmation",
-      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018731',IsActiveEntity=true)",
-      "waitFor": "[id$='openAssistant']",
-      "steps": [
-        {
-          "click": "[id$='openAssistant']"
-        },
-        {
-          "wait": "[id$='promptInput']"
-        },
-        {
-          "fill": [
-            "[id$='promptInput'] input",
-            "Prepare an exception request for the HSE questionnaire"
-          ]
-        },
-        {
-          "press": "Enter"
-        },
-        {
-          "wait": "[id$='actionConfirm']"
-        },
-        {
-          "pause": 800
-        }
-      ],
-      "expect": [
-        "[id$='assistantPane']",
-        "[id$='actionConfirm']"
-      ],
-      "conversation": {
-        "pane": "[id$='assistantPane']",
-        "input": "[id$='promptInput']",
-        "card": ".sapFCard",
-        "notice": "[id$='aiNotice']"
-      }
     }
   ]
 }

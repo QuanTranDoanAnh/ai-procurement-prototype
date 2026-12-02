@@ -5,263 +5,333 @@ using {
   sap.common.CodeList
 } from '@sap/cds/common';
 
+// Entities of PROTOTYPE-ARCHITECTURE.md sections 2.1 to 2.4 (version 3.1). Code lists carry their
+// name in English and German. No status of the readiness check is seeded: the status fields below
+// are written only by srv/readiness/store.js from srv/readiness/check.js (decision D-034).
+
 // ---------------------------------------------------------------------------
-// Code lists (name in English and German)
+// Code lists
 // ---------------------------------------------------------------------------
 
+/** Product group; also the material group of a requisition item */
 entity ProductGroups : CodeList {
-  key code : String(10);
+  key code       : String(10);
+      parent     : Association to ProductGroups;
+      /** The product group appears in the workbook; "General, 3" covers every such group (D-040) */
+      inWorkbook : Boolean default true;
 }
 
 entity Functions : CodeList {
   key code : String(10);
 }
 
-entity RequirementTypes : CodeList {
+/** Central or modular questionnaire */
+entity RequirementKinds : CodeList {
   key code : String(10);
 }
 
-/** State of a requirement in SAP Ariba SLP (simulated) */
-entity SlpStates : CodeList {
+/** State of a questionnaire in SAP Ariba SLP (simulated) */
+entity QuestionnaireStates : CodeList {
   key code : String(20);
 }
 
-/** The customer's own qualification status display, shown for contrast */
+/** The status display of the customer's IT, shown with its origin and never derived from the check */
 entity SupplierStatuses : CodeList {
   key code : String(20);
 }
 
-entity ExceptionStatuses : CodeList {
+/** Status of a product group or a requisition item: the words of the UI design standards, 6.1 */
+entity QualificationStatuses : CodeList {
   key code : String(20);
 }
 
-entity ExceptionValidities : CodeList {
+/** State of a requirement: the words of the UI design standards, 6.2 */
+entity RequirementStates : CodeList {
   key code : String(20);
+}
+
+/** State of an exception request: the words of the UI design standards, 6.3 */
+entity ExceptionRequestStates : CodeList {
+  key code : String(20);
+}
+
+entity RuleVersionStates : CodeList {
+  key code : String(20);
+}
+
+entity TabReviewStates : CodeList {
+  key code : String(20);
+}
+
+entity RuleFlags : CodeList {
+  key code : String(5);
+}
+
+entity ConditionTypes : CodeList {
+  key code : String(20);
+}
+
+entity ProposalStates : CodeList {
+  key code : String(20);
+}
+
+entity ItemKinds : CodeList {
+  key code : String(10);
+}
+
+entity DecisionCardStates : CodeList {
+  key code : String(10);
 }
 
 entity HistoryEvents : CodeList {
   key code : String(30);
 }
 
-/** Summary of the readiness of an order: Complete, Gaps, Exception confirmed */
-entity ReadinessStatuses : CodeList {
-  key code : String(20);
-}
-
-/** Result of one requirement: Met, Gap: missing, Gap: in progress, Gap: expired */
-entity ReadinessResultTypes : CodeList {
-  key code : String(20);
-}
-
-/** Exception state of one requirement: none, requested, confirmed, rejected */
-entity ExceptionStates : CodeList {
-  key code : String(20);
-}
-
 // ---------------------------------------------------------------------------
-// Shared
+// 2.1 Shared
 // ---------------------------------------------------------------------------
+
+entity OperatingCompanies : CodeList {
+  key code    : String(10);
+      country : String(2);
+}
 
 entity Suppliers {
   key supplierNumber      : String(6);
       name                : String(80);
       city                : String(40);
       country             : String(2);
+      /** Existing qualification status display of the customer's IT */
       qualificationStatus : Association to SupplierStatuses;
-      qualifications      : Composition of many SupplierQualifications
-                              on qualifications.supplier = $self;
-      productGroups       : Composition of many SupplierProductGroups
-                              on productGroups.supplier = $self;
 }
 
-/** What happened to a purchase order or a message */
+/** What happened to a scope, a request, a requisition item, a rule version or a message */
 entity HistoryEntries {
   key ID         : UUID;
       objectType : String(20) enum {
-        PurchaseOrder;
+        SupplierScope;
+        ExceptionRequest;
+        RequisitionItem;
+        RuleVersion;
         InquiryMessage;
       };
       objectKey  : String(20);
       time       : Timestamp;
       person     : String(80);
       event      : Association to HistoryEvents;
-      detail     : String(200);
+      detail     : String(500);
 }
 
 // ---------------------------------------------------------------------------
-// WP1: qualification readiness
+// 2.2 Rule base
 // ---------------------------------------------------------------------------
 
 entity Requirements {
-  key code            : String(10);
-      name            : localized String(80);
-      type            : Association to RequirementTypes;
-      owningFunction  : Association to Functions;
+  key code           : String(10);
+      name           : localized String(80);
+      kind           : Association to RequirementKinds;
+      owningFunction : Association to Functions;
 }
 
-/** One import of the rule workbook */
+/** One import of the workbook */
 entity RuleVersions {
-  key version    : Integer;
-      importedAt : Timestamp;
-      importedBy : String(80);
-      active     : Boolean;
+  key version     : String(7);
+      importedAt  : Timestamp;
+      state       : Association to RuleVersionStates;
+      activatedBy : String(80);
+      activatedAt : Timestamp;
 }
 
-/** "This product group requires this requirement" */
-entity QualificationRules {
+/** A tab of the workbook, one per function */
+entity WorkbookTabs : CodeList {
+  key code     : String(10);
+      function : Association to Functions;
+      owner    : String(80);
+}
+
+/** State of a tab in a rule version */
+entity TabReviews {
   key ruleVersion  : Association to RuleVersions;
-  key productGroup : Association to ProductGroups;
-  key requirement  : Association to Requirements;
-      workbookRow  : Integer;
+  key tab          : Association to WorkbookTabs;
+      state        : Association to TabReviewStates;
+      signedOffBy  : String(80);
+      signedOffAt  : Timestamp;
 }
 
-/** State of one requirement for one supplier in SAP Ariba SLP (simulated) */
-entity SupplierQualifications {
+/** "This product group needs this requirement" */
+entity QualificationRules {
+  key ruleVersion      : Association to RuleVersions;
+  key tab              : Association to WorkbookTabs;
+  key workbookRow      : Integer;
+      /** Empty: every product group of the workbook (D-040) */
+      productGroup     : Association to ProductGroups;
+      /** Empty: all operating companies */
+      operatingCompany : Association to OperatingCompanies;
+      /** Empty: all countries */
+      country          : String(2);
+      requirement      : Association to Requirements;
+      flag             : Association to RuleFlags;
+      conditionType    : Association to ConditionTypes;
+      conditionValue   : String(20);
+}
+
+/** What stands in for a model's proposal for a row with a comment */
+entity RuleProposals {
+  key ruleVersion            : Association to RuleVersions;
+  key tab                    : Association to WorkbookTabs;
+  key workbookRow            : Integer;
+      comment                : String(500);
+      proposedConditionType  : Association to ConditionTypes;
+      proposedConditionValue : String(20);
+      proposedText           : localized String(300);
+      state                  : Association to ProposalStates;
+      decidedBy              : String(80);
+      decidedAt              : Timestamp;
+      finalConditionType     : Association to ConditionTypes;
+      finalConditionValue    : String(20);
+}
+
+// ---------------------------------------------------------------------------
+// 2.3 Qualification
+// ---------------------------------------------------------------------------
+
+/** A supplier for an operating company, or a look-up without a supplier */
+entity SupplierScopes {
+  key ID                  : String(10);
+      supplier            : Association to Suppliers;
+      operatingCompany    : Association to OperatingCompanies;
+      createdAt           : Timestamp;
+      productGroups       : Composition of many ScopeProductGroups
+                              on productGroups.scope = $self;
+      history             : Association to many HistoryEntries
+                              on  history.objectKey  = ID
+                              and history.objectType = 'SupplierScope';
+      // Result of the check (D-034)
+      coveredCount        : Integer;
+      groupCount          : Integer;
+      coverageCriticality : Integer;
+      ruleVersion         : String(7);
+      checkedAt           : Timestamp;
+}
+
+entity ScopeProductGroups {
+  key scope        : Association to SupplierScopes;
+  key productGroup : Association to ProductGroups;
+      // Result of the check (D-034)
+      status       : Association to QualificationStatuses;
+      criticality  : Integer;
+}
+
+/** State of one questionnaire for one supplier in SAP Ariba SLP (simulated) */
+entity SupplierQuestionnaires {
   key supplier    : Association to Suppliers;
   key requirement : Association to Requirements;
-      state       : Association to SlpStates;
+      state       : Association to QuestionnaireStates;
       stateSince  : Date;
       validTo     : Date;
 }
 
-/** Product groups a supplier is qualified for in SAP Ariba SLP (simulated) */
-entity SupplierProductGroups {
-  key supplier       : Association to Suppliers;
-  key productGroup   : Association to ProductGroups;
-      qualifiedSince : Date;
-}
-
-entity PurchaseOrders {
-  key orderNumber     : String(10);
-      supplier        : Association to Suppliers;
-      purchasingGroup : String(3);
-      orderDate       : Date;
-      netValue        : Decimal(15, 2);
-      currency        : Currency;
-      createdBy       : String(80);
-      savedAt         : Timestamp;
-      /** Product group of the first item, for the list and its filter */
-      productGroup    : Association to ProductGroups;
-      items           : Composition of many PurchaseOrderItems
-                          on items.order = $self;
-      exceptions      : Association to many ExceptionRequests
-                          on exceptions.order = $self;
-      history         : Association to many HistoryEntries
-                          on  history.objectKey  = orderNumber
-                          and history.objectType = 'PurchaseOrder';
-      // Readiness: written only from the result of srv/readiness/check.js (D-022)
-      readinessResults     : Composition of many ReadinessResults
-                               on readinessResults.order = $self;
-      readinessStatus      : Association to ReadinessStatuses;
-      openGapCount         : Integer;
-      requirementCount     : Integer;
-      readinessCriticality : Integer;
-      readinessRuleVersion : Integer;
-      /** Time of the SAP Ariba SLP data the result was determined from (simulated) */
-      readinessDataAt      : Timestamp;
-}
-
-entity PurchaseOrderItems {
-  key order        : Association to PurchaseOrders;
-  key itemNumber   : Integer;
-      shortText    : String(80);
-      productGroup : Association to ProductGroups;
-      quantity     : Decimal(13, 0);
-      unit         : String(3);
-      netPrice     : Decimal(15, 2);
-}
-
-/** Result of the readiness check for one order and one requirement (D-022) */
-entity ReadinessResults {
-  key order            : Association to PurchaseOrders;
-  key requirement      : Association to Requirements;
-      productGroup     : Association to ProductGroups;
-      ruleVersion      : Integer;
-      workbookRow      : Integer;
-      slpState         : Association to SlpStates;
-      stateSince       : Date;
-      validTo          : Date;
-      daysInState      : Integer;
-      result           : Association to ReadinessResultTypes;
-      isGap            : Boolean;
-      criticality      : Integer;
-      exceptionState   : Association to ExceptionStates;
-      exceptionRequest : Association to ExceptionRequests;
-}
-
-/** Exception register */
+/** The exception register */
 entity ExceptionRequests {
-  key requestNumber      : String(8);
-      order              : Association to PurchaseOrders;
-      requirement        : Association to Requirements;
-      supplier           : Association to Suppliers;
-      productGroup       : Association to ProductGroups;
-      function           : Association to Functions;
-      requestedBy        : String(80);
-      requestedAt        : Timestamp;
-      justification      : String(1000);
-      validity           : Association to ExceptionValidities;
-      status             : Association to ExceptionStatuses;
-      decidedBy          : String(80);
-      decidedAt          : Timestamp;
-      condition          : String(500);
-      reasonOfRejection  : String(500);
+  key requestNumber    : String(8);
+      supplier         : Association to Suppliers;
+      productGroup     : Association to ProductGroups;
+      operatingCompany : Association to OperatingCompanies;
+      requirement      : Association to Requirements;
+      function         : Association to Functions;
+      requestedBy      : String(80);
+      requestedAt      : Timestamp;
+      justification    : String(1000);
+      state            : Association to ExceptionRequestStates;
+      question         : String(500);
+      answer           : String(1000);
+      decidedBy        : String(80);
+      decidedAt        : Timestamp;
+      reason           : String(500);
+      reviewDate       : Date;
+      ruleVersion      : String(7);
 }
 
-/** Conversation in the assistant pane of an order (filled from slice S2) */
-entity AssistantMessages {
-  key ID       : UUID;
-      order    : Association to PurchaseOrders;
-      user     : String(20);
-      role     : String(10) enum {
-        user;
-        assistant;
-      };
-      text     : String(2000);
-      cardType : String(10) enum {
-        none;
-        insight;
-        action;
-        result;
-        alert;
-      };
-      source   : String(200);
-      time     : Timestamp;
-      /** The prepared action an action card shows (D-026) */
-      preparedAction : Association to PreparedActions;
+/** Who decides for a function and an operating company */
+entity ApproverDirectory {
+  key function           : Association to Functions;
+  key operatingCompany   : Association to OperatingCompanies;
+      representative     : String(80);
+      /** User ID of the representative, if a mock user */
+      representativeUser : String(20);
+      deputy             : String(80);
+      deputyUser         : String(20);
 }
 
-/** An action the assistant prepared and the user has not confirmed yet (filled from slice S2) */
-entity PreparedActions {
-  key ID                : UUID;
-      actionType        : String(30) enum {
-        RequestException;
-      };
-      order             : Association to PurchaseOrders;
-      requirement       : Association to Requirements;
-      recipientFunction : Association to Functions;
-      actingPerson      : String(80);
-      /** User ID of the person who asked; only this user may confirm (D-026) */
-      askedBy           : String(20);
-      justification     : String(1000);
-      effect            : String(500);
-      state             : String(10) enum {
-        prepared;
-        confirmed;
-        cancelled;
-      };
+/** The card sent for a request (simulated) */
+entity DecisionCards {
+  key request       : Association to ExceptionRequests;
+  key recipient     : String(80);
+      recipientUser : String(20);
+      sentAt        : Timestamp;
+      delivered     : Boolean;
+      state         : Association to DecisionCardStates;
 }
 
-/** Texts that stand in for model output (filled from slice S2) */
+/** Stand-ins for model output (seeded from slices S7 and S8) */
 entity PreparedTexts {
-  key ID          : UUID;
-      kind        : String(20) enum {
+  key ID           : UUID;
+      kind         : String(20) enum {
         explanation;
         justification;
       };
-      order       : Association to PurchaseOrders;
-      requirement : Association to Requirements;
-      language    : String(2);
-      text        : String(2000);
-      writtenFor  : String(200);
+      supplier     : Association to Suppliers;
+      productGroup : Association to ProductGroups;
+      requirement  : Association to Requirements;
+      /** The requirement state the text was written for */
+      writtenFor   : Association to RequirementStates;
+      text         : localized String(2000);
+}
+
+// ---------------------------------------------------------------------------
+// 2.4 Requisition
+// ---------------------------------------------------------------------------
+
+/** One item of a purchase requisition (simulated). There is no entity for the requisition as a whole */
+entity PurchaseRequisitionItems {
+  key requisitionNumber : String(8);
+  key itemNumber        : Integer;
+      shortText         : String(80);
+      operatingCompany  : Association to OperatingCompanies;
+      supplier          : Association to Suppliers;
+      materialGroup     : Association to ProductGroups;
+      itemKind          : Association to ItemKinds;
+      performedOnSite   : Boolean default false;
+      quantity          : Decimal(13, 0);
+      unit              : String(3);
+      value             : Decimal(15, 2);
+      currency          : Currency;
+      purchasingGroup   : String(3);
+      createdBy         : String(80);
+      createdOn         : Date;
+      savedAt           : Timestamp;
+      history           : Association to many HistoryEntries
+                            on  history.objectKey  = historyKey
+                            and history.objectType = 'RequisitionItem';
+      /** "10004512/10": key of the history entries */
+      historyKey        : String(20);
+      // Result of the check (D-034); empty for an item without a supplier
+      status            : Association to QualificationStatuses;
+      criticality       : Integer;
+      ruleVersion       : String(7);
+      checkedAt         : Timestamp;
+}
+
+/** What was recorded when a requisition item continued with a gap */
+entity RequisitionJustifications {
+  key ID                : UUID;
+      requisitionNumber : String(8);
+      itemNumber        : Integer;
+      user              : String(80);
+      time              : Timestamp;
+      text              : String(1000);
+      request           : Association to ExceptionRequests;
+      status            : Association to QualificationStatuses;
+      ruleVersion       : String(7);
+      stillApplies      : Boolean default true;
 }

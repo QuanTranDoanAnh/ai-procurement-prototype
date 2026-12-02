@@ -1,6 +1,0 @@
-<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
-	<!-- A message of the user: aligned right -->
-	<HBox justifyContent="End" renderType="Bare" class="sapUiSmallMarginBottom">
-		<Text text="{msg>/text}" class="wsAssistantUserMessage" />
-	</HBox>
-</core:FragmentDefinition>

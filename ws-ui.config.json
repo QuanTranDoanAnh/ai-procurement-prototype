@@ -15,18 +15,17 @@
   "customerTheme": "customer_horizon",
   "feTemplates": {},
   "apps": {
-    "ws.orders": {
+    "ws.readiness": {
       "feTemplates": {
-        "PurchaseOrderList": "sap.fe.templates.ListReport",
-        "PurchaseOrderPage": "sap.fe.templates.ObjectPage",
-        "RequirementResultPage": "sap.fe.templates.ObjectPage"
+        "SupplierList": "sap.fe.templates.ListReport",
+        "SupplierReadiness": "sap.fe.templates.ObjectPage"
       },
       "flexibleColumnLayout": true
     },
-    "ws.inbox": {
+    "ws.requisitions": {
       "feTemplates": {
-        "ExceptionTaskList": "sap.fe.templates.ListReport",
-        "ExceptionTaskPage": "sap.fe.templates.ObjectPage"
+        "RequisitionList": "sap.fe.templates.ListReport",
+        "RequisitionPage": "sap.fe.templates.ObjectPage"
       },
       "flexibleColumnLayout": false
     },

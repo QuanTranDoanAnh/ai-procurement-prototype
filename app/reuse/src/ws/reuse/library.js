@@ -1,4 +1,4 @@
-// Library of fragments shared by the apps of the prototype (decision D-006). It defines no
+// Library of fragments shared by the apps of the prototype (decisions D-006 and D-039). It defines no
 // controls: the fragments use SAP controls only.
 sap.ui.define(["sap/ui/core/Lib"], function (Lib) {
   "use strict";
