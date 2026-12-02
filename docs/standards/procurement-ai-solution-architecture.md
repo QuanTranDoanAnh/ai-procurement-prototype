@@ -1,538 +1,646 @@
-# AI in Procurement, Supplier Lifecycle Wave: Solution Architecture
+# AI for Supplier Lifecycle Management: Solution Architecture
 
-Draft v0.3 · 29 November 2026 · Status: for review
+Draft v0.5.3 · 2 December 2026 · Status: for review
 
-This version replaces v0.2, *AI Workspace for Supplier Evaluation: Solution Architecture and Component Structure*. It follows the *Customer Intent Description* (v0.1) and version 2 of the prototype brief. Section 16 lists what was kept, deferred and removed from v0.2.
+This version replaces v0.3 and v0.4. It follows the *Customer Intent Description* (v0.3), which moved the centre of the first work package from the purchase order to the registration and qualification of a supplier. Section 18 lists what was kept and what changed.
+
+Against v0.4 two things changed: the readiness view is placed in SAP S/4HANA and not in SAP Ariba SLP, and section 12.3 describes how identity and authorisation work across Microsoft Entra ID and SAP, with what was checked in the vendors' documentation.
+
+Versions 0.5.1 to 0.5.3 are editorial updates. The screen on which a function decides in the first step is named the decision screen throughout and is listed as a component. The *User Journeys* (v0.4.2), the *UI Design Standards* (v0.3.1) and version 3 of the prototype brief now follow this design.
+
+The *Programme Roadmap* and the WBS plan still describe the earlier design. Until they are rewritten, this document, the intent description, the user journeys and the UI design standards lead.
 
 ## 1. Summary
 
-The customer wants two things first: that gaps in a supplier's qualification are visible when a purchase is decided, and that buyers no longer answer routine supplier questions by hand. The architecture serves these with two small services that work inside the systems the customer already uses.
+The customer wants three things in supplier lifecycle management. When a supplier is qualified, the purchaser applies every requirement that the customer's own rules demand, or records that the responsible function agreed to an exception. Buyers no longer answer routine supplier questions by hand. Supplier performance gets an agreed process before any tool.
 
-- **Qualification readiness (WP1).** A thin service on SAP Business Technology Platform (SAP BTP) holds the customer's qualification rules, compares what a purchase requires with what the supplier holds in SAP Ariba Supplier Lifecycle and Performance (SLP), and gives the result to SAP S/4HANA. The purchaser sees a warning in the purchase order, can continue, and can request an exception that the responsible function confirms in a recorded step.
-- **Supplier inquiry (WP2).** An agent in the customer's Microsoft 365 tenant is triggered by a supplier's e-mail, classifies it, reads attachments, finds the answer in approved knowledge and prepares a draft reply. A buyer approves and sends it, or routes the inquiry.
-- **Supplier performance (WP3).** Advisory work only in this wave. No component is built.
+The architecture serves the first two with two assistants that appear inside the tools people already use, on one shared platform:
 
-Five points characterise the design:
+- **Supplier Onboarding and Qualification Assistant (WP1).** One core service on SAP Business Technology Platform (SAP BTP) holds the customer's qualification rules in a normalised, signed-off form. It determines what a supplier needs, compares that with SAP Ariba Supplier Lifecycle and Performance (SLP), and keeps the register of exceptions. The purchaser meets it in two places, both in SAP S/4HANA: a readiness view for the supplier that is being qualified (journey A), and a warning at the purchase requisition (journey B). The six functions decide exceptions on a card in Teams or Outlook.
+- **Supplier Inquiry Pre-Filter and Auto-Response Assistant (WP2).** An agent in the customer's Microsoft 365 tenant classifies a supplier's e-mail, reads its attachments, finds the answer in approved knowledge and prepares a draft in Outlook. The buyer approves and sends it, or routes the inquiry.
+- **AI-driven Supplier Performance Assessment (WP3).** Advisory work only. No component is built.
 
-- **Rules decide, AI assists.** The readiness result comes from rules. A language model explains results, classifies messages and drafts text. It never produces a result that a control depends on.
-- **Warn, do not block.** No transaction is stopped. If the readiness service cannot be reached, the order is saved and the purchaser is told that the check did not run.
-- **No new workplace.** The purchaser stays in the purchase order, the buyer in Outlook. The solution adds no review application and no second inbox for them.
-- **A person approves what leaves or changes.** An exception needs a confirmation by the function; a reply is sent by the buyer.
-- **Target architecture and first increment are separate.** This document describes the target and marks what the first increment contains. A feasibility gate with ten checks (section 14) comes before build, because several integration points are not yet confirmed.
+Six points characterise the design:
+
+- **The control sits where the decision is made.** In the qualification of the supplier and in the requisition, not in a chat.
+- **Rules decide, AI assists.** A fixed rule engine determines every result. A language model proposes rules from the workbook's comments, explains results and drafts text. A person approves each proposed rule.
+- **No block.** Nothing stops a qualification or a requisition. If the service cannot be reached, the requisition is saved and marked as not checked.
+- **People decide.** No agent can approve an exception: the decision is not offered to agents as a tool.
+- **One interface, many channels.** Every channel calls the same service through the same gateway and receives the same structured result, with its rule version, its sources and the time of the data.
+- **Systems of record stay untouched.** The solution reads SAP Ariba SLP, SAP S/4HANA and the mailbox. It writes only exception records, justifications and its own log.
 
 ## 2. Scope
 
-### 2.1 Work packages
-
-| Work package | Content in this wave | First increment |
+| Work package | Content | First step |
 |---|---|---|
-| WP0 Foundation | SAP BTP subaccount set-up, SAP Integration Suite configuration for the SAP-side calls, sign-on, audit, monitoring, feasibility gate | Only what WP1 and WP2 need |
-| WP1 Qualification readiness | Rule store, readiness check, state reader for SAP Ariba SLP, warning in SAP S/4HANA, exception register, explanation | Two or three representative product groups, a test extract of the rule workbook, purchase order as decision point |
-| WP2 Supplier inquiry | E-mail trigger, classification, attachment reading, retrieval from approved knowledge, draft in German and English, approval, routing, log | One mailbox, topics taken from the customer's sample e-mails, no SAP lookup |
-| WP3 Supplier performance | Process, roles, indicators, data readiness, fit-gap against SAP Ariba NextGen Performance, plan | Advisory deliverables |
+| WP0 Foundation | Core service runtime, gateway, sign-on, audit log, monitoring, feasibility checks | Only what the first step of WP1 needs; the Microsoft 365 parts when WP2 or the decision card start |
+| WP1 Onboarding and qualification | Rule repository and rule engine, readiness against SAP Ariba SLP, exception register with decision by the function, readiness view (journey A), warning at the requisition (journey B) | One operating company and one category in which HSE and Quality both apply, with the cleaned and signed-off tabs of the workbook |
+| WP2 Supplier inquiry | Agent on a mailbox: recognise, read attachments, classify, retrieve, draft, route, log | One mailbox, topics from the customer's sample e-mails, German and English, no SAP data |
+| WP3 Supplier performance | Process, roles, indicators, data readiness, fit-gap to SAP Ariba NextGen Performance | Advisory only |
 
-### 2.2 Out of scope in this wave
-
-- AI scoring of onboarding questionnaires, a review workspace, replacement of approvals in SAP Ariba, a four-eyes rule on scores.
-- A hard block in any purchasing transaction.
-- Changes to the customer's own display of qualification status in SAP S/4HANA purchase requisitions. The solution complements it.
-- A performance evaluation engine, any change to SPM scorecards.
-- Automatic sending of replies to suppliers.
-- An assistant for employees who ask about a supplier's data. It remains a later shared capability (section 6.5).
-- Purchase-to-pay, invoice, source-to-contract, contract and Fieldglass use cases of the customer's wider roadmap.
+Out of scope: a hard block anywhere; reminders of expiring qualifications, which SAP Ariba SLP sends; the display of the central questionnaires in the requisition, which the customer's IT is building; scoring or approval of suppliers by AI; replies sent without a buyer; purchase-to-pay, invoice, sourcing, contract and external workforce functions.
 
 ## 3. Landscape and constraints
 
 | Area | Situation | Consequence for the design |
 |---|---|---|
-| SAP Ariba | Classic SAP Ariba with SLP: registration and qualification on questionnaires, including 20 modular questionnaires. The sourcing and contracting modules are no longer used. | SAP Ariba is the source of qualification state, read through its Open APIs. It is not where the purchasing decision is taken. |
-| Purchasing decision | Award and purchase happen in FUTURA Smart or in SAP, depending on a value threshold | The warning belongs in SAP S/4HANA at the latest, and in FUTURA Smart if that is possible |
-| Qualification rules | One Excel workbook, maintained by the SLM process owner, reviewed yearly and after structural changes | The workbook stays the rule source. The solution imports it; it does not replace it. |
-| Existing display in SAP S/4HANA | The customer's IT is testing a qualification status in purchase requisitions, for the main questionnaires | The solution adds context and coverage and reuses what exists (open point O3) |
-| Exceptions | Confirmed by e-mail today, by six functions: HSE, Human Rights, Quality, OT, Cyber, Data Protection | A register with a confirmation step replaces the e-mail |
-| Supplier inquiries | Arrive by e-mail, also through SAP Business Network, Teams and SAP support; 13,000 to 15,000 suppliers | Recognition by content. E-mail first. |
-| Knowledge | SharePoint, general Q&A material, Dr. Clara (internal procurement document agent), Ask Procurement (Copilot agent) | The inquiry agent uses approved content and must not duplicate the existing agents |
-| Supplier performance | No defined process, no structured data; SAP Ariba NextGen Performance in proof of concept; preferred supplier process in test | Nothing is built before the customer has decided process and tool |
-| FUTURA Smart | Third-party add-on on the SAP NetWeaver stack of SAP S/4HANA | Interfaces and extension options are unknown (open point O2) |
-| SAP BTP, SAP Joule, Microsoft Copilot | BTP Enterprise Agreement, Joule entitlement with AI Units, Copilot in use | Platform services and channels are available in principle; details in section 13 |
-| SAP S/4HANA deployment | Not yet confirmed: on-premise, private cloud or public cloud | Decides which enhancement technique carries the warning (section 9.2) |
-| Market | Germany | Processing of e-mail content and retention periods need the customer's data-protection review |
+| SAP Ariba | Classic SAP Ariba with SLP: registration and qualification on questionnaires, including 20 modular questionnaires. Sourcing and contracting modules are no longer used. The mandatory defaults for questionnaires are suspended | SLP is the system of record for qualification. It is read through its Open APIs. Nothing is embedded in it and nothing is written to it |
+| Qualification rules | One Excel workbook with eight tabs, owned by the SLM process owner; flags without a common definition; conditions written as prose; reported data defects | The workbook stays the master. Its content is normalised into rules and signed off per tab before it is used |
+| Exceptions | Decided by six functions (HSE, Human Rights, Quality, OT, Cyber, Data Protection), today by e-mail | A register with a recorded decision replaces the e-mail. Most of these people do not work in SAP |
+| Purchase | Requisition in SAP S/4HANA; award in FUTURA Smart or in SAP, depending on a value threshold | The second control sits at the requisition. Purchase order and FUTURA Smart are later extensions |
+| Existing display in SAP S/4HANA | The customer's IT is testing a qualification status in the requisition, for the central questionnaires | This solution adds the modular questionnaires, the differences between product groups and the exceptions (section 7.7) |
+| Supplier inquiries | By e-mail, 13,000 to 15,000 suppliers, many questions about SAP Business Network | Recognition by content; e-mail first |
+| Existing assistants | Dr. Clara for purchasers; Ask Procurement; Microsoft Copilot in use; SAP Joule entitlement reported | One place for questions, not three (section 6.4) |
+| Supplier performance | No process, no structured data; SAP Ariba NextGen Performance in proof of concept | Nothing is built |
+| FUTURA Smart | Third-party sourcing tool; interfaces unknown | Not designed |
+| SAP S/4HANA deployment | Not confirmed | Decides the enhancement technique at the requisition (section 10.2) |
+| Microsoft 365 | Information security review, identity trust to SAP and the integration pattern between Copilot and SAP are unanswered | The decision card, the one assistant and WP2 depend on these answers |
+| Market | Germany; supplier contacts, e-mail content and names of deciding persons are personal data | Data protection assessment before personal data is processed; processing in the EU |
 
 ## 4. Architecture principles
 
-The first seven are the customer's principles from the intent description. The others are technical.
-
-1. **Rules decide, AI assists.** A control result is computed by rules from versioned rule data. Model output is explanation, classification or draft, and is marked as such.
-2. **People stay accountable.** A named person confirms each exception and sends each reply.
-3. **Warn, do not block.** The solution never prevents saving. A failed check is reported, not hidden.
-4. **Work where the user already works.** Results appear in SAP S/4HANA, Outlook and, later, SAP Joule.
-5. **Proactive before reactive.** Readiness is computed when rules or qualification state change, not only when an order is saved.
-6. **Complement existing initiatives.** The customer's status display, Dr. Clara, Ask Procurement and SAP Ariba NextGen Performance are reused or left alone.
-7. **Start simple.** The first increment has no integration that the two use cases do not need.
-8. **Systems of record stay where they are.** The solution keeps dated copies for speed and evidence, never a competing master.
-9. **Every result can be reproduced.** A readiness result links to the rule version and the state it was computed from. A sent reply links to the message, the sources and the approver.
-10. **Supplier-provided content is untrusted input.** Text in e-mails, attachments and questionnaires is data. It is never treated as an instruction to an agent.
-11. **Governed integration.** Calls between the SAP BTP service and other systems pass through the customer's SAP Integration Suite.
-12. **Each use case runs on the platform where its work happens.** Readiness on the SAP side, inquiry on the Microsoft side. They are connected only when a use case needs both.
+| No. | Principle | Meaning |
+|---|---|---|
+| A1 | Controls are embedded where decisions are made | Readiness in the qualification of the supplier, warning in the requisition, draft in the mailbox. A chat cannot be the control, because a user can pass it by |
+| A2 | Rules decide, AI assists | The rule engine uses no language model. A model is used when rules are created, with a person approving, and when a result is put into words |
+| A3 | People decide | Exceptions are decided by the owning function, replies are sent by the buyer. The decision on an exception has no path that an agent can call |
+| A4 | Warn, never block | No qualification and no requisition is stopped. A check that did not run is shown as such |
+| A5 | Systems of record stay untouched | Read from SAP Ariba SLP, SAP S/4HANA and the mailbox. Write only exception records, justifications and the log. No second store of qualification status; the service may cache what it read, with the time of the data |
+| A6 | One contract, many channels | One versioned interface. Every channel receives the same structured result; no channel computes or rephrases a status |
+| A7 | No new workplace | Every screen is reached from a tool the person already uses: the SAP Fiori launchpad of SAP S/4HANA for purchasers, Teams or Outlook for the functions. No separate sign-on |
+| A8 | One place for questions | The assistants share one conversational entry. Which one is the customer's choice |
+| A9 | No duplication | No expiry reminders, no second display of the central questionnaires, no second knowledge agent beside Dr. Clara |
+| A10 | Agents are separated, the platform is shared | Each agent has its own runtime, identity and least privilege. Gateway, identity model and audit log are common |
+| A11 | Every result can be traced | Each requirement carries its rule and its row in the workbook; each result its rule version and the time of the data; each answer to a supplier its source |
+| A12 | Reuse what is licensed | SAP BTP with SAP Integration Suite, and Microsoft 365 with Copilot. No further platform |
 
 ## 5. Solution overview
 
 <!-- diagram:target-overview -->
 ```mermaid
-flowchart TB
-  PO["SAP S/4HANA purchase order: warning, readiness, exception"]
-  JO["SAP Joule: explanation (later)"]
-  CPI1["SAP Integration Suite"]
-  subgraph BTP["SAP BTP: qualification readiness service"]
-    RS["Rule store"]
-    RC["Readiness check"]
-    ER["Exception register"]
-    EX["Explanation (generative AI hub)"]
-    QS["Qualification state copy"]
-    AU["Audit store"]
-  end
-  CPI2["SAP Integration Suite"]
-  AR["SAP Ariba SLP"]
-  S4["SAP S/4HANA"]
-  FS["FUTURA Smart (open)"]
-  PO --> CPI1 --> RC
-  JO -.-> CPI1
-  RC --> CPI2
-  CPI2 --> AR
-  CPI2 --> S4
-  CPI2 -.-> FS
-  subgraph M365["Microsoft 365 tenant"]
-    IA["Supplier inquiry agent (Copilot Studio)"]
-    KN["Approved knowledge: SharePoint, Q&A"]
-    BU["Buyer in Outlook: approves, sends or routes"]
-  end
-  ML["Supplier e-mail in Outlook"] --> IA
-  IA --> KN
-  IA --> BU
-  IA -.-> CPI1
+flowchart LR
+  P["Where people work"] --> G["Gateway"] --> C["SLM core service on SAP BTP"] --> S["SAP Ariba SLP, SAP S/4HANA"]
+  A["Assistants"] --> M["MCP adapter"] --> G
 ```
 
-*Figure 1. Target architecture. Solid elements are part of the first increment. Dashed elements are later or open.*
+*Figure 1. Target architecture. Every channel reaches one core service through one gateway.*
 
-The two halves are deliberately independent in the first increment. The readiness service has no Microsoft dependency. The inquiry agent has no SAP dependency. The dashed link is the later step in which the inquiry agent looks up supplier status through the SAP side.
-
-| Layer | First increment | Target |
-|---|---|---|
-| Channels | Purchase order in SAP S/4HANA; Outlook | Plus SAP Joule for explanation in context; FUTURA Smart if it can show a warning; further inquiry channels |
-| Services | Qualification readiness service; supplier inquiry agent | Plus supplier information service for status lookups; performance components after the customer's decision |
-| Integration | SAP Integration Suite for SAP Ariba and SAP S/4HANA | Plus agent protocols (A2A, MCP) where a channel needs them |
-| Sources | SAP Ariba SLP, rule workbook, SAP S/4HANA; SharePoint knowledge | Plus FUTURA Smart, Dr. Clara, compliance data in the SAP back end |
+A purchaser, a function representative and the SLM process owner each meet the service in the tool they use. Direct channels call the service's interface through the gateway. Assistants that use a language model call the same interface through a thin adapter. The inquiry agent lives in Microsoft 365, beside the mailbox it works on.
 
 ## 6. Component structure
 
-### 6.1 Channels
+### 6.1 Core service on SAP BTP
 
-| Channel | User | What it shows | Technique |
+One service, built with the SAP Cloud Application Programming Model on SAP HANA Cloud.
+
+| Component | Responsibility | First step |
+|---|---|---|
+| Rule repository | Normalised rules from the workbook: product group, operating company or procurement organisation, region or country, requirement, flag, conditions as fields, owning function, source tab and row. Versions; one active version; sign-off per tab | Yes, for the pilot tabs |
+| Rule extraction | A language model reads the comment columns and proposes structured conditions. A person accepts, corrects or rejects every proposal. Nothing becomes a rule without that step | Yes, for the pilot tabs |
+| Rule engine | Fixed evaluation. Input: supplier, product groups, operating company, country and, at the requisition, item data. Output: the required questionnaires, each with its rule | Yes |
+| Product group mapping | Maps the workbook's product groups to material groups, and a product group that is not listed to its nearest parent in the hierarchy, as a proposal to confirm | Yes, for the pilot category |
+| State reader | Reads from SAP Ariba SLP what exists for a supplier: registration, qualification, questionnaires with status and dates | Yes |
+| Readiness | Compares required with actual and with the exception register. Returns a state per requirement and an overall status | Yes |
+| Exception register | Request, routing to the function, decision, review date, history | Yes, in a minimal form (section 7.5) |
+| Explanation and drafts | Puts a result into plain language and drafts the justification of a request, from the structured result only | Yes |
+| Impact detection | When a rule version is activated, lists the qualified suppliers whose status changes | Later |
+| Knowledge search | One search over the approved knowledge, for the assistant and the inquiry agent | Later (section 8.2) |
+| Decision screen | For the function representative: one request with its rule, the state of the supplier and the justification; confirm, reject or return. Reached from the card, under the representative's own sign-on | Yes |
+| Audit log | Append-only: rule version used, result, justification, request, decision, who and when | Yes |
+| Rule review screen | For the SLM process owner and the tab owners: proposals, differences to the active version, sign-off, activation | Yes, in a minimal form |
+| Overview | Coverage per operating company and product group, exceptions per function, differences between product groups | Later |
+
+### 6.2 Where the service appears
+
+| Place | Who | What | Technique |
 |---|---|---|---|
-| Purchase order in SAP S/4HANA | Purchaser | Warning with the number of gaps; readiness details; request for an exception | Standard enhancement of purchase order processing and of the purchase order app (section 9.2) |
-| Task for the function | Representative of HSE, Human Rights, Quality, OT, Cyber or Data Protection | Exception request with context; confirm or reject with comment | To be decided: a task in the inbox the functions already use, or an approval in Teams or Outlook (open point O4) |
-| Outlook | Buyer | Draft reply, classification, sources, routing proposal | Draft in the mailbox, prepared by the inquiry agent |
-| SAP Joule (later) | Purchaser | Explanation of a gap in conversation, in the context of the order | Joule scenario that calls the readiness service |
+| Readiness view (journey A) | Purchaser | Required questionnaires with source, comparison with SAP Ariba SLP, request for an exception | An app in the SAP Fiori launchpad of SAP S/4HANA, with the launchpad's sign-on. The warning at the requisition opens the same view for its supplier and product group (section 10.2, feasibility check F11) |
+| Purchase requisition (journey B) | Purchaser | Warning without block, explanation, justification, request for an exception | Enhancement of the requisition in SAP S/4HANA that calls the service (section 10.2) |
+| Decision card | Function representative | The request with its rule and the purchaser's justification; confirm, reject or ask back | Card in Teams or actionable message in Outlook (section 10.4). In the first step the card links to the decision screen of the core service (section 12.3) |
+| Rule review | SLM process owner, tab owners | Section 6.1 | A screen of the core service |
+| Outlook | Buyer | Labelled inquiry and draft reply | Inquiry agent (section 6.3) |
+| One assistant | Purchaser, buyer | Questions; "my open items" | Section 6.4 |
 
-### 6.2 Qualification readiness service (WP1)
+### 6.3 Supplier inquiry agent in Microsoft 365
 
-One CAP application on SAP BTP, Cloud Foundry, with SAP HANA Cloud.
-
-| Component | Responsibility | Type |
-|---|---|---|
-| Rule store | Holds imported versions of the rule workbook: for each product group, region and business context, the required questionnaires and qualifications and the function that owns each | Data, versioned |
-| Workbook import | Validates and loads a new version of the workbook; reports differences to the active version and rows it cannot interpret; shows which results would change; activates a version only after the SLM process owner confirms | Rules |
-| Qualification state | Dated copy of each supplier's registration, qualification and questionnaire state from SAP Ariba SLP, including modular questionnaires | Data |
-| State reader | Reads SAP Ariba SLP on a schedule and on demand | Integration |
-| Readiness check | For a supplier and a purchasing context, lists required against actual and names each gap: missing, in progress, expired or denied | Rules, deterministic, tested |
-| Readiness result | Stored result per supplier and product group, recomputed when rules or state change; replicated to SAP S/4HANA | Data |
-| Exception register | Request, confirmation or rejection, condition, validity, the purchasing document it belongs to | Rules and data |
-| Explanation | Puts a result into plain language and drafts the justification of an exception request, from the result and the rule only | Language model through the generative AI hub |
-| Audit store | Every check, warning shown, request, decision and import, append-only | Data |
-| Administration screen | For the SLM process owner: rule versions, import report, readiness overview, exception list | SAP Fiori elements app |
-
-The administration screen is the only new screen, and it is for the owner of the rules, not for purchasers.
-
-### 6.3 Extension in SAP S/4HANA (WP1)
-
-| Element | Responsibility |
+| Component | Responsibility |
 |---|---|
-| Local copy of the readiness result | A small table with supplier, product group, region, result, number of gaps and time of computation, filled by replication |
-| Check at save | Reads the local copy and issues a warning message. It makes no remote call, so that saving does not depend on another system. |
-| Readiness section in the purchase order app | Shows the requirement list and the exception state by calling the readiness service when the user opens the section |
-| Exception request | Sends the request with the purchasing document as reference |
+| Trigger | Starts on a new message in the mailbox; a regular sweep catches messages that were not processed |
+| Recognition and classification | Supplier inquiry or not; topic; language; responsibility: the customer, SAP Business Network, or the supplier's own organisation |
+| Attachment reading | PDF, Word, Excel, PowerPoint |
+| Retrieval | Approved knowledge: SLM questions and answers, common SLP tickets, supplier manual, list of supplier questions |
+| Grounding rule | No approved source, no drafted answer |
+| Draft | Reply on the standard template in German or English, always with the sentence that the supplier can contact the buyer again; placed in the mailbox with a label |
+| Routing | Proposal along the chain buyer, key user of the operating company, central administration, ticket; with a summary |
+| Log | Classification, sources, draft, what the buyer did with it |
 
-Reading a local copy at save keeps the transaction fast and independent. The details are fetched only when the user asks for them.
+Built in Microsoft Copilot Studio in the customer's tenant.
 
-### 6.4 Supplier inquiry agent (WP2)
+### 6.4 One assistant for questions
 
-One agent in Microsoft Copilot Studio in the customer's tenant.
+The customer already has Dr. Clara, Ask Procurement and Microsoft Copilot, and holds an SAP Joule entitlement. A purchaser must not have to use three assistants.
 
-| Component | Responsibility | Type |
+| Option | Consequence |
+|---|---|
+| Microsoft 365 Copilot, extended with the skills "qualification", "supplier inquiry" and "my open items" | Proposed default. Close to Outlook and Teams, where the decision card and the drafts are |
+| The same skills inside Dr. Clara or Ask Procurement | If the customer wants its existing agent to be the entry |
+| SAP Joule | Only if the customer confirms the licence and makes it the standard |
+
+In every option the assistant calls the core service through the adapter and shows the returned status unchanged. The assistant is not part of the first step; the embedded controls are.
+
+### 6.5 Later components
+
+FUTURA Smart warning at the award; warning at the purchase order; impact detection; overview for the SLM process owner; write-back of an exception to SAP as evidence; one shared knowledge search; the one assistant.
+
+## 7. WP1 design
+
+### 7.1 Journey A: readiness when a supplier is qualified
+
+| Step | Who or what | Action |
 |---|---|---|
-| Trigger | Starts the agent when a message arrives in the monitored mailbox | Event trigger on the mailbox |
-| Recognition | Decides whether the message is a supplier inquiry, from its content | Language model |
-| Attachment reading | Extracts text from PDF, Word, Excel and PowerPoint attachments | Document extraction |
-| Classification | Topic, language, and responsibility: the customer, SAP Business Network, or the supplier itself | Language model with a fixed list of classes |
-| Retrieval | Finds passages in approved knowledge only | Knowledge sources of the agent |
-| Grounding rule | If no approved passage answers the question, no answer is drafted | Rule |
-| Draft | Reply on the standard template, in the language of the inquiry, with the buyer contact line | Language model |
-| Presentation | Places the draft, the classification and the sources where the buyer works | Draft in the mailbox |
-| Routing | Proposes the next resolver along the chain: buyer, key user of the operating company, central administration, IT ticket | Rule table |
-| Log | Message reference, classification, sources, draft, final text, approver, routing | List in the tenant |
+| 1 | Purchaser | Opens the readiness view in the SAP Fiori launchpad of SAP S/4HANA and gives supplier, product groups, operating company and country. The supplier is found through the core service in SAP Ariba SLP, so it does not have to exist in SAP S/4HANA yet. Before registration, product groups, operating company and country are enough to see what will be required |
+| 2 | Rule engine | Returns the required questionnaires, each with the rule and its row in the workbook |
+| 3 | State reader | Reads which questionnaires exist for the supplier in SAP Ariba SLP, with status and dates |
+| 4 | Readiness | Marks every requirement: complete, in progress, missing, expired, exception pending, exception confirmed |
+| 5 | Purchaser | For a missing requirement: sends the questionnaire in SAP Ariba SLP, as today, or requests an exception with a justification that the assistant drafts and the purchaser edits |
+| 6 | Function representative | Decides the request on the card (section 7.5) |
+| 7 | Readiness | Shows the new status. The supplier is fully covered when every requirement is complete or has a confirmed exception |
 
-The buyer approves by sending the draft from Outlook. That keeps the human step in the tool the buyer already uses and needs no approval screen.
+The service does not send questionnaires and does not change the supplier's status in SAP Ariba SLP. The purchaser still qualifies the supplier in SAP Ariba SLP and looks at readiness in SAP S/4HANA; the view therefore links to the supplier in SAP Ariba SLP.
 
-### 6.5 Deferred components
+### 7.2 Journey B: second control at the purchase requisition
 
-Designed in v0.2 and kept as candidates for later stages. None is built in this wave.
-
-| Component | Why deferred | When it returns |
+| Step | Who or what | Action |
 |---|---|---|
-| Supplier information layer: supplier identity across systems, owner per attribute, metric catalogue | Not needed by either first use case. WP1 needs only the mapping between the SAP Ariba supplier and the SAP S/4HANA supplier number. | When inquiries need supplier status, or an employee assistant is wanted |
-| Agent access layer with A2A, MCP and REST | No external agent calls the SAP side in the first increment | With SAP Joule as a channel, or with the status lookup for inquiries |
-| Action service with a catalogue of agent actions | The two actions of this wave (request exception, send reply) are part of their own flows | When further actions are requested |
-| Review workspace, scoring, case state machine | Not requested | Only if the customer asks for assisted assessment after WP3 |
-| Performance evaluation components | Process and tool decision pending | After WP3 and the decision on SAP Ariba NextGen Performance |
+| 1 | Purchaser | Creates or changes a requisition item with a supplier |
+| 2 | Enhancement | Calls the readiness interface with supplier, material group, operating company and item data. Short timeout |
+| 3 | Core service | Returns the status from its cache or computes it |
+| 4 | SAP S/4HANA | Ready or exception confirmed: no warning. Gap or exception pending: a warning that names the gaps, with the explanation |
+| 5 | Purchaser | Resolves the gap, requests an exception, or continues with a justification that is recorded |
 
-## 7. WP1 design: qualification readiness
+A requisition item without a supplier is not checked. Purchases that do not pass a requisition are not covered by this control; whether such purchases exist is open point O4 of the intent description.
 
-### 7.1 Flow
-
-| Step | What happens | Where |
-|---|---|---|
-| 1 | The SLM process owner uploads a new version of the workbook; the import validates it; the owner activates it | Administration screen |
-| 2 | The state reader refreshes the qualification state from SAP Ariba SLP | Readiness service |
-| 3 | The readiness check recomputes results for affected suppliers and product groups and replicates them | Readiness service to SAP S/4HANA |
-| 4 | A purchaser creates or changes a purchase order. On save, the local copy is read for the supplier and the product group of each item. | SAP S/4HANA |
-| 5 | If there is a gap, a warning names the number of gaps and that the order can be saved | SAP S/4HANA |
-| 6 | The purchaser opens the readiness section: required against actual, source and time, explanation | SAP S/4HANA, calling the readiness service |
-| 7 | The purchaser requests an exception for a gap; the justification is drafted and can be edited | SAP S/4HANA, calling the readiness service |
-| 8 | The function confirms or rejects, with comment and condition | Task channel |
-| 9 | The result is recorded and shown in the order | Readiness service and SAP S/4HANA |
-
-Steps 1 to 3 run ahead of any purchase. This is what makes the check proactive and keeps step 4 free of remote calls.
-
-### 7.2 Rule model
+### 7.3 Rule model and the way from workbook to rule
 
 | Element | Content |
 |---|---|
-| Rule | Product group, region, business context → required item, owning function, and whether a modular questionnaire or a qualification is meant |
-| Rule version | Workbook file, import time, activated by, valid from |
-| Purchasing context | Supplier, product group of the item, region or plant, document type and value |
-| Result per required item | Met; missing; in progress; expired; denied; covered by a confirmed exception |
-| Result per context | Complete; gaps (with number); complete with exceptions |
+| Rule | Product group; operating company or procurement organisation; region or country; requirement; flag; conditions; owning function; source tab and row; version |
+| Flag | Yes, No, No*, N/A, each with one agreed definition. No* stands for "no, unless a condition holds"; its conditions become fields |
+| Condition | A field the engine can evaluate: service or supply only; value above a threshold; combination of countries; a national rule that applies in one country |
+| Requirement | A questionnaire in SAP Ariba SLP, central or modular, with its owning function |
+| Rule version | A released, complete set of rules. One is active. A result can be reproduced by naming the version |
 
-The mapping between the product groups of the workbook and the material groups of SAP S/4HANA, and between the workbook's questionnaire names and the questionnaires in SAP Ariba SLP, is master data of the rule store. Its quality decides the quality of every result (risk R2).
+| Stage | What happens | Who |
+|---|---|---|
+| 1. Clean | Duplicates, rows without a procurement organisation and outdated tabs are corrected in the workbook | Tab owners, with support |
+| 2. Define | The meaning of each flag and of each condition type is agreed | SLM process owner |
+| 3. Extract | The workbook is imported; a language model proposes structured conditions from the comments | Core service |
+| 4. Review | Every proposal is accepted, corrected or rejected; unmapped product groups are resolved | Tab owners |
+| 5. Sign off | Each tab is signed off; the differences to the active version are shown | Tab owners, SLM process owner |
+| 6. Activate | The version becomes active as a whole | SLM process owner |
 
-### 7.3 Exception lifecycle
+Stages 1 and 2 are conditions for starting. They are work of the customer's owners, and they cannot be replaced by the import.
 
-Requested → Confirmed or Rejected. A confirmed exception has a scope (the purchasing document) and may carry a condition and an end date. Withdrawn applies when the purchaser cancels the request or the gap closes.
+### 7.4 Result and status
 
-| Rule | Behaviour |
+| State of a requirement | Meaning |
 |---|---|
-| Who confirms | A member of the function that owns the required item. The requester cannot confirm their own request. |
-| After rejection | The order can still be saved; the rejection stays visible on the order and in the record. To be confirmed by the customer (open point O4). |
-| Evidence | Request text, confirmation comment, condition, persons and times; optional attachment |
-| No silent expiry | When an exception ends or its qualification gap closes, the result is recomputed and the order shows the new state |
+| Complete | The questionnaire exists in SAP Ariba SLP, is approved and valid |
+| In progress | Sent or in approval |
+| Missing | Required and not present |
+| Expired | Was complete; validity has passed. Shown only; SAP Ariba SLP sends the reminders |
+| Exception pending | A request waits for the function |
+| Exception confirmed | The function confirmed; valid until the review date |
+| Not determined | No signed-off rule covers the product group, or the supplier could not be matched |
 
-### 7.4 Behaviour when something fails
-
-| Failure | Behaviour |
+| Overall status | Condition |
 |---|---|
-| Local copy missing or older than the agreed age | Order is saved. Message: the qualification check could not be completed; time of the last result. |
-| Readiness service not reachable when the section is opened | The section shows the last replicated result and says that details are unavailable |
-| Supplier or product group cannot be mapped | Result "not determined", shown as a warning, listed for the SLM process owner |
-| Explanation not available | Result and requirement list are shown without the explanation text |
+| Ready | Every requirement is complete |
+| Exception confirmed | Every requirement is complete or has a confirmed exception, at least one by exception |
+| Exception pending | Every requirement that is not covered has a pending request |
+| Gap | At least one requirement is not covered and has no request |
+| Not checked | The check could not run, or a requirement is not determined |
 
-### 7.5 Relation to the customer's own status display
+These words are the same in every channel.
 
-Three options, to be decided with the customer's IT (open point O3):
+### 7.5 Exception lifecycle
+
+An exception belongs to supplier, product group, operating company and requirement. It is not tied to a single purchase.
+
+| State | Entered when | Next |
+|---|---|---|
+| Requested | The purchaser confirms a request, in the readiness view or at the requisition | Confirmed, Rejected, Returned |
+| Returned | The function asks the purchaser a question | Requested again, or withdrawn |
+| Confirmed | A representative of the owning function for the operating company confirms, with a reason and a review date | Due for review, Superseded |
+| Rejected | The representative rejects, with a reason | A new request is possible |
+| Due for review | The review date is reached | Confirmed again, or ended |
+| Superseded | A new rule version changes or removes the requirement | Closed |
+
+| Rule | Reason |
+|---|---|
+| The request is routed by a directory of function and operating company | The purchaser does not choose the decider |
+| The requester cannot decide the own request | Accountability |
+| The decision can be entered only on the decision screen or, later, on the decision card, under the identity of the representative | No agent can decide |
+| Recorded: requester, justification, function, person who decided, date, decision, reason, review date | Evidence in place of e-mail |
+
+First step: request, routing, decision and record. Reminders for open requests, the list "my pending confirmations" and write-back to SAP come later.
+
+### 7.6 Behaviour when something fails
+
+| Situation | Behaviour |
+|---|---|
+| The service does not answer the requisition in time | The requisition is saved. It is marked "not checked", and the event is logged |
+| SAP Ariba SLP cannot be read | The last result is shown with the time of its data and marked as not current |
+| No signed-off rule for a product group | "Not determined", with the reason; never "ready" |
+| Supplier cannot be matched between SAP S/4HANA and SAP Ariba SLP | "Not determined"; listed for the owner of the mapping |
+| The language model is not available | The structured result is shown without the explanation |
+| The decision card cannot be delivered | The request stays "Requested" and is listed for the SLM process owner |
+
+### 7.7 Relation to the status display of the customer's IT
 
 | Option | Meaning | Assessment |
 |---|---|---|
-| Extend | The customer's field stays; the readiness section and warning are added beside it | Least dependency; recommended for the first increment |
-| Feed | The customer's field is filled from the readiness result | One source of truth; needs agreement on semantics |
-| Beside | Requisition keeps the customer's display; the purchase order gets the readiness check | Clean split by document, but two views of similar data |
+| Extend | The customer's display shows this service's result for the modular questionnaires, the product group and the exceptions | Preferred: one display in the requisition |
+| Feed | This service supplies the data, the customer's IT keeps the display | Good if the customer wants to own the screen |
+| Beside | Two displays in the requisition | Avoid |
 
-### 7.6 Where AI is used in WP1
+The split of content is the same in each option: central questionnaires from the customer's IT; modular questionnaires, differences between product groups and exceptions from this service.
 
-| Use | Input | Safeguard |
-|---|---|---|
-| Explanation of a result | The computed result and the rule text | The text may only restate the result; it is shown with the AI notice next to the rule-based table |
-| Draft of an exception justification | The gap, the order context, the purchaser's note | Editable; sent only after the purchaser confirms |
-| Help with workbook import | Rows the validator cannot interpret | Suggestion to the SLM process owner; never activated automatically |
+### 7.8 Where AI is used in WP1
 
-## 8. WP2 design: supplier inquiry
+| Use | Input | Output | Check |
+|---|---|---|---|
+| Rule extraction | Comment columns of the workbook | Proposed conditions | A tab owner approves each one |
+| Product group mapping | Product group hierarchy | Proposed parent for a product group that is not listed | A person confirms |
+| Explanation | The structured result | Plain text in German and English, from versioned templates and a model | States only what the result contains |
+| Draft of a justification | The gap and what the purchaser entered | Editable text | The purchaser edits and confirms |
+| Next action | The result | "Send questionnaire" or "request exception" | Fixed by rule from the state; the model does not choose |
+
+## 8. WP2 design
 
 ### 8.1 Flow
 
 | Step | What happens |
 |---|---|
-| 1 | A message arrives in the monitored mailbox and triggers the agent |
-| 2 | The agent decides whether it is a supplier inquiry. If not, it does nothing and records that. |
-| 3 | It reads supported attachments |
+| 1 | A message arrives in the mailbox |
+| 2 | The agent decides whether it is a supplier inquiry, by content |
+| 3 | It reads the attachments |
 | 4 | It classifies topic, language and responsibility |
-| 5 | It searches approved knowledge |
-| 6 | With an approved answer: it drafts the reply on the template. Without: it drafts a holding reply and a routing proposal with a summary. |
-| 7 | The buyer finds the draft with classification and sources, edits it, and sends it or routes the inquiry |
-| 8 | The log records the outcome |
+| 5 | It searches the approved knowledge |
+| 6 | With a source: it drafts the reply on the template and places it in the mailbox with a label. Without one: it proposes the routing and a holding reply |
+| 7 | The buyer approves, edits and sends, or routes |
+| 8 | The log records what was drafted and what the buyer did |
 
 ### 8.2 Design decisions
 
-| Topic | Decision | Reason |
-|---|---|---|
-| Platform | Microsoft Copilot Studio in the customer's tenant, with an event trigger on the mailbox | The customer asked to explore Outlook and its existing Copilot; the knowledge is in SharePoint |
-| SAP data | None in the first increment | The customer judged it too complex for the first step |
-| Sending | By the buyer, from the draft | Draft-and-approve is the accepted model |
-| Recognition | By content | Sender domains cannot be relied on |
-| Languages | German and English; reply in the language of the inquiry | Stated minimum |
-| Knowledge | Only sources the customer has approved for answers to suppliers | A wrong answer to a supplier is worse than a routed one |
-| Existing agents | Reuse of Dr. Clara's content and the boundary to Ask Procurement are settled before build | Avoids a third procurement assistant (open point O6) |
-| Mailbox | Shared or personal mailbox to be decided | Decides trigger, permissions and licensing (open point O5) |
+| Decision | Reason |
+|---|---|
+| The agent stays inside Microsoft 365 in the first step and uses SharePoint knowledge directly | The customer excluded SAP data from the first step; fewest dependencies |
+| A shared knowledge search in the core service is a later step | One index for the assistant and the agent is the target, but it adds an SAP dependency the first step does not need. This departs from the working note on the interface, which routes knowledge through the core service from the start |
+| The agent may read a supplier's readiness later, never create or decide an exception | Least privilege; open point O14 of the intent description |
+| No reply without the buyer | Draft and approve |
+| Message and attachment content is treated as untrusted | A supplier's text must not steer the agent |
 
-### 8.3 Safeguards
+### 8.3 Measures
 
-- The content of a message and its attachments is untrusted. The agent's instructions tell it to ignore instructions found there, and the agent has no tool that sends, forwards or deletes without the buyer.
-- A draft is addressed only to the original sender. The agent cannot add recipients.
-- Personal data in messages is processed in the customer's tenant under the customer's data-protection rules. The log holds references and classifications; how much message text it keeps is a customer decision.
-- The share of drafts sent unchanged, edited or discarded is measured per topic, to find weak knowledge.
+A reference set of 300 to 500 e-mails in German and English, labelled with the buyers. Targets proposed: about 90 % correct classification; every draft with the buyer contact sentence; the share of drafts sent unchanged, edited and discarded is measured per topic.
 
-### 8.4 Later steps
+## 9. One interface for all channels
 
-| Step | Adds | Needs |
-|---|---|---|
-| Supplier status in answers | Registration and qualification state, order and invoice status | The supplier information service on the SAP side, called through SAP Integration Suite with the buyer's identity |
-| Further channels | SAP Business Network messages, Teams | Access to those channels |
-| Ticket creation | Routing into the IT service tool | An interface to that tool |
-| Partial automation | Sending without approval for topics with a proven record | A customer decision based on the measured results |
+### 9.1 Endpoints
 
-## 9. Integration design
+| Purpose | Endpoint | Tool for agents | Used by |
+|---|---|---|---|
+| Required questionnaires for supplier, product group, operating company, country | `POST /v1/qualification/requirements` | `get_required_qualifications` | Readiness view, assistant |
+| Readiness: required against SAP Ariba SLP and the register | `POST /v1/qualification/readiness` | `check_supplier_readiness` | Readiness view, requisition, assistant; later the inquiry agent |
+| Create a request for an exception | `POST /v1/exceptions` | `request_exception` | Readiness view, requisition, assistant |
+| State of a request | `GET /v1/exceptions/{id}` | `get_exception_status` | All |
+| Decide a request | `POST /v1/exceptions/{id}/decision` | None | Decision screen and decision card only |
+| Open items of the user | `GET /v1/me/open-items` | `get_my_open_items` | Assistant |
+| Search approved knowledge | `POST /v1/knowledge/search` | `search_procurement_knowledge` | Later |
 
-### 9.1 SAP Ariba
+### 9.2 Result
+
+Every endpoint returns the same envelope.
+
+| Field | Purpose |
+|---|---|
+| `resultId` | Reference for audit and for comparing two answers |
+| `status`, and `state` per requirement | Fixed values of section 7.4. No channel changes them |
+| `requirements[]` with `source` | Each requirement with rule, tab and row |
+| `nextActions` | Fixed by rule from the state |
+| `ruleVersion` | The version the result was computed with |
+| `dataAsOf` | Time of the data read from SAP Ariba SLP and SAP S/4HANA |
+| `explanation` | Text in German and English, produced by the service, with the template version |
+| `scopeRestricted` | Set when the user's authorisations limited what was read |
+
+### 9.3 Rules that keep results identical
+
+| Rule | How |
+|---|---|
+| The decision is deterministic | No language model in the rule engine or in readiness |
+| Same input, same output | The service normalises product group, operating company and country codes. Channels do not |
+| One active rule version | Released as a whole. A request may name a version to reproduce a result |
+| Cache only in the service | Short-lived; cleared when the status in SAP Ariba SLP changes or a rule version is activated. Adapter and agents hold no copy |
+| Agents are bound by instruction and by schema | Answer qualification questions only from the tool; keep the status; cite rule version and source; report an error and do not guess |
+| The adapter holds no logic | One tool per endpoint, same schema; generated from the interface description |
+| The interface is versioned | Changes within a version are backward compatible; adapter and connectors are released with it |
+
+## 10. Integration design
+
+### 10.1 SAP Ariba SLP
 
 | Need | Interface | Notes |
 |---|---|---|
-| Registration and qualification status per supplier, with commodity and region | Supplier Data API with Pagination | A support note from SAP reports that the qualification details can be missing from the response in a realm, depending on its configuration. To be verified on the customer's realm (check F3). |
-| Questionnaires per supplier, including modular questionnaires, with status and dates | Supplier Data API with Pagination, questionnaires | |
-| Certificates with expiry | Supplier Data API with Pagination, certificates | If the workbook requires certificates |
+| Registration and qualification status per supplier, with commodity and region | Supplier Data API with Pagination | A support note from SAP reports that qualification details can be missing from the response, depending on the realm's configuration. To be verified (F3) |
+| Questionnaires per supplier, including modular ones, with status and dates | Supplier Data API with Pagination, questionnaires | Decides whether "selected or sent" can be told apart from "not present" |
+| Certificates with expiry | Supplier Data API with Pagination, certificates | If a rule requires a certificate |
 
-Read access only. The External Approval API, write-back to questionnaires and the reporting API of v0.2 are not used.
+Read access only. Nothing is embedded in SAP Ariba SLP: no documented way to add a custom panel was found, and the project owner decided to place the readiness view in SAP S/4HANA.
 
-### 9.2 SAP S/4HANA
+### 10.2 SAP S/4HANA
 
-The enhancement technique depends on the deployment (assumption A6).
+The technique depends on the deployment, which is not confirmed.
 
 | Need | On-premise or private cloud | Public cloud |
 |---|---|---|
-| Warning when a purchase order is saved | Enhancement of purchase order processing, for example the BAdI ME_PROCESS_PO_CUST | Released BAdIs for the purchase order check, for example Check of Purchase Order Before Saving |
-| Readiness section in the purchase order app | Extension of the SAP Fiori app, or a custom tab in the classic transaction | Extension of the SAP Fiori app |
-| Local copy of the readiness result | Custom table, filled through an inbound interface | Custom business object, filled through its API |
-| Reading order context and compliance data | Standard OData services | Released APIs |
+| Readiness view as an app in the SAP Fiori launchpad | Custom app on the front-end server that calls the core service, or a launchpad tile that opens the app hosted on SAP BTP | Side-by-side app on SAP BTP, shown in the launchpad |
+| Navigation from the requisition warning to the readiness view | Intent-based navigation with supplier and material group | Same |
+| Check when a requisition item is created or changed | Enhancement of requisition processing, for example the BAdI ME_PROCESS_REQ_CUST | Released BAdI for the check of a purchase requisition item |
+| Call of the core service | HTTP destination to the gateway, short timeout, the requisition is saved when the call fails | Communication arrangement to the gateway, same behaviour |
+| Justification | A text or field of the requisition item, and a copy in the audit log of the service; place to be agreed | Custom field, same |
+| Reading supplier, material group, operating company, item category, value | Standard data of the requisition | Released APIs |
+| Product group hierarchy, supplier master | Standard services | Released APIs |
 
-A support note from SAP reports that warning messages issued from the classic purchase order BAdIs are not always shown in the message log. Whether a warning is reliably displayed, in the classic transaction and in the SAP Fiori app, is feasibility check F2.
+A support note from SAP reports that messages issued from the classic requisition and purchase order BAdIs are not always shown. Whether the warning is displayed reliably, in the transaction and in the SAP Fiori app, is feasibility check F2.
 
-Replication of the result runs from the readiness service through SAP Integration Suite, with Cloud Connector where the system is not reachable from the internet.
+Version 0.3 computed results ahead and copied them into SAP S/4HANA, so that saving read a local table. Version 0.4 calls the service directly: the requisition is saved in any case, the result is current, and no copy of qualification data is kept in SAP S/4HANA. If the response time target of section 13 is not met on the customer's network, the copied result remains the fallback.
 
-### 9.3 FUTURA Smart
+### 10.3 FUTURA Smart
 
-Not designed. The customer wants the warning where the award is decided, which above a threshold is FUTURA Smart. Whether FUTURA Smart can show a warning from an external source, read the replicated result from SAP S/4HANA, or cannot be extended, has to be asked of its vendor (open point O2, feasibility check F5). Until then the SAP S/4HANA warning is the control "at the latest", as the customer put it.
+Not designed. Above a value threshold the award is decided there. Whether it can show a warning from an external source has to be asked of its vendor (F5).
 
-### 9.4 Microsoft 365
+### 10.4 Microsoft 365
 
-| Need | Capability |
-|---|---|
-| Start on a new message | Event trigger of Copilot Studio on the mailbox (new e-mail, also for a shared mailbox) |
-| Read message and attachments | Outlook connector; document extraction for Office and PDF files |
-| Approved knowledge | Knowledge sources on SharePoint |
-| Draft in the mailbox | Outlook connector |
-| Log | A list or table in the tenant |
+| Need | Capability | Notes |
+|---|---|---|
+| Start on a new message | Event trigger of Copilot Studio on the mailbox | Users report triggers that do not fire every time; reliability is F7 |
+| Read message and attachments; place a draft | Outlook connector | Restricted to the mailboxes in scope |
+| Approved knowledge | Knowledge sources on SharePoint | |
+| Decision card | Adaptive card posted to the representative in Teams, with a wait for the response; or an actionable message in Outlook | Power Automate offers such an action for Teams. A card of this kind can be submitted once and is posted by the flow's bot. Whether the decision can be bound to the representative's identity so that it satisfies section 7.5 is feasibility check F12 |
+| Call of the core service by an agent | Tools of an MCP server in Copilot Studio, or a custom connector from the same interface description | Copilot Studio supports MCP servers as tools; it requires generative orchestration and the streamable transport |
+| One assistant | Skills in Microsoft 365 Copilot through an agent built in Copilot Studio | Licences and the customer's choice are open |
 
-Reports from users of Copilot Studio describe e-mail triggers that do not fire every time. Reliability of the trigger on the customer's mailbox is feasibility check F7.
+### 10.5 Language model
 
-### 9.5 Generative AI hub
+One endpoint in an EU region for the core service: the generative AI hub in SAP AI Core, or Azure OpenAI. The customer chooses one. Prompts and outputs are not used for training. The inquiry agent uses the models of Copilot Studio in the customer's tenant.
 
-Used by the readiness service for explanation and drafting. Models are consumed through the generative AI hub in SAP AI Core; model and region must match the customer's data policy. The inquiry agent uses the models of Copilot Studio in the customer's tenant.
-
-### 9.6 SAP Integration Suite
+### 10.6 SAP Integration Suite
 
 | Direction | Traffic | Capability |
 |---|---|---|
-| Outbound from the readiness service | SAP Ariba Open APIs | API Management |
-| Outbound from the readiness service | Replication to SAP S/4HANA; reading order context | Cloud Integration or API Management, with Cloud Connector where needed |
-| Inbound to the readiness service | Calls from the SAP S/4HANA extension | API Management |
-| Later | Calls from SAP Joule and from the inquiry agent | A2A connectivity or MCP gateway, subject to their availability in the customer's tenant |
+| Inbound to the core service | All channels: readiness view, requisition, decision card, adapter | API Management: one gateway with policies, rate limits, logging and OAuth |
+| Outbound from the core service | SAP Ariba Open APIs; SAP S/4HANA and master data | API Management or Cloud Integration, with Cloud Connector where the system is not reachable from the internet |
+| Adapter | Calls the gateway, never a back end | A small service on SAP BTP, or the MCP gateway of SAP Integration Suite if it is available in the customer's tenant |
 
-The administration screen calling its own service, and the service's bindings to platform services, are not routed through SAP Integration Suite.
+## 11. Data model
 
-## 10. Data model
-
-| Object | Content | Kept in |
+| Entity | Content | Kept by |
 |---|---|---|
-| Rule version, rule | Section 7.2 | Rule store |
-| Mapping | Workbook product group to SAP S/4HANA material group; workbook item to SAP Ariba questionnaire; SAP Ariba supplier to SAP S/4HANA supplier number | Rule store |
-| Qualification state | Supplier, item, status, dates, time read | Readiness service |
-| Readiness result | Supplier, product group, region, result, gaps, rule version, state time | Readiness service; copy in SAP S/4HANA |
-| Exception | Purchasing document, supplier, required item, requester, justification, function, decision, condition, validity | Exception register |
-| Audit entry | Event, object, person or job, time, rule version | Audit store |
-| Inquiry log entry | Message reference, classification, sources, draft, final text, approver, routing | Microsoft 365 tenant |
+| Rule version, rule, condition, requirement, flag definition | Section 7.3 | Core service |
+| Rule proposal | What the model proposed, what the owner decided, who and when | Core service |
+| Mapping | Product group to material group; workbook item to questionnaire; supplier in SAP Ariba to supplier in SAP S/4HANA | Core service |
+| Readiness result | Cache of the last result per supplier, product group and operating company, with rule version and time of the data | Core service, short-lived |
+| Exception | Section 7.5 | Core service |
+| Approver directory | Function, operating company, representative, deputy | Core service, maintained by the customer |
+| Justification | Requisition, item, user, text, result it refers to | SAP S/4HANA and audit log |
+| Audit entry | Append-only | Core service |
+| Inquiry log | Message reference, classification, sources, draft, action of the buyer | Microsoft 365 tenant |
 
-## 11. Security, identity and data protection
+Qualification status, questionnaires and supplier master data are read and not stored beyond the cache.
 
-| Topic | Design |
+## 12. Security, identity, data protection and the deployment of several agents
+
+### 12.1 Agents and their limits
+
+| Agent or channel | Runs in | May | May not |
+|---|---|---|---|
+| Core service | SAP BTP subaccount | Read SAP Ariba SLP and SAP S/4HANA; write its own data | Write to SAP Ariba SLP; change a requisition |
+| Assistant | Microsoft 365 or the customer's chosen agent | Read requirements, readiness, open items; create a request on the user's instruction | Decide a request; change a status |
+| Inquiry agent | Copilot Studio environment | Read the mailboxes in scope; write drafts and labels; later read readiness | Send, forward or delete without the buyer; create or decide an exception |
+| Decision card | Teams or Outlook | Submit the decision of the signed-in representative | Anything else |
+
+Each has its own service identity and the smallest set of scopes. No agent connects to a back end directly. Agents do not call each other freely: the assistant calls tools, and every call is logged.
+
+### 12.2 Controls
+
+| Area | Control |
 |---|---|
-| Sign-on | SAP Cloud Identity Services, federated with the customer's corporate identity provider, for the administration screen and for calls from SAP S/4HANA |
-| Who may see readiness | Anyone who may display the purchase order. The result holds no questionnaire content. |
-| Who may request an exception | Anyone who may change the purchase order |
-| Who may confirm | Members of the owning function, maintained as groups; never the requester |
-| Rule maintenance | SLM process owner only; import and activation are separate steps and both are recorded |
-| SAP Ariba access | One technical application with read scope; credentials held in SAP Integration Suite |
-| Calls from SAP S/4HANA | With the user's identity where the deployment supports principal propagation; otherwise a technical user with the acting user passed and recorded (open point O8) |
-| Inquiry agent | Runs with the permissions of the monitored mailbox and of the knowledge sources; no access to SAP systems in the first increment |
-| Untrusted content | Section 8.3; the same rule applies to questionnaire text if it is ever shown |
-| Data protection | E-mail content and names of employees in exception records are personal data. Legal basis, information of the works council and retention periods are the customer's decisions (assumption A9). |
-| Retention | Exception and audit records: period to be set by the customer; seven years is proposed as a starting point for discussion. This is not legal advice. |
+| Identity | Microsoft Entra ID as identity provider, with trust to SAP Cloud Identity Services. Calls run on behalf of the user, so a user sees the same data from every channel and only what the user's authorisations allow |
+| Authorisation | Roles: purchaser, function representative per function and operating company, tab owner, SLM process owner, administrator |
+| Data residency | Processing and model endpoints in EU regions |
+| Data protection | Assessment before personal data is processed; data minimisation: no contract, price, invoice or payment data; retention periods for e-mail-derived data and exception records set by the customer; works council where required |
+| Mailbox access | Restricted to the mailboxes in scope; no tenant-wide read |
+| Untrusted content | Supplier e-mails and attachments cannot give instructions; prompt-injection filtering; answers only from approved knowledge, with the source shown |
+| Audit | One log: rule version, result, justification, request, decision, draft and what the buyer did |
+| Environments | Development, test, production on both platforms; rule versions and prompts under version control |
 
-## 12. Qualities and cost drivers
+### 12.3 Identity and authorisation across Microsoft Entra ID and SAP
 
-| Quality | Approach |
+What the vendors' documentation says, checked on 2 December 2026:
+
+| Topic | Finding | Source |
+|---|---|---|
+| Sign-on | Microsoft recommends that SAP BTP trusts SAP Cloud Identity Services, and that SAP Cloud Identity Services federates with Microsoft Entra ID as corporate identity provider | Microsoft Learn, Entra ID and SAP identity integration |
+| Who authorises | Microsoft's recommendation: Microsoft Entra ID for authentication, SAP Cloud Identity Services and SAP BTP for authorisation; Entra groups mapped to role collections | Same |
+| Groups | Users and groups can be provisioned from Microsoft Entra ID to SAP Cloud Identity Services. Group provisioning needs a Microsoft Entra ID P1 licence. The number and length of group names in an assertion is limited | Microsoft Learn, provisioning tutorial; SAP note named there |
+| User identifier | The name identifier needs care: a user principal name is not necessarily an e-mail address | Microsoft Learn |
+| From Power Platform and Copilot Studio to SAP | The SAP OData connector supports single sign-on with Microsoft Entra ID through Azure API Management, which converts the Entra token into the assertion SAP expects. A generic OAuth 2.0 option, for example with SAP Cloud Identity Services, is in preview. The connector is available in Copilot Studio as a premium connector | Microsoft Learn, SAP OData connector |
+| From a non-SAP agent to SAP | SAP describes a token exchange at SAP Cloud Identity Services with the JWT bearer grant; users must be represented there. SAP marks parts of the agent scenarios as still in preparation | SAP Architecture Center |
+| Through SAP API Management to an on-premise system | Described by SAP: the incoming Entra token is exchanged, and the call goes on through Cloud Connector under the user's identity | SAP Community |
+
+The design that follows:
+
+| Element | Design |
 |---|---|
-| Reproducibility | Every result carries rule version and state time; every reply its sources and approver |
-| Availability of purchasing | No remote call at save; fail-open with a visible message |
-| Freshness | Scheduled refresh from SAP Ariba plus refresh on demand when the readiness section is opened; the age of the data is always shown |
-| Testability | The readiness check is pure rule code with test cases from the workbook |
-| Observability | Import reports, replication status, unmapped suppliers and product groups, trigger failures, draft outcomes |
+| Authentication | Microsoft Entra ID is the leading identity provider. SAP Cloud Identity Services acts as proxy for SAP BTP and, where the customer already uses it, for SAP S/4HANA |
+| Coarse authorisation | Role collections of the core service: purchaser, function representative, tab owner, SLM process owner, administrator. Each is assigned through a group that comes from Microsoft Entra ID. The customer governs membership in Entra |
+| Fine authorisation | The approver directory of the core service: which person may decide for which function and operating company. A decision is accepted only if the signed-in person is in the directory for that request and is not its requester. Operating company restrictions of purchasers come from a user attribute |
+| No authorisation in agents | An agent or a card passes the user's identity on. It never holds rights of its own that exceed the user's, and the decision endpoint is not among its tools |
+| One identifier | One agreed attribute, for example the e-mail address or a global user ID, identifies a person in all four systems (F15) |
+
+Paths by which a user's identity reaches the core service:
+
+| Path | How | Standing |
+|---|---|---|
+| Readiness view in the SAP Fiori launchpad | The browser session is signed on through the same identity provider; the app calls the core service as the user | Standard pattern; to be confirmed with the launchpad's set-up (F11) |
+| Requisition enhancement | SAP S/4HANA calls the gateway as a trusted system and names the user. The readiness of a supplier is not personal to the user; the justification is stored under the user's own change of the requisition | Simple and usual. A request for an exception from the requisition is recorded for the named user |
+| Decision, step 1 | The card notifies and links to the decision screen of the core service; the representative decides there under single sign-on | Strong binding to the person, little dependency |
+| Decision, step 2 | The representative decides on the card. The flow that posts the card runs under its own connection, so it has to pass on who answered | Whether this binds the decision to the person well enough is F12 |
+| Assistant in Microsoft 365 | SAP OData connector with single sign-on through Azure API Management; or an MCP or custom connector with OAuth and a token exchange at SAP Cloud Identity Services | Both documented. Which one fits depends on whether the customer runs Azure API Management and on its tenant policies (F13) |
+| Inquiry agent | Works in Microsoft 365 only in the first step; no SAP identity needed | No dependency |
+
+What was not checked: the customer's actual set-up of Microsoft Entra ID, SAP Cloud Identity Services and SAP S/4HANA sign-on; whether the customer runs Azure API Management; and how a Teams card reports the person who answered.
+
+## 13. Qualities and cost drivers
+
+| Quality | Target, to be agreed |
+|---|---|
+| Response to the requisition | At most 2 seconds for 95 % of calls; otherwise "not checked" |
+| Draft after arrival of an e-mail | Within 2 minutes |
 | Languages | German and English |
+| Traceability | Every requirement and every answer with its source |
+| Availability | Business hours of the operating companies; no transaction depends on it |
 
-Run-cost drivers:
+| Cost driver | Depends on |
+|---|---|
+| Normalising the workbook | Number of tabs and rows in scope; quality of the data; availability of the owners |
+| Model consumption | Rule extraction once per version; explanation per result, largely from templates; inquiries per month |
+| Microsoft 365 | Copilot Studio capacity; licences for the decision card flow |
+| SAP BTP | Runtime, SAP HANA Cloud, API Management calls |
 
-- **Platform.** SAP HANA Cloud and the application runtime for a small service.
-- **Model tokens on SAP BTP.** Only for explanations and justification drafts, on request of a user. Low compared with v0.2, which scored every questionnaire.
-- **SAP Integration Suite.** Calls for refresh and replication.
-- **Copilot Studio.** Consumption per processed message, driven by the volume of the mailbox and the size of attachments. To be estimated from the customer's sample period.
-- **AI Units.** Only if SAP Joule becomes a channel or premium SAP AI services are added.
+## 14. Delivery structure
 
-## 13. Delivery structure
+Stages only. Sprints and effort follow in the reworked WBS plan; version 3 of that plan and version 0.3 of the roadmap describe the earlier design.
 
 | Stage | Content | Result |
 |---|---|---|
-| 0. Feasibility gate | The ten checks of section 14, on the customer's test systems | Go, adjust or stop per work package |
-| 1. WP1 first increment | Rule store and import for a test extract; state reader; readiness check; replication; warning and readiness section in the purchase order; exception register with one task channel | Readiness for two or three product groups |
-| 2. WP2 first increment | Agent on one mailbox; topics from sample e-mails; German and English; attachment reading; draft and approve; routing; log | Measured draft quality on real inquiries |
-| 3. WP3 advisory | Process, roles, indicators, data readiness, fit-gap, plan | Decision basis for the customer |
-| 4. Scale-up | Full workbook and all product groups; FUTURA Smart; SAP Joule; supplier status for inquiries; further channels | Planned after stages 1 to 3 |
+| 0. Conditions for starting | Pilot scope named; pilot tabs cleaned, flags defined, owners named; test access to SAP Ariba SLP and SAP S/4HANA; model and region decided; approver directory for the pilot | The first step can start |
+| 1. First step of WP1 | Rule repository with extraction and review for the pilot tabs; rule engine; state reader; readiness view in SAP S/4HANA; exception register with request and decision; warning at the requisition with justification | For the pilot scope: every qualification shows full coverage or a recorded exception; the requisition warns |
+| 2. Completion of WP1 | Remaining tabs and operating companies; rule review with differences and activation; overview; impact detection; reminders for open requests; production | WP1 in use |
+| 3. WP2 | Feasibility checks, then the agent on one mailbox | Measured draft quality |
+| 4. WP3 | Advisory deliverables | Decision basis |
+| 5. Extensions | One assistant; purchase order; FUTURA Smart; write-back of exceptions; shared knowledge search | By the customer's priorities |
 
-Stages 1 to 3 can run in parallel. They share only the foundation.
+The decision card needs the Microsoft 365 answers. Section 12.3 therefore proposes two steps: first a card that notifies and links to the decision screen of the core service, where the representative decides under single sign-on; then the decision on the card itself, once feasibility check F12 has shown that it can be bound to the person.
 
-## 14. Assumptions and feasibility checks
+## 15. Assumptions and feasibility checks
 
-### 14.1 Assumptions
+### 15.1 Assumptions
 
 | ID | Assumption |
 |---|---|
-| A1 | The customer provides a test extract of the rule workbook and names the product groups for the first increment. |
-| A2 | The workbook can be interpreted as rules with reasonable effort: its structure is regular, or the SLM process owner agrees to a template. |
-| A3 | Product groups of the workbook can be mapped to material groups of SAP S/4HANA, and its questionnaire names to questionnaires in SAP Ariba SLP. |
-| A4 | Suppliers in SAP Ariba carry the SAP S/4HANA supplier number, or another reliable key exists. |
-| A5 | The Supplier Data API with Pagination is enabled for the realm and returns qualification details and modular questionnaires with status. |
-| A6 | The customer confirms the deployment of SAP S/4HANA and permits the enhancements of section 9.2. |
-| A7 | SAP AI Core with the generative AI hub is entitled in the customer's subaccount, with a model in a region the customer's data policy allows. |
-| A8 | The customer provides the Copilot Studio environment, the licences, the mailbox and the approved knowledge sources. |
-| A9 | The customer's data-protection function and, where needed, the works council agree to the processing of supplier e-mails and of exception records. |
-| A10 | The customer's SAP Integration Suite has API Management and Cloud Integration with capacity for the added calls. |
-| A11 | The six functions name the people who confirm exceptions and accept a recorded step in place of e-mail. |
-| A12 | The customer accepts an advisory first phase for supplier performance. |
+| A1 | The customer names the pilot scope: one operating company and one category in which HSE and Quality apply |
+| A2 | The tab owners clean the pilot tabs, agree the flag definitions and sign off the rules |
+| A3 | Product groups of the workbook map to material groups, and its questionnaire names to questionnaires in SAP Ariba SLP |
+| A4 | Suppliers in SAP Ariba carry the SAP S/4HANA supplier number, or another reliable key exists |
+| A5 | The Supplier Data API with Pagination is enabled and returns qualification details and modular questionnaires with status |
+| A6 | The customer confirms the deployment of SAP S/4HANA and permits the enhancement of the requisition |
+| A7 | A model endpoint in an EU region is available and approved |
+| A8 | The customer provides the Copilot Studio environment, the licences, the mailbox and the approved knowledge |
+| A9 | Data protection and, where needed, the works council agree to the processing of supplier e-mails and of exception records with names |
+| A10 | SAP Integration Suite has API Management with capacity for the calls |
+| A11 | The six functions name representatives per operating company and accept a recorded decision in place of e-mail |
+| A12 | Identity trust between Microsoft Entra ID and SAP Cloud Identity Services can be set up |
+| A13 | A mandatory justification at the requisition is acceptable to the customer under "no hard block" |
+| A14 | The customer accepts an advisory phase for supplier performance |
 
-### 14.2 Feasibility checks
+### 15.2 Feasibility checks
+
+F2 and F6 changed their object from the purchase order to the requisition. F11 to F15 are new.
 
 | No. | Check | Affects |
 |---|---|---|
-| F1 | A sample of the workbook loads into the rule model; share of rows that need manual interpretation | WP1 |
-| F2 | A warning from the purchase order enhancement is shown reliably in the transaction and in the SAP Fiori app, and does not prevent saving | WP1 |
-| F3 | The Supplier Data API returns, for test suppliers, qualification by commodity and region and every modular questionnaire with its status | WP1 |
+| F1 | The pilot tabs load into the rule model; share of rows whose conditions the model proposes correctly; share that needs manual work | WP1 |
+| F2 | A warning from the requisition enhancement is shown reliably in the transaction and in the SAP Fiori app, and does not prevent saving | WP1 |
+| F3 | The Supplier Data API returns qualification by commodity and region and every modular questionnaire with its status, and shows which questionnaires were sent | WP1 |
 | F4 | Share of suppliers and product groups that map across the workbook, SAP Ariba and SAP S/4HANA | WP1 |
-| F5 | What FUTURA Smart can show from an external check, according to its vendor | WP1 |
-| F6 | The readiness section can be added to the purchase order app the purchasers use | WP1 |
-| F7 | The e-mail trigger fires for every message on the customer's mailbox over a test period | WP2 |
-| F8 | Text is extracted from PDF, Word, Excel and PowerPoint attachments of the sample e-mails | WP2 |
-| F9 | A draft can be placed in the mailbox as a reply to the original message, in both languages | WP2 |
-| F10 | On the sample e-mails: share recognised correctly, share classified correctly, share with an approved answer | WP2 |
+| F5 | What FUTURA Smart can show from an external check | Later |
+| F6 | The requisition app the purchasers use can show the readiness details and take the justification | WP1 |
+| F7 | The e-mail trigger fires for every message over a test period | WP2 |
+| F8 | Text is extracted from the attachment types of the sample e-mails | WP2 |
+| F9 | A draft can be placed in the mailbox as a reply, in both languages, with a label | WP2 |
+| F10 | On the reference set: share recognised, classified and answerable from approved knowledge | WP2 |
+| F11 | The readiness view appears as an app in the SAP Fiori launchpad of SAP S/4HANA with the launchpad's sign-on, and the requisition warning opens it for its supplier and product group | WP1 |
+| F12 | A decision card reaches a representative in Teams or Outlook, and the decision returns to the service bound to that person | WP1 |
+| F13 | A call from Microsoft 365 reaches the core service on behalf of the user, by one of the paths of section 12.3 | Assistant, decision card |
+| F15 | The same person is recognised as one user in Microsoft Entra ID, SAP Cloud Identity Services, SAP BTP and SAP S/4HANA, by one agreed identifier | All |
+| F14 | The requisition call meets the response time target on the customer's network | WP1 |
 
-## 15. Risks and open points
+## 16. Acceptance of the first step
 
-### 15.1 Risks
+| Area | Criterion |
+|---|---|
+| Rules | At least 95 % of the results on an agreed test set match what the tab owners expect |
+| Completeness | Every qualification in the pilot shows full coverage or a recorded exception |
+| Exceptions | Every exception carries function, person, date, reason and review date |
+| Requisition | The warning appears for every test gap, never blocks, and the justification is recorded |
+| Consistency | The same case gives the same status, requirements and rule version in every channel |
+| Users | Pilot purchasers and function representatives confirm that they needed no new workplace |
+
+For WP2: section 8.3.
+
+## 17. Risks and open points
 
 | ID | Risk | Effect | Response |
 |---|---|---|---|
-| R1 | The workbook is less regular than assumed | Import needs interpretation; results are disputed | F1 before build; template agreed with the SLM process owner |
-| R2 | Mappings between product groups, questionnaires and suppliers are incomplete | "Not determined" results; loss of trust | F4; unmapped items listed for the owner; coverage reported |
-| R3 | Warnings are ignored because there are too many | The control has no effect | Start with few product groups; measure warnings against exceptions requested |
-| R4 | The customer's own status display and the readiness result disagree | Confusion at the decision point | Decide the option of section 7.5 early |
-| R5 | FUTURA Smart cannot show a warning | Awards above the threshold get the warning only at order creation | Stated openly; SAP S/4HANA remains the latest control |
-| R6 | Approved knowledge is thin or outdated | Many inquiries are routed instead of answered | F10; knowledge gaps reported per topic to the content owners |
-| R7 | The e-mail trigger is not reliable | Inquiries without a draft | F7; a scheduled sweep of unprocessed messages as fallback |
-| R8 | The inquiry agent overlaps with Ask Procurement or Dr. Clara | Duplicate investment, user confusion | Boundary agreed before build (open point O6) |
-| R9 | A reply contains a wrong statement | Damage to supplier relations | Grounding rule; buyer approval; measurement of edits |
-| R10 | NextGen Performance changes the role of SLP data | Rework in WP1 integration | SAP Ariba access isolated in the state reader |
+| R1 | The owners do not clean and sign off the pilot tabs in time | No rules, no start | Named as a condition; small pilot scope; support for the owners |
+| R2 | The workbook's conditions resist structuring | Many rows need manual rules | F1; flag and condition definitions first |
+| R3 | The solution shows gaps but SAP Ariba SLP still lets a supplier become qualified | The customer's "control" is weaker than expected | Stated openly; measure "full coverage or recorded exception"; the customer may re-enable mandatory defaults in SAP Ariba SLP |
+| R4 | Purchasers qualify in SAP Ariba SLP and see readiness in SAP S/4HANA | Journey A is not used at the moment of qualification | The view links to the supplier in SAP Ariba SLP; the requisition warning catches what was missed; usage is measured in the pilot |
+| R5 | The Microsoft 365 answers are late | No decision card, no assistant, no WP2 | Decision on the decision screen of the core service first (section 14) |
+| R6 | Representatives do not act on requests | Requests stay pending; purchasers continue with justifications | Reminders; list for the SLM process owner; measured |
+| R7 | The requisition call is slow or the warning is not displayed | The second control is unreliable | F2, F14; copied result as fallback |
+| R8 | The customer's own display and this result disagree | Confusion in the requisition | Decide the option of section 7.7 early |
+| R9 | Warnings are ignored because there are too many | The control has no effect | Small pilot; measure warnings against requests and justifications |
+| R10 | The inquiry agent or the assistant overlaps with Dr. Clara or Ask Procurement | Duplicate investment | Boundary agreed before build |
+| R11 | A reply contains a wrong statement | Damage to supplier relations | Grounding rule; buyer approval; measurement of edits |
+| R12 | Personal data is processed before approval | Compliance breach | Test data until the assessment is done |
 
-### 15.2 Open points
+The open points O1 to O17 of the intent description apply. Those that decide architecture: O1 (what "control" can mean), O3 (exceptions at contract and order level; evidence in SAP), O5 (relation to the customer's display), O7 (decision channel), O8 (one assistant), O12 and O13 (approvals, identity, integration pattern).
 
-The open points O1 to O9 of the intent description apply unchanged. The ones that decide architecture are O2 (FUTURA Smart), O3 (relation to the customer's status display), O4 (exception confirmation), O5 (mailbox and licensing), O6 (existing agents) and O8 (integration and identity preconditions).
+## 18. Decision register
 
-## 16. Decision register
+### 18.1 Decisions of v0.3
 
-### 16.1 Decisions of v0.2
-
-| ID | Decision in v0.2 | Now |
+| ID | Decision in v0.3 | Now |
 |---|---|---|
-| D1 | Build side by side on SAP BTP | Kept, reduced to one thin service |
-| D2 | Scoring core in CAP with the generative AI hub | Changed. No scoring. The generative AI hub is used for explanation and drafts. |
-| D3 | Fixed state machine per evaluation case | Removed. A small lifecycle for exceptions replaces it. |
-| D4 | Rules for quantitative criteria, model for qualitative | Kept as principle and widened: rules decide, AI assists |
-| D5 | Bulk acceptance and flags | Removed |
-| D6 | Four-eyes rule on score changes | Removed. An option to raise with the customer if assisted assessment is ever wanted. |
-| D7 | Write-back under the reviewer's identity through the External Approval API | Removed. No approval is taken over from SAP Ariba. |
-| D8 to D12 | Approval steps, claim and lock, delegation, policy against decisions in SAP Ariba, linked cases | Removed |
-| D13 | Append-only audit store, seven years | Kept, smaller; retention to be set by the customer |
-| D14, D15 | Performance evaluation on internal questionnaires, SPM frozen, internal survey | Withdrawn. WP3 is advisory; the design is a candidate only. |
-| D16 | Suppliers do not see evaluation results | No longer applies |
-| D17 | Agent access layer with A2A, MCP and REST | Deferred to the target architecture |
-| D18 | Supplier information layer | Deferred. Only the supplier key mapping is needed now. |
-| D19 | Principal propagation for SAP S/4HANA and FUTURA Smart | Kept for SAP S/4HANA, subject to O8 |
-| D20 | Direct connection for Copilot | No longer applies in the first increment; revisit with the status lookup |
-| D21 | SAP Joule for questions and short confirmed actions | Kept as a later channel for WP1 explanation |
-| D22 | Agent prepares, user confirms, then execution | Kept as the pattern for the exception request and the reply. The Workspace agent as a component is removed. |
-| D23, D24 | Agent actions in SAP Ariba; action catalogue in three channels | Removed from this wave |
-| D25 | All traffic through SAP Integration Suite | Kept for the SAP side. The inquiry agent's first increment stays inside Microsoft 365. |
+| N1 | The workbook is the rule source, imported as versions | Kept, with normalisation, review and sign-off per tab before use |
+| N2 | Readiness is computed for the purchasing context | Changed. Computed for supplier, product group, operating company and country when the supplier is qualified; the requisition is the second context |
+| N3 | Results are computed ahead and copied to SAP S/4HANA | Changed. The requisition calls the service directly; the copied result is the fallback |
+| N4 | Warn, never block; a failed check is shown | Kept |
+| N5 | Warning and details appear in the purchasing document; no new application | Changed. Journey A needs a readiness view; it is an app in the SAP Fiori launchpad of SAP S/4HANA |
+| N6 | Exceptions per gap and document | Changed. Per supplier, product group, operating company and requirement, with a review date |
+| N7 | A language model explains and drafts; it never determines a result | Kept, and widened: it also proposes rules, which a person approves |
+| N8 | The inquiry agent runs in Microsoft 365 without SAP integration at first | Kept |
+| N9 | No approved source, no drafted answer | Kept |
+| N10 | The buyer sends the reply | Kept |
+| N11 | WP3 is advisory | Kept |
+| N12 | A feasibility gate precedes build | Changed. Conditions for starting, and the checks of the first step, replace a general gate |
 
-### 16.2 New decisions
+### 18.2 New decisions
 
 | ID | Decision | Reason |
 |---|---|---|
-| N1 | The customer's workbook is the rule source; it is imported as versions and stays owned by the SLM process owner | The rules exist; the problem is applying them |
-| N2 | Readiness is computed for the purchasing context, by rules | A supplier-level status hides product-group deviations |
-| N3 | Results are computed ahead and replicated; saving an order reads a local copy | Purchasing must not depend on another system |
-| N4 | Warn, never block; a failed check is shown as such | Customer decision |
-| N5 | The warning and the details appear in the purchasing document; purchasers get no new application | Work where the user works |
-| N6 | Exceptions are requested per gap and document, confirmed by the owning function, and recorded | Replaces confirmation by e-mail |
-| N7 | In WP1 a language model explains and drafts; it never determines a result | Rules decide |
-| N8 | The inquiry agent runs in the customer's Microsoft 365 tenant, triggered by e-mail, without SAP integration in the first increment | Customer preference and "start simple" |
-| N9 | Without an approved source there is no drafted answer, only routing | Wrong answers to suppliers cost more than routed ones |
-| N10 | The buyer sends the reply from the draft | Draft-and-approve |
-| N11 | WP3 is advisory; nothing is built before the customer decides on process and on SAP Ariba NextGen Performance | Customer statement |
-| N12 | A feasibility gate precedes build | Several integration behaviours are unconfirmed |
+| M1 | WP1 has two journeys: readiness at qualification as the main one, the requisition as the second control | The customer's problem lies at qualification |
+| M2 | The second control sits at the purchase requisition | Decision of the project owner; earliest point in SAP S/4HANA; the customer's IT works there |
+| M3 | One core service with one versioned interface; assistants reach it through a thin adapter | Identical results in every channel |
+| M4 | The decision on an exception is not offered to agents | People decide |
+| M5 | Functions decide in Teams or Outlook, without an SAP log-on | They do not work in SAP |
+| M6 | One assistant for questions; Microsoft 365 Copilot proposed, the customer chooses | No third assistant |
+| M7 | The status words Ready, Gap, Exception pending, Exception confirmed and Not checked are fixed for all channels | One vocabulary |
+| M8 | Stages 1 and 2 of section 7.3 are conditions for starting | Rules cannot be better than the workbook |
+| M9 | Nothing is written to SAP Ariba SLP; the justification is the only new data in SAP S/4HANA | Systems of record stay untouched |
+| M11 | The readiness view lives in SAP S/4HANA, not in SAP Ariba SLP | Decision of the project owner; SAP Ariba SLP offers no documented way to embed it; the requisition is in the same launchpad |
+| M12 | Authentication comes from Microsoft Entra ID; authorisation is decided on the SAP side, by role collections fed from Entra groups and by the approver directory | Section 12.3; recommended by Microsoft for SAP BTP |
+| M10 | The purchase-to-pay, invoice, sourcing, contract and external workforce functions are not part of this architecture | The customer narrowed the scope |
 
-## 17. References
+## 19. References
 
 - SAP Help: [Supplier Data API with Pagination](https://help.sap.com/doc/63527aca54584ec19ae53a5b28d4b8f1/cloud/en-US/6e56c0b1fd1c49eb8e87befeae6c4ff2.pdf)
 - SAP Support: [Qualifications array missing from the Supplier Data API response (3748340)](https://userapps.support.sap.com/sap/support/knowledge/en/3748340)
 - SAP Support: [Pagination with the Supplier Data API questionnaires endpoint (3684436)](https://userapps.support.sap.com/sap/support/knowledge/en/3684436)
 - SAP Support: [Messages ignored in BAdIs ME_PROCESS_REQ_CUST, ME_PROCESS_PO_CUST and ME_PURCHDOC_POSTED (1709562)](https://userapps.support.sap.com/sap/support/knowledge/en/1709562)
-- SAP Support: [Purchase order checks with released BAdIs in SAP S/4HANA Cloud Public Edition (3468887)](https://userapps.support.sap.com/sap/support/knowledge/en/3468887)
 - SAP Support: [BAdI Check of Purchase Requisition Item (3639973)](https://userapps.support.sap.com/sap/support/knowledge/en/3639973)
-- SAP Architecture Center: [Integrating AI agents with Joule](https://architecture.learning.sap.com/docs/ref-arch/ae6821)
 - SAP Architecture Center: [Microsoft Copilot Studio and the MCP gateway in SAP Integration Suite](https://architecture.learning.sap.com/docs/ref-arch/d2e34e)
+- Microsoft Learn: [Using Microsoft Entra ID to secure access to SAP platforms and applications](https://learn.microsoft.com/en-us/entra/fundamentals/scenario-azure-first-sap-identity-integration)
+- Microsoft Learn: [Configure SAP Cloud Identity Services for automatic user provisioning](https://learn.microsoft.com/en-us/entra/identity/saas-apps/sap-cloud-platform-identity-authentication-provisioning-tutorial)
+- Microsoft Learn: [SAP OData connector: Microsoft Entra ID with Azure API Management](https://learn.microsoft.com/en-us/power-platform/sap/connect/entra-id-apim-oauth)
+- Microsoft Learn: [Copilot Studio with SAP BTP services: architecture](https://learn.microsoft.com/en-us/azure/sap/microsoft-ai/copilot-studio/architecture-business-technology-platform-api)
+- SAP Architecture Center: [Non-SAP agent principal propagation](https://architecture.learning.sap.com/docs/ref-arch/07cfe4)
+- SAP Community: [Principal propagation between Azure AD and an on-premise SAP system through SAP API Management](https://blogs.sap.com/2021/07/12/principal-propagation-between-azure-ad-and-an-on-premise-sap-system-through-sap-api-management/)
+- Microsoft Learn: [Overview of adaptive cards for Microsoft Teams in Power Automate](https://learn.microsoft.com/power-automate/overview-adaptive-cards)
+- Microsoft Learn: [Extend your agent with Model Context Protocol](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agent-extend-action-mcp)
+- Microsoft: [Model Context Protocol is now generally available in Microsoft Copilot Studio](https://www.microsoft.com/en-us/microsoft-copilot/blog/copilot-studio/model-context-protocol-mcp-is-now-generally-available-in-microsoft-copilot-studio)
 - Microsoft Learn: [Create autonomous agents triggered by events](https://learn.microsoft.com/en-gb/power-platform/release-plan/2024wave2/microsoft-copilot-studio/create-automated-copilots-triggered-events)
-- Microsoft Learn: [Make your agent autonomous in Copilot Studio](https://learn.microsoft.com/training/modules/autonomous-agents-online-workshop)
-- Microsoft: [AutoReply agent pattern for Copilot Studio](https://microsoft.github.io/FastTrack/r/autoreply-agent/)
 - Microsoft Learn: [Problem with triggers in Copilot Studio (community question)](https://learn.microsoft.com/en-us/answers/questions/5833512/problem-with-triggers-in-copilot-studio)

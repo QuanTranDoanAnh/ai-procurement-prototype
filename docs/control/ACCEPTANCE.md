@@ -7,3 +7,6 @@ Written by `npm run accept -- <slice>` and `npm run reject -- <slice> "reason"`.
 | S0 | accepted | 2026-11-30 | 332fe57 | - |
 | S1 | accepted | 2026-12-01 | abc31ad | - |
 | S2 | accepted | 2026-12-01 | fef6fd1 | - |
+| S3 | superseded | 2026-12-02 | 1fbbb62 | Closed by re-baseline v3; not accepted |
+| S4 | superseded | 2026-12-02 | 1fbbb62 | Closed by re-baseline v3; not accepted |
+| S5 | superseded | 2026-12-02 | 1fbbb62 | Closed by re-baseline v3; not accepted |

@@ -53,7 +53,7 @@ const manifestRules = {
 
   "manifest-launchpad": manifestRule("The app is started from the launchpad through intent-based navigation.", ["UI-FND-03"], ({ manifest, at }) => {
     const inbounds = manifest["sap.app"]?.crossNavigation?.inbounds;
-    if (!inbounds || !Object.keys(inbounds).length) at("sap.app", "sap.app/crossNavigation/inbounds is missing. The app must be reachable from SAP Build Work Zone by intent.");
+    if (!inbounds || !Object.keys(inbounds).length) at("sap.app", "sap.app/crossNavigation/inbounds is missing. The app must be reachable from the launchpad by intent.");
   }),
 
   "manifest-flex-enabled": manifestRule("UI adaptation and variant management are enabled.", ["UI-FND-06"], ({ manifest, at }) => {

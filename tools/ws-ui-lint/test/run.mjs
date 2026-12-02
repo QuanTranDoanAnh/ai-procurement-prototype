@@ -66,7 +66,10 @@ check(ui5Good.status === 0, "UI5 linter: good fixture has no findings", (ui5Good
 const ui5Bad = ui5("bad");
 check(ui5Bad.status === 1 && (ui5Bad.stdout + ui5Bad.stderr).includes("UI5 linter report"), "UI5 linter: bad fixture has findings", (ui5Bad.stdout + ui5Bad.stderr).trim().slice(0, 300));
 
-const catalogue = JSON.parse(fs.readFileSync(path.join(here, "../requirements.json"), "utf8")).requirements;
+const allRequirements = JSON.parse(fs.readFileSync(path.join(here, "../requirements.json"), "utf8")).requirements;
+const catalogue = allRequirements.filter((r) => !r.withdrawn);
+const withdrawnWithRule = allRequirements.filter((r) => r.withdrawn && r.lint.length);
+check(withdrawnWithRule.length === 0, "Catalogue: a withdrawn requirement has no lint rule", withdrawnWithRule.map((r) => r.id).join(", "));
 const mapped = new Set(catalogue.flatMap((r) => r.lint));
 const known = new Set([...expected.map((r) => (r === "no-alert" ? "eslint:no-alert" : r)), ...cssRules.map((r) => `stylelint:${r}`), "ui5lint"]);
 const unmapped = [...known].filter((r) => !mapped.has(r));
@@ -84,6 +87,6 @@ check(badSeverity.length === 0, "Severity: MUST is an error, SHOULD is a warning
 const lintOnly = catalogue.filter((r) => r.verify.includes("lint") !== r.lint.length > 0);
 check(lintOnly.length === 0, "Catalogue: 'lint' verification matches listed rules", lintOnly.map((r) => r.id).join(", "));
 
-console.log(`\n${catalogue.length} requirements, ${catalogue.filter((r) => r.lint.length).length} with automated checks, ${expected.length} ESLint rules, ${cssRules.length} Stylelint rules.`);
+console.log(`\n${catalogue.length} requirements in force, ${catalogue.filter((r) => r.lint.length).length} with automated checks, ${expected.length} ESLint rules, ${cssRules.length} Stylelint rules.`);
 console.log(`Findings in bad fixture: ${bad.length} (ESLint).`);
 process.exit(failed ? 1 : 0);

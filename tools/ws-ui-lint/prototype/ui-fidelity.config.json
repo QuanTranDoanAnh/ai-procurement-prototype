@@ -11,41 +11,27 @@
     { "name": "desktop", "width": 1440, "height": 900, "density": "sapUiSizeCompact" },
     { "name": "tablet", "width": 1024, "height": 768 }
   ],
-  "users": { "anna": "", "jonas": "", "miriam": "" },
+  "users": { "anna": "", "ben": "", "jonas": "", "katrin": "", "miriam": "" },
   "defaultUser": "anna",
   "screens": [
     {
-      "name": "orders-list",
-      "url": "/launchpad.html#PurchaseOrder-manage",
+      "name": "readiness-list",
+      "url": "/launchpad.html#SupplierReadiness-display",
       "waitFor": ".sapUiMdcTable",
       "expect": [".sapFDynamicPage", ".sapUiMdcTable"]
     },
     {
-      "name": "order-readiness",
-      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018731',IsActiveEntity=true)",
-      "waitFor": ".sapUxAPObjectPageLayout",
-      "expect": [".sapUxAPObjectPageLayout", ".sapMMsgStrip", "[id$='readinessTable']"]
-    },
-    {
-      "name": "order-assistant",
-      "url": "/launchpad.html#PurchaseOrder-manage&/PurchaseOrders(orderNumber='4500018731',IsActiveEntity=true)",
-      "waitFor": ".sapUxAPObjectPageLayout",
-      "steps": [{ "click": "[id$='openAssistant']" }, { "wait": "[id$='assistantPane']" }, { "click": "[id$='quickPrompt0']" }, { "wait": "[id$='assistantPane'] .sapFCard" }],
-      "expect": ["[id$='assistantPane']"],
-      "conversation": { "pane": "[id$='assistantPane']", "input": "[id$='promptInput']", "card": ".sapFCard", "notice": "[id$='aiNotice']" }
-    },
-    {
-      "name": "inbox-list",
+      "name": "decision-request",
       "user": "jonas",
-      "url": "/launchpad.html#QualificationException-decide",
-      "waitFor": ".sapUiMdcTable",
-      "expect": [".sapFDynamicPage", ".sapUiMdcTable"]
+      "url": "/launchpad.html#ExceptionRequest-decide&/ExceptionRequests('EXC-1007')",
+      "waitFor": ".sapUxAPObjectPageLayout",
+      "expect": [".sapUxAPObjectPageLayout"]
     },
     {
       "name": "mailbox-message",
       "url": "/launchpad.html#SupplierInquiry-answer&/InquiryMessages('M1')",
       "waitFor": ".sapUxAPObjectPageLayout",
-      "expect": [".sapUxAPObjectPageLayout", "[id$='assistantPanel']", "[id$='aiNotice']"]
+      "expect": [".sapUxAPObjectPageLayout", "[id$='aiNotice']"]
     }
   ]
 }

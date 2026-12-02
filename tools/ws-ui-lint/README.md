@@ -1,8 +1,8 @@
 # UI design standards lint set (`eslint-plugin-ws-ui`)
 
-Automated checks for the document *UI Design Standards and Requirements* of the AI in Procurement solution (supplier lifecycle wave). The checks run in the editor (VS Code), in an AI coding agent (Claude Code) and in the build pipeline, and report each finding on the line that causes it.
+Automated checks for the document *UI Design Standards and Requirements* of the AI for Supplier Lifecycle Management solution. The checks run in the editor (VS Code), in an AI coding agent (Claude Code) and in the build pipeline, and report each finding on the line that causes it.
 
-The catalogue has 64 requirements. 35 of them have at least one automated check. The other 29 can only be verified by design review or test; the lint set says nothing about them. The rules apply to SAPUI5 code the project writes: the solution's own app and extensions of SAP apps. They do not apply to content shown in Outlook or SAP Joule.
+The catalogue has 67 requirements in force. 35 of them have at least one automated check. The other 32 can only be verified by design review or test; the lint set says nothing about them. Two further requirements are withdrawn and keep their numbers. The rules apply to SAPUI5 code the project writes: the readiness view, the decision screen and the rule review screen. They do not apply to the enhancement of the requisition, to the decision card, or to content shown in Outlook or in the customer's assistant.
 
 | Tool | What it checks | Rules |
 |---|---|---|
@@ -17,7 +17,7 @@ The catalogue has 64 requirements. 35 of them have at least one automated check.
 | Path | Purpose |
 |---|---|
 | `plugin/` | ESLint plugin: text parser, rules for XML, manifest, i18n, CDS, HTML and JavaScript |
-| `requirements.json` | The 64 requirements with level, source, verification method and lint rules |
+| `requirements.json` | The requirements with level, source, verification method and lint rules; a withdrawn requirement carries `withdrawn` with the reason |
 | `docs/requirements.md` | Readable catalogue and rule mapping, generated |
 | `ws-ui.config.json` | Project values the rules need (UI5 version, theme, floorplans, glossary) |
 | `eslint.config.mjs`, `stylelint.config.mjs`, `ui5lint.config.mjs` | Configuration files to copy into the UI project |
@@ -63,9 +63,9 @@ The values delivered here are placeholders. Set them before the first run.
 | `minUI5Version` | Pinned SAPUI5 baseline (UI-FND-02) | `1.136.0`, to be confirmed against the customer's SAP Build Work Zone and SAP S/4HANA |
 | `customerTheme` | ID of the customer's corporate theme (UI-THM-01) | `customer_horizon`, placeholder |
 | `allowedThemes` | Themes allowed in local test pages | The four Horizon themes |
-| `feTemplates` | Routing target and the floorplan it must use (UI-FLP-01) | Five targets of the administration app from the floorplan mapping; rename to the real targets |
+| `feTemplates` | Routing target and the floorplan it must use (UI-FLP-01), for a project with one app | Empty; the delivered values use `apps` |
 | `requireFlexibleColumnLayout` | A detail opens in a second column (UI-FLP-02) | `true` |
-| `apps` | For a project with several apps: one entry per app, keyed by `sap.app/id`, each with its own `feTemplates` and, where it differs from `requireFlexibleColumnLayout`, `flexibleColumnLayout`. When `apps` is used, a manifest of an app that is not listed is reported | Empty: the top-level `feTemplates` apply to every manifest |
+| `apps` | For a project with several apps: one entry per app, keyed by `sap.app/id`, each with its own `feTemplates` and, where it differs from `requireFlexibleColumnLayout`, `flexibleColumnLayout`. When `apps` is used, a manifest of an app that is not listed is reported | Three apps with the eight routing targets of the floorplan mapping: `slm.readiness`, `slm.decision`, `slm.rules`. The app IDs and target names are placeholders; rename to the real ones |
 | `locales`, `i18nBase` | Languages and base translation file (UI-TXT-02) | `en`, `de` |
 | `classPrefix` | Prefix of custom CSS classes (UI-THM-06) | `ws`. The Stylelint pattern in `stylelint.config.mjs` must match. |
 | `aiActionKeyPrefix`, `aiLabelForbiddenWords` | Labels of AI actions (UI-AI-04) | `aiAction`; `AI`, `KI` |
@@ -154,16 +154,16 @@ npm test
 
 The test lints two sample apps in `test/fixtures`. The conforming app must have no findings in ESLint, Stylelint and the UI5 linter. The non-conforming app must trigger every ESLint rule and every Stylelint rule. The test also checks that every rule belongs to a requirement and every rule named in `requirements.json` exists.
 
-Tested with Node.js 22, ESLint 10.16, Stylelint 18.1 and UI5 linter 1.23. The command line, the self-test and the Claude Code hook were run. The VS Code settings follow the documentation of the extensions and were not run in an editor.
+Tested with Node.js 22, ESLint 10.16, Stylelint 18.1 and UI5 linter 1.23. For version 1.4.0 the command line and the two self-tests were run; the Claude Code hook was last run with version 1.3.0 and is unchanged. The VS Code settings follow the documentation of the extensions and were not run in an editor.
 
 ## Prototype UI fidelity kit (`prototype/`)
 
-The lint set checks source code. For the interactive prototype, a second layer checks the rendered screens, so that the prototype looks like a real SAP Fiori app and its assistant pane like Joule Work.
+The lint set checks source code. For the interactive prototype, a second layer checks the rendered screens, so that the prototype looks like a real SAP Fiori app.
 
 | File | Purpose |
 |---|---|
-| `prototype/UI-FIDELITY-RULES.md` | 22 rules (PF-01 to PF-22), the 15 runtime checks, the check sequence and what is not allowed |
-| `prototype/fidelity-check.mjs` | Opens each screen of the running prototype in a browser, runs the checks PF-C01 to PF-C15, saves screenshots |
+| `prototype/UI-FIDELITY-RULES.md` | 25 rules (PF-01 to PF-25, four of them withdrawn), the 16 runtime checks, the check sequence and what is not allowed |
+| `prototype/fidelity-check.mjs` | Opens each screen of the running prototype in a browser, runs the checks PF-C01 to PF-C16, saves screenshots |
 | `prototype/ui-fidelity.config.json` | Screens, steps to reach them, viewports, limits. Starting values; adjust URLs and selectors to the real app |
 | `prototype/VISUAL-REVIEW.md` | Checklist for the review of the screenshots against reference images |
 | `prototype/CLAUDE-prototype.md` | Section for the project's `CLAUDE.md` |
@@ -193,7 +193,7 @@ npx playwright install chromium
 
 The check exits with code 1 when there is at least one error. To use an installed Chrome instead of the Playwright browser, set `WS_UI_CHROME` to its path; in a container, set `WS_UI_NO_SANDBOX=1`.
 
-The self-test `npm run test:fidelity` starts a local SAPUI5 server (packages from npm) with a conforming and a non-conforming sample. It was run with SAPUI5 1.136: the conforming sample, a freestyle page inside the launchpad sandbox, has no findings; the non-conforming sample triggers all 15 checks. The check has not yet been run against screens generated by SAP Fiori elements. The selectors in the delivered configuration and the list of allowed libraries are starting values for that case.
+The self-test `npm run test:fidelity` starts a local SAPUI5 server (packages from npm) with a conforming and a non-conforming sample. It was run with SAPUI5 1.136: the conforming sample, a freestyle page inside the launchpad sandbox, has no findings; the non-conforming sample triggers all 16 checks. The self-test uses freestyle pages; it does not contain screens generated by SAP Fiori elements. PF-C16 was tested with a plain object status. The selectors in the delivered configuration and the list of allowed libraries are starting values for that case.
 
 ## Changing the catalogue
 

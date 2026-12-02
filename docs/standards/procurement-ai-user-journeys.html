@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI for Supplier Lifecycle Management: User Journeys</title>
+<style>
+:root{--ink:#22221f;--muted:#5f5e5a;--line:#d9d7ce;--soft:#f5f4ef;--accent:#3c3489;--page:#ffffff}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;background:var(--page);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.6}
+main{max-width:940px;margin:0 auto;padding:40px 28px 80px}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;font-weight:650}
+h2{font-size:1.35rem;margin:2.6rem 0 .8rem;padding-top:1.2rem;border-top:1px solid var(--line);font-weight:650}
+h3{font-size:1.08rem;margin:1.8rem 0 .6rem;font-weight:650}
+h4{font-size:1rem;margin:1.4rem 0 .5rem;font-weight:650}
+p{margin:.7rem 0}
+ul,ol{margin:.6rem 0;padding-left:1.4rem}
+li{margin:.25rem 0}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--soft);padding:.1em .35em;border-radius:4px}
+.meta{color:var(--muted);margin:0 0 1.6rem}
+nav.toc{background:var(--soft);border-radius:10px;padding:14px 20px;margin:1.4rem 0 0}
+nav.toc .toc-title{font-weight:650;margin-bottom:.3rem}
+nav.toc ul{list-style:none;padding-left:0;margin:0;columns:2;column-gap:32px}
+nav.toc li{margin:.15rem 0;break-inside:avoid}
+nav.toc a{text-decoration:none}
+nav.toc a:hover{text-decoration:underline}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:650}
+figure.diagram{margin:1.4rem 0 .3rem;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+figure.diagram svg{display:block;width:100%;height:auto}
+figure.diagram + p{color:var(--muted);font-size:.9rem;margin-top:.4rem}
+svg text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.d-t{font-size:13px;font-weight:600}
+.d-s{font-size:11px}
+.d-plain{fill:#2c2c2a}
+.d-gray rect{fill:#f1efe8;stroke:#888780;stroke-width:1}
+.d-gray text{fill:#2c2c2a}
+.d-purple rect{fill:#eeedfe;stroke:#534ab7;stroke-width:1}
+.d-purple text{fill:#26215c}
+.d-teal rect{fill:#e1f5ee;stroke:#0f6e56;stroke-width:1}
+.d-teal text{fill:#04342c}
+.d-amber rect{fill:#faeeda;stroke:#854f0b;stroke-width:1}
+.d-amber text{fill:#412402}
+.d-dash rect{stroke-dasharray:5 4}
+.wf-chat{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.wf-msg{max-width:78%;padding:8px 12px;border-radius:10px}
+.wf-user{align-self:flex-end;background:var(--soft)}
+.wf-agent{align-self:flex-start;border:1px solid var(--line)}
+.wf-src{font-size:12px;margin-top:4px}
+.wf-card{align-self:flex-start;width:88%;border:1px solid #534ab7;border-radius:10px;padding:12px 14px}
+.wf-kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:4px 12px}
+.wf-input{color:var(--muted)}
+.d-frame{fill:none;stroke:#888780;stroke-width:1;stroke-dasharray:5 4}
+.d-side{fill:#ffffff;stroke:#b4b2a9;stroke-width:1}
+.d-arr{stroke:#5f5e5a;stroke-width:1.5;fill:none}
+.d-link{stroke:#b4b2a9;stroke-width:1.2;stroke-dasharray:3 3}
+.wf{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff;margin:1.2rem 0;font-size:13px;line-height:1.45}
+.wf-label{font-size:12px;color:var(--muted);margin-bottom:10px}
+.wf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.wf-title{font-weight:650;font-size:15px}
+.wf-small{font-size:14px;margin-bottom:8px}
+.wf-muted{color:var(--muted)}
+.wf-gap{margin-top:12px;margin-bottom:4px}
+.wf-badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px}
+.b-info{background:#e6f1fb;color:#0c447c}
+.b-warn{background:#faeeda;color:#633806}
+.b-danger{background:#fcebeb;color:#791f1f}
+.wf-filters{display:flex;gap:8px;margin-bottom:12px}
+.wf-filters .wf-field{flex:1;color:var(--muted)}
+.wf-field{display:block;border:1px solid #b4b2a9;border-radius:6px;padding:6px 9px;background:#fff;min-height:32px}
+.wf-num{display:inline-block;min-height:0;padding:2px 12px}
+.wf-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.wf-metric{background:var(--soft);border-radius:8px;padding:10px 12px}
+.wf-metric span{display:block;color:var(--muted)}
+.wf-metric b{font-size:20px;font-weight:650}
+.wf-list{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.wf-row{display:grid;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);align-items:center}
+.wf-row:last-child{border-bottom:0}
+.wf-row.h{color:var(--muted);background:#fafaf7}
+.wf-row.sel{background:var(--soft)}
+.wf-row b{font-weight:650}
+.cols-worklist{grid-template-columns:minmax(0,1.7fr) 1fr .6fr .6fr .6fr 1.6fr}
+.cols-criteria{grid-template-columns:minmax(0,2.1fr) .5fr .7fr .7fr 1.5fr}
+.cols-confirm{grid-template-columns:minmax(0,1.4fr) minmax(0,1.5fr) .6fr .9fr 1.4fr}
+.wf-panel{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:10px}
+.wf-cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.wf-cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.wf-quote{border-left:2px solid #b4b2a9;padding-left:10px}
+.wf-kpis{display:flex;gap:18px;text-align:right}
+.wf-kpis span span{display:block}
+.wf-kpis b{font-size:18px;font-weight:650}
+.wf-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.wf-btn{display:inline-block;border:1px solid #888780;border-radius:6px;padding:5px 12px;background:#fff}
+.wf-btn.primary{background:#2c2c2a;color:#fff;border-color:#2c2c2a}
+td.nw{white-space:nowrap}
+.wf-row.cols-req{grid-template-columns:2fr 1.3fr 1fr 1.7fr 1fr}
+.wf-warnstrip{background:#faeeda;border-color:#854f0b;margin-top:0}
+.wf-kv-narrow{grid-template-columns:100px minmax(0,1fr)}
+.wf-zones{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.wf-zones .wf-msg,.wf-zones .wf-card{max-width:100%;width:auto}
+.wf-zone-shell{margin-top:0;margin-bottom:2px;background:var(--soft)}
+.wf-zone-flag{border:1px solid #b4b2a9}
+.b-ok{background:#e1f5ee;color:#085041}
+.wf-tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.wf-tab{border:1px solid var(--line);border-radius:6px;padding:4px 10px}
+.wf-tab.on{border-color:#2c2c2a;font-weight:650}
+.wf-row.cols-ready{grid-template-columns:minmax(0,2.1fr) .7fr .9fr minmax(0,1.5fr) 1.2fr}
+.wf-row.cols-prop{grid-template-columns:.4fr minmax(0,1.5fr) minmax(0,1.9fr) minmax(0,1.3fr)}
+@media (max-width:640px){main{padding:24px 16px 60px}nav.toc ul{columns:1}.wf-cols2,.wf-cols3,.wf-zones{grid-template-columns:1fr}.wf-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{main{max-width:none;padding:0}h2{break-after:avoid}tr,figure,.wf{break-inside:avoid}a{color:inherit;text-decoration:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>AI for Supplier Lifecycle Management: User Journeys</h1>
+<p class="meta">Draft v0.4.2 · 2 December 2026 · Status: for review</p>
+<nav class="toc" aria-label="Contents"><div class="toc-title">Contents</div>
+<ul>
+<li><a href="#1-purpose-and-what-changed">1. Purpose and what changed</a></li>
+<li><a href="#2-people-and-roles">2. People and roles</a></li>
+<li><a href="#3-where-the-solution-appears-in-the-working-day">3. Where the solution appears in the working day</a></li>
+<li><a href="#4-the-journeys-at-a-glance">4. The journeys at a glance</a></li>
+<li><a href="#5-journey-a-readiness-when-a-supplier-is-qualified">5. Journey A: readiness when a supplier is qualified</a></li>
+<li><a href="#6-journey-b-second-control-at-the-purchase-requisition">6. Journey B: second control at the purchase requisition</a></li>
+<li><a href="#7-journey-c-requesting-an-exception">7. Journey C: requesting an exception</a></li>
+<li><a href="#8-journey-d-deciding-an-exception">8. Journey D: deciding an exception</a></li>
+<li><a href="#9-journey-e-from-the-workbook-to-a-signed-off-rule-version">9. Journey E: from the workbook to a signed-off rule version</a></li>
+<li><a href="#10-journey-f-answering-a-supplier-inquiry">10. Journey F: answering a supplier inquiry</a></li>
+<li><a href="#11-journey-g-routing-an-inquiry-without-an-approved-answer">11. Journey G: routing an inquiry without an approved answer</a></li>
+<li><a href="#12-journey-h-improving-the-knowledge">12. Journey H: improving the knowledge</a></li>
+<li><a href="#13-a-day-of-the-purchaser">13. A day of the purchaser</a></li>
+<li><a href="#14-supporting-journeys">14. Supporting journeys</a></li>
+<li><a href="#15-later-journeys">15. Later journeys</a></li>
+<li><a href="#16-first-step-and-later">16. First step and later</a></li>
+<li><a href="#17-what-changes-and-what-stays">17. What changes and what stays</a></li>
+<li><a href="#18-requirements-and-where-the-journeys-meet-them">18. Requirements and where the journeys meet them</a></li>
+<li><a href="#19-dependencies-and-questions">19. Dependencies and questions</a></li>
+</ul>
+</nav>
+<p>This version replaces v0.3, <em>AI in Procurement, Supplier Lifecycle Wave: User Journeys</em>, which was built around a warning at the purchase order. It follows the <em>Customer Intent Description</em> (v0.3.2) and the <em>Solution Architecture</em> (v0.5.2). Versions 0.4.1 and 0.4.2 change the screen sketches only: status colours and the weight of buttons follow the <em>UI Design Standards</em> (v0.3), and one row number in the sketch of the rule review was corrected.</p>
+<h2 id="1-purpose-and-what-changed">1. Purpose and what changed</h2>
+<p>This document describes how people work with the two assistants:</p>
+<ul>
+<li><strong>Supplier Onboarding and Qualification Assistant (WP1).</strong> When a supplier is registered and qualified, the purchaser sees every requirement that the customer's rules demand and what is missing. The purchaser adds what is missing, or has an exception confirmed and recorded by the function that owns the requirement. At the purchase requisition, a warning catches what was missed.</li>
+<li><strong>Supplier Inquiry Pre-Filter and Auto-Response Assistant (WP2).</strong> When a supplier writes with a question, the buyer finds a prepared reply to check and send, or a proposal where to route the question.</li>
+</ul>
+<p>Supplier performance assessment (WP3) has no journeys. It is advisory work, and its journeys follow from the process the customer decides on.</p>
+<p>Nobody gets a new workplace. The purchaser works in SAP Ariba SLP and SAP S/4HANA, the functions in Teams or Outlook, the buyer in the mailbox. New are one view in the SAP Fiori launchpad, one screen for a decision and one screen for the owners of the rules.</p>
+<p>The journeys describe the target behaviour. Where they state behaviour that the <em>Solution Architecture</em> does not define yet, it is marked as proposed. Section 16 says which parts belong to the first step. Section 19 lists the steps that depend on a feasibility check or an open decision, and ten questions that the journeys themselves raise.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Version 0.3</th>
+<th>Version 0.4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main journey</td>
+<td>A gap at the purchase order</td>
+<td>Journey A: readiness when a supplier is qualified</td>
+</tr>
+<tr>
+<td>Control in the transaction</td>
+<td>Purchase order</td>
+<td>Journey B: purchase requisition</td>
+</tr>
+<tr>
+<td>Readiness details</td>
+<td>A section inside the purchase order</td>
+<td>One readiness view in the SAP Fiori launchpad of SAP S/4HANA, used by journeys A and B</td>
+</tr>
+<tr>
+<td>Exception</td>
+<td>One per requirement and order</td>
+<td>One per supplier, product group, operating company and requirement, with a review date</td>
+</tr>
+<tr>
+<td>Continuing with a gap</td>
+<td>The order is saved; the warning is recorded</td>
+<td>The requisition is saved; a justification is recorded. A justification is not an exception</td>
+</tr>
+<tr>
+<td>Decision of the function</td>
+<td>A task in a channel still to be agreed</td>
+<td>A card in Teams or Outlook. In the first step the card links to a decision screen</td>
+</tr>
+<tr>
+<td>Rule change</td>
+<td>Upload and activate</td>
+<td>Clean, define, extract, review, sign off, activate. AI proposes conditions; the tab owners approve each one</td>
+</tr>
+<tr>
+<td>Status words</td>
+<td>Met, Missing, In progress, Exception requested</td>
+<td>The fixed words of the <em>Solution Architecture</em>, section 7.4</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-people-and-roles">2. People and roles</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Who this is</th>
+<th>What they do with the solution</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purchaser</td>
+<td>Qualifies suppliers and works on purchase requisitions</td>
+<td>Sees what a supplier needs and what is missing; requests exceptions; justifies a requisition that continues with a gap</td>
+<td>Readiness view and requisition in SAP S/4HANA; SAP Ariba SLP as today</td>
+</tr>
+<tr>
+<td>Function representative</td>
+<td>Member of HSE, Human Rights, Quality, OT, Cyber or Data Protection, named for an operating company</td>
+<td>Confirms, rejects or returns exception requests for the requirements of the function</td>
+<td>Card in Teams or Outlook; decision screen</td>
+</tr>
+<tr>
+<td>Tab owner</td>
+<td>The person in a function who owns a tab of the qualification workbook</td>
+<td>Cleans the tab; reviews the conditions that AI proposes; signs off the tab</td>
+<td>Workbook; rule review screen</td>
+</tr>
+<tr>
+<td>SLM process owner</td>
+<td>Owner of the workbook as a whole</td>
+<td>Agrees the meaning of flags and conditions; activates a rule version; follows open requests</td>
+<td>Rule review screen</td>
+</tr>
+<tr>
+<td>Buyer</td>
+<td>Receives supplier questions</td>
+<td>Checks, edits and sends drafted replies; routes inquiries</td>
+<td>Outlook</td>
+</tr>
+<tr>
+<td>Key user of the operating company</td>
+<td>First resolver after the buyer</td>
+<td>Answers routed inquiries</td>
+<td>Outlook</td>
+</tr>
+<tr>
+<td>Central administration</td>
+<td>Second resolver</td>
+<td>Answers what key users cannot; opens a ticket where needed</td>
+<td>Outlook, IT service tool</td>
+</tr>
+<tr>
+<td>Knowledge owner</td>
+<td>Maintains the approved supplier guidance</td>
+<td>Closes the gaps that the measurements show</td>
+<td>SharePoint</td>
+</tr>
+<tr>
+<td>Directory administrator</td>
+<td>A person at the customer</td>
+<td>Maintains who represents which function for which operating company, with deputies</td>
+<td>Approver directory</td>
+</tr>
+<tr>
+<td>Supplier</td>
+<td>External company</td>
+<td>Fills in questionnaires in SAP Ariba; writes inquiries; receives replies. Does not use the solution</td>
+<td>SAP Ariba, e-mail</td>
+</tr>
+<tr>
+<td>Auditor</td>
+<td>Internal audit or compliance</td>
+<td>Traces a result, an exception, a justification or a reply</td>
+<td>Audit log</td>
+</tr>
+<tr>
+<td>Operator</td>
+<td>Application support</td>
+<td>Watches the connections, the calls from the requisition and the e-mail trigger</td>
+<td>Monitoring</td>
+</tr>
+</tbody>
+</table></div>
+<p>The customer's texts say "purchaser" for qualification and "buyer" for supplier questions. This document keeps both words. Whether these are the same people in every operating company is not confirmed.</p>
+<h2 id="3-where-the-solution-appears-in-the-working-day">3. Where the solution appears in the working day</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Moment</th>
+<th>Today</th>
+<th>With the solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A supplier is to be qualified for a product group</td>
+<td>The purchaser looks the requirements up in the Excel workbook and selects the questionnaires in SAP Ariba SLP. Nothing shows whether one was left out</td>
+<td>The readiness view lists the required questionnaires, each with its row in the workbook, and marks what is missing in SAP Ariba SLP</td>
+</tr>
+<tr>
+<td>A requirement is not to be applied to a supplier</td>
+<td>The purchaser asks the function by e-mail. The answer stays in a mailbox</td>
+<td>The purchaser requests an exception in the readiness view. The function decides in a recorded step. The register holds who decided, when, why and until when</td>
+</tr>
+<tr>
+<td>A supplier qualified for one product group is used for another</td>
+<td>"Qualified" hides the difference. It is worked out by hand, or missed</td>
+<td>Readiness is shown per product group. The requisition warns</td>
+</tr>
+<tr>
+<td>A requisition names a supplier with a gap</td>
+<td>Nothing points to it, apart from the status of the central questionnaires that the customer's IT is testing</td>
+<td>A warning names the gaps. The requisition can be saved. To continue, the purchaser records a justification</td>
+</tr>
+<tr>
+<td>The workbook changes</td>
+<td>The file is updated. Whether purchasers apply the change depends on people knowing</td>
+<td>A new rule version is reviewed, signed off and activated. From then on every result uses it and names it</td>
+</tr>
+<tr>
+<td>A supplier asks a routine question</td>
+<td>The buyer stops other work, searches the answer and writes the reply</td>
+<td>The buyer finds a draft with its sources, checks it and sends it</td>
+</tr>
+<tr>
+<td>A supplier asks something that has no standard answer</td>
+<td>The buyer answers from memory or forwards without context</td>
+<td>The buyer gets a summary, a proposal for the right resolver and a holding reply for the supplier</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-the-journeys-at-a-glance">4. The journeys at a glance</h2>
+<figure class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" role="img" aria-labelledby="jm-t jm-d">
+<title id="jm-t">How the journeys connect</title>
+<desc id="jm-d">Work package 1: journey E turns the workbook into a signed-off rule version, which journeys A and B use. In journey A the purchaser sees the readiness of a supplier that is being qualified. In journey B the purchaser is warned at the purchase requisition; the warning opens the same readiness view. From both, the purchaser can request an exception in journey C, which the function decides in journey D; the new state then shows in every channel. At the requisition the purchaser can also continue with a recorded justification. Work package 2: a supplier e-mail is recognised, read and classified; with an approved source a reply is drafted in journey F, without one a summary and a routing proposal are prepared in journey G; the buyer checks and sends or routes; in journey H the knowledge owner closes gaps.</desc>
+<defs><marker id="jm-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="d-t d-plain" x="8" y="16" text-anchor="start">WP1 Supplier Onboarding and Qualification Assistant</text>
+<g class="d-gray"><rect x="8" y="28" width="884" height="48" rx="6"/><text class="d-t" x="450.0" y="49.0" text-anchor="middle">E. Rule base: from the workbook to a signed-off rule version</text><text class="d-s" x="450.0" y="65.0" text-anchor="middle">Tab owners review what AI proposes and sign off; the SLM process owner activates the version</text></g>
+<line x1="145" y1="76" x2="145" y2="100" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#jm-arrow)"/>
+<text class="d-s d-plain" x="153" y="92" text-anchor="start">active rule version</text>
+<rect class="d-frame" x="8" y="102" width="274" height="236" rx="8"/>
+<text class="d-s d-plain" x="20" y="120" text-anchor="start">Purchaser in SAP S/4HANA</text>
+<g class="d-teal"><rect x="16" y="130" width="258" height="60" rx="6"/><text class="d-t" x="145.0" y="157.0" text-anchor="middle">A. Readiness at qualification</text><text class="d-s" x="145.0" y="173.0" text-anchor="middle">Readiness view for the supplier</text></g>
+<g class="d-teal"><rect x="16" y="266" width="258" height="60" rx="6"/><text class="d-t" x="145.0" y="293.0" text-anchor="middle">B. Warning at the requisition</text><text class="d-s" x="145.0" y="309.0" text-anchor="middle">Requisition item with a supplier</text></g>
+<line x1="145" y1="266" x2="145" y2="193" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#jm-arrow)"/>
+<text class="d-s d-plain" x="153" y="232" text-anchor="start">opens the same view</text>
+<g class="d-teal"><rect x="330" y="186" width="240" height="60" rx="6"/><text class="d-t" x="450.0" y="213.0" text-anchor="middle">C. Request an exception</text><text class="d-s" x="450.0" y="229.0" text-anchor="middle">Justification drafted with AI, edited</text></g>
+<g class="d-teal"><rect x="622" y="186" width="270" height="60" rx="6"/><text class="d-t" x="757.0" y="213.0" text-anchor="middle">D. Function decides</text><text class="d-s" x="757.0" y="229.0" text-anchor="middle">Confirm, reject or return, with a reason</text></g>
+<g class="d-gray"><rect x="330" y="284" width="240" height="52" rx="6"/><text class="d-t" x="450.0" y="307.0" text-anchor="middle">Continue with a justification</text><text class="d-s" x="450.0" y="323.0" text-anchor="middle">recorded with the requisition item</text></g>
+<line x1="274" y1="172" x2="328" y2="204" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#jm-arrow)"/>
+<line x1="274" y1="280" x2="328" y2="230" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#jm-arrow)"/>
+<line x1="274" y1="310" x2="328" y2="310" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#jm-arrow)"/>
+<line x1="570" y1="216" x2="620" y2="216" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#jm-arrow)"/>
+<line x1="757" y1="186" x2="757" y2="148" stroke="#5F5E5A" stroke-width="1.3" />
+<line x1="757" y1="148" x2="277" y2="148" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#jm-arrow)"/>
+<text class="d-s d-plain" x="300" y="141" text-anchor="start">Confirmed, rejected or returned: the new state shows in every channel</text>
+<text class="d-s d-plain" x="586" y="268" text-anchor="start">Teams or Outlook; decided by a person, never by an agent</text>
+<text class="d-t d-plain" x="8" y="376" text-anchor="start">WP2 Supplier Inquiry Pre-Filter and Auto-Response Assistant</text>
+<g class="d-amber"><rect x="8" y="404" width="200" height="52" rx="6"/><text class="d-t" x="108.0" y="427.0" text-anchor="middle">Supplier e-mail</text><text class="d-s" x="108.0" y="443.0" text-anchor="middle">recognised, read, classified</text></g>
+<g class="d-amber"><rect x="236" y="388" width="212" height="40" rx="6"/><text class="d-s" x="342.0" y="412.0" text-anchor="middle">F. Approved source: draft reply</text></g>
+<g class="d-amber"><rect x="236" y="434" width="212" height="40" rx="6"/><text class="d-s" x="342.0" y="458.0" text-anchor="middle">G. No source: summary and routing</text></g>
+<g class="d-amber"><rect x="476" y="404" width="200" height="52" rx="6"/><text class="d-t" x="576.0" y="427.0" text-anchor="middle">Buyer in Outlook</text><text class="d-s" x="576.0" y="443.0" text-anchor="middle">checks, sends or routes</text></g>
+<g class="d-amber"><rect x="704" y="404" width="188" height="52" rx="6"/><text class="d-t" x="798.0" y="427.0" text-anchor="middle">H. Knowledge improved</text><text class="d-s" x="798.0" y="443.0" text-anchor="middle">from edits and routed cases</text></g>
+<line x1="208" y1="424" x2="234" y2="410" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#jm-arrow)"/>
+<line x1="208" y1="436" x2="234" y2="452" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#jm-arrow)"/>
+<line x1="448" y1="408" x2="474" y2="422" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#jm-arrow)"/>
+<line x1="448" y1="454" x2="474" y2="438" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#jm-arrow)"/>
+<line x1="676" y1="430" x2="702" y2="430" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#jm-arrow)"/>
+<text class="d-s d-plain" x="8" y="506" text-anchor="start">Teal: journeys of WP1 with a person in the lead. Amber: WP2. Gray: rule base and records.</text>
+</svg>
+</figure>
+
+<p><em>Figure 1. How the journeys connect.</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Journey</th>
+<th>Person in the lead</th>
+<th>Place</th>
+<th>Work package</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. Readiness when a supplier is qualified</td>
+<td>Purchaser</td>
+<td>Readiness view in SAP S/4HANA; SAP Ariba SLP</td>
+<td class="nw">WP1</td>
+</tr>
+<tr>
+<td>B. Second control at the purchase requisition</td>
+<td>Purchaser</td>
+<td>Requisition in SAP S/4HANA</td>
+<td class="nw">WP1</td>
+</tr>
+<tr>
+<td>C. Requesting an exception</td>
+<td>Purchaser</td>
+<td>Readiness view or requisition</td>
+<td class="nw">WP1</td>
+</tr>
+<tr>
+<td>D. Deciding an exception</td>
+<td>Function representative</td>
+<td>Teams or Outlook; decision screen</td>
+<td class="nw">WP1</td>
+</tr>
+<tr>
+<td>E. From the workbook to a signed-off rule version</td>
+<td>Tab owners, SLM process owner</td>
+<td>Workbook; rule review screen</td>
+<td class="nw">WP1</td>
+</tr>
+<tr>
+<td>F. Answering a supplier inquiry</td>
+<td>Buyer</td>
+<td>Outlook</td>
+<td class="nw">WP2</td>
+</tr>
+<tr>
+<td>G. Routing an inquiry without an approved answer</td>
+<td>Buyer, key user, central administration</td>
+<td>Outlook</td>
+<td class="nw">WP2</td>
+</tr>
+<tr>
+<td>H. Improving the knowledge</td>
+<td>Knowledge owner</td>
+<td>SharePoint</td>
+<td class="nw">WP2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Journeys A and B are named as in the <em>Customer Intent Description</em>. Journey A is the main one. Journey B is the second control.</p>
+<h2 id="5-journey-a-readiness-when-a-supplier-is-qualified">5. Journey A: readiness when a supplier is qualified</h2>
+<p><strong>Goal.</strong> For every product group of the supplier, each requirement that the rules demand is either complete in SAP Ariba SLP or covered by an exception that the owning function confirmed.</p>
+<p><strong>Starts when</strong> a supplier is to be registered or qualified, or an existing supplier is to be used for a further product group or operating company.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Who</th>
+<th>Where</th>
+<th>What the person does</th>
+<th>What the solution does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Purchaser</td>
+<td>Readiness view</td>
+<td>Opens the view in the SAP Fiori launchpad. Gives supplier, product groups, operating company and country</td>
+<td>Finds the supplier in SAP Ariba SLP. The supplier does not have to exist in SAP S/4HANA yet</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Solution</td>
+<td>Background</td>
+<td></td>
+<td>Determines the required questionnaires from the active rule version. Each carries its owning function and its tab and row in the workbook</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Solution</td>
+<td>Background</td>
+<td></td>
+<td>Reads from SAP Ariba SLP which questionnaires exist for the supplier, with status and dates. Reads the exception register. Gives every requirement a state</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Purchaser</td>
+<td>Readiness view</td>
+<td>Reads the status and the list for each product group</td>
+<td>Shows the status per product group. States that the result comes from rules, which rule version was used and how old the data from SAP Ariba SLP is</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Purchaser</td>
+<td>Readiness view</td>
+<td>Selects a requirement that is missing</td>
+<td>Shows the rule and an explanation in plain language, marked as created with AI. Names the two ways forward</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Purchaser</td>
+<td>SAP Ariba SLP</td>
+<td>Follows the link to the supplier and sends the missing questionnaire, as today</td>
+<td>Links only. It sends no questionnaire</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Purchaser</td>
+<td>Readiness view</td>
+<td>Or: requests an exception for the requirement (journey C)</td>
+<td>Shows the requirement as "Exception pending"</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Purchaser</td>
+<td>Readiness view</td>
+<td>Comes back when the supplier has answered or the function has decided</td>
+<td>Reads SAP Ariba SLP and the register again and shows the new states</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Purchaser</td>
+<td>SAP Ariba SLP</td>
+<td>Completes the qualification, as today</td>
+<td>Nothing. It does not set the supplier's status</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Ends when</strong> every product group shows "Ready" or "Exception confirmed", or the purchaser decides not to use the supplier for a product group.</p>
+<p>The view shows what is missing; it cannot hold back a qualification in SAP Ariba SLP. What "a control, not a suggestion" can mean under this limit is open point O1 of the intent description.</p>
+<div class="wf" role="img" aria-label="Sketch of the readiness view for a supplier in the SAP Fiori launchpad of SAP S/4HANA">
+<div class="wf-label">Screen sketch: readiness view in the SAP Fiori launchpad of SAP S/4HANA · illustrative data</div>
+<div class="wf-head">
+<div><div class="wf-title">Qualification readiness: Nordwind Metall GmbH</div><div class="wf-muted">Supplier 100482 · found in SAP Ariba SLP · Operating company: pilot company · Country: Germany</div></div>
+<span class="wf-badge b-warn">Gap</span>
+</div>
+<div class="wf-tabs"><span class="wf-tab">Steel components · Ready</span><span class="wf-tab on">On-site installation services · Gap</span></div>
+<div class="wf-list">
+<div class="wf-row h cols-ready"><span>Requirement and source</span><span>Kind</span><span>Function</span><span>In SAP Ariba SLP</span><span>State</span></div>
+<div class="wf-row cols-ready"><span>Supplier registration<br><span class="wf-muted">General tab, row 3</span></span><span class="wf-muted">Central</span><span>Procurement</span><span>Registered</span><span><span class="wf-badge b-ok">Complete</span></span></div>
+<div class="wf-row cols-ready"><span>Quality questionnaire<br><span class="wf-muted">Quality tab, row 88</span></span><span class="wf-muted">Central</span><span>Quality</span><span>Approved, valid to 03/2028</span><span><span class="wf-badge b-ok">Complete</span></span></div>
+<div class="wf-row cols-ready"><span>Human rights questionnaire<br><span class="wf-muted">Human Rights tab, row 41</span></span><span class="wf-muted">Central</span><span>Human Rights</span><span>Approved, valid to 03/2028</span><span><span class="wf-badge b-ok">Complete</span></span></div>
+<div class="wf-row sel cols-ready"><span><b>HSE questionnaire for work on site</b><br><span class="wf-muted">HSE tab, row 214</span></span><span class="wf-muted">Modular</span><span>HSE</span><span>Not sent to this supplier</span><span><span class="wf-badge b-warn">Missing</span></span></div>
+<div class="wf-row cols-ready"><span>OT access questionnaire<br><span class="wf-muted">OT tab, row 57</span></span><span class="wf-muted">Modular</span><span>OT</span><span>Not sent to this supplier</span><span><span class="wf-badge b-warn">Missing</span></span></div>
+</div>
+<div class="wf-muted wf-gap">Determined by rule · Rule version 2026-12 · SAP Ariba SLP data from today 08:55 · Functions with signed-off rules: Procurement, Quality, Human Rights, HSE, OT. Not covered yet: Cyber, Data Protection.</div>
+<div class="wf-panel">
+<div class="wf-cols2">
+<div><div class="wf-muted">Rule for the selected requirement</div><div>Product group On-site installation services, all operating companies in Germany: HSE questionnaire for work on site required. Owner: HSE.</div></div>
+<div><div class="wf-muted">Explanation · created with AI</div><div>The supplier was qualified for delivering components. Work on the customer's sites adds health and safety requirements that were never requested from this supplier.</div></div>
+</div>
+</div>
+<div class="wf-actions"><span class="wf-muted">Next: send the questionnaire in SAP Ariba SLP, or request an exception from HSE.</span><span><span class="wf-btn">Open supplier in SAP Ariba SLP</span> <span class="wf-btn">Request exception</span></span></div>
+</div>
+
+<p><strong>Readiness view.</strong> One status per product group. Each requirement with its row in the workbook, its kind, its owning function, what SAP Ariba SLP holds and the resulting state. Below the list, where the result comes from and which functions it covers. For the selected requirement, the rule and the explanation. Two actions: open the supplier in SAP Ariba SLP, or request an exception.</p>
+<h3 id="51-states-the-purchaser-sees">5.1 States the purchaser sees</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>State of a requirement</th>
+<th>Meaning</th>
+<th>What the purchaser can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Complete</td>
+<td>The questionnaire is approved and valid in SAP Ariba SLP</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>In progress</td>
+<td>Sent to the supplier, or in approval</td>
+<td>Wait. Request an exception if the purchase cannot wait</td>
+</tr>
+<tr>
+<td>Missing</td>
+<td>Required and not present</td>
+<td>Send the questionnaire in SAP Ariba SLP, or request an exception</td>
+</tr>
+<tr>
+<td>Expired</td>
+<td>Was complete; the validity has passed</td>
+<td>Follow the reminder that SAP Ariba SLP has sent. The solution sends none</td>
+</tr>
+<tr>
+<td>Exception pending</td>
+<td>A request waits for the function</td>
+<td>Wait, or answer a question of the function</td>
+</tr>
+<tr>
+<td>Exception confirmed</td>
+<td>The function confirmed; valid until the review date</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Not determined</td>
+<td>No signed-off rule covers the product group, or the supplier could not be matched</td>
+<td>Nothing in the view. The case is listed for the owner of the rules or of the mapping</td>
+</tr>
+</tbody>
+</table></div>
+<p>The overall status of a product group is one of: Ready, Exception confirmed, Exception pending, Gap, Not checked. The words are the same in the requisition, on the card and in every later channel.</p>
+<h3 id="52-variants">5.2 Variants</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What the purchaser experiences</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The supplier is not registered yet</td>
+<td>Product groups, operating company and country are enough. The view lists what will be required, without a comparison</td>
+</tr>
+<tr>
+<td>Everything is complete</td>
+<td>"Ready". No action</td>
+</tr>
+<tr>
+<td>A questionnaire is with the supplier</td>
+<td>"In progress", with the number of days since it was sent</td>
+</tr>
+<tr>
+<td>Several product groups</td>
+<td>One status per product group. A supplier can be "Ready" for one and show a "Gap" for another</td>
+</tr>
+<tr>
+<td>A requirement applies only under a condition that is not known at qualification, for example a purchase value above a threshold</td>
+<td>Proposed: it is listed apart, with the condition in words, and does not count for the status. The requisition evaluates it with the data of the purchase (question J1)</td>
+</tr>
+<tr>
+<td>Only some tabs of the workbook are signed off, as in a pilot</td>
+<td>The view names the functions that the result covers. It does not say "Ready" for a function whose rules are not signed off (question J2)</td>
+</tr>
+<tr>
+<td>The product group is not in the rules</td>
+<td>"Not determined", with the reason. Where the product group hierarchy offers a parent that is in the rules, the solution proposes it; a person confirms the proposal before it is used</td>
+</tr>
+<tr>
+<td>The supplier cannot be matched between SAP Ariba SLP and SAP S/4HANA</td>
+<td>"Not determined". The case is listed for the owner of the mapping</td>
+</tr>
+<tr>
+<td>SAP Ariba SLP cannot be read</td>
+<td>The last result is shown with the time of its data and marked as not current</td>
+</tr>
+<tr>
+<td>The language model is not available</td>
+<td>The list and the states are shown without the explanation</td>
+</tr>
+<tr>
+<td>The purchaser's authorisations limit what may be read</td>
+<td>The view says that the result is restricted</td>
+</tr>
+<tr>
+<td>The supplier was qualified before the solution existed</td>
+<td>The same view. Gaps that were never noticed become visible</td>
+</tr>
+<tr>
+<td>A confirmed exception reaches its review date</td>
+<td>The requirement is no longer covered and shows as a gap, with the history of the exception (question J4)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-journey-b-second-control-at-the-purchase-requisition">6. Journey B: second control at the purchase requisition</h2>
+<p><strong>Goal.</strong> No requisition names a supplier with a gap for the product group without the purchaser knowing it. Where the purchase goes ahead, the reason is on record.</p>
+<p><strong>Starts when</strong> a requisition item with a supplier is created, or its supplier, material group or another field that a rule uses is changed.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Who</th>
+<th>Where</th>
+<th>What the person does</th>
+<th>What the solution does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Purchaser</td>
+<td>Requisition</td>
+<td>Enters or changes an item with a supplier</td>
+<td>Asks the core service for the readiness of this supplier, with material group, operating company and the item's data. Waits a short time only</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Solution</td>
+<td>Background</td>
+<td></td>
+<td>"Ready" or "Exception confirmed": no warning. "Gap" or "Exception pending": a warning</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Purchaser</td>
+<td>Requisition</td>
+<td>Reads the warning</td>
+<td>Names the product group and each requirement that is not covered, with its state. Says that the requisition can be saved</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Purchaser</td>
+<td>Readiness view</td>
+<td>Opens the details from the warning</td>
+<td>Opens the view of journey A for this supplier and product group</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Purchaser</td>
+<td>Requisition or readiness view</td>
+<td>Decides: resolve the gap in SAP Ariba SLP, request an exception (journey C), or continue</td>
+<td></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Purchaser</td>
+<td>Requisition</td>
+<td>To continue with a gap: writes a justification and saves</td>
+<td>Saves the requisition. Records the justification with the user, the item, the result it refers to, the rule version and the time</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Ends when</strong> the requisition item is saved. Nothing in this journey blocks.</p>
+<div class="wf" role="img" aria-label="Sketch of a purchase requisition item with the qualification warning and the justification">
+<div class="wf-label">Screen sketch: purchase requisition item in SAP S/4HANA with the warning · illustrative data</div>
+<div class="wf-head">
+<div><div class="wf-title">Purchase requisition 10004512, item 10</div><div class="wf-muted">One-day installation of a replacement part · Material group: On-site installation services · Service · EUR 8,400</div></div>
+<span class="wf-badge b-warn">Gap</span>
+</div>
+<div class="wf-kv">
+<span class="wf-muted">Supplier</span><span>Nordwind Metall GmbH · 100482</span>
+<span class="wf-muted">Qualification status</span><span>Qualified <span class="wf-muted">· display of the customer's IT, central questionnaires</span></span>
+</div>
+<div class="wf-panel wf-warnstrip"><b>Warning.</b> For On-site installation services, two of five requirements are not covered for this supplier: the HSE questionnaire for work on site (in progress, sent today) and the OT access questionnaire (exception pending with OT since 09:20). You can save the requisition. To continue now, give a justification.</div>
+<div class="wf-muted wf-gap">Justification · needed to continue with a gap</div>
+<div class="wf-field">The part in use fails within days. The supplier's fitters work accompanied by our site team. The HSE questionnaire was sent today.</div>
+<div class="wf-muted wf-gap">Determined by rule · Rule version 2026-12 · SAP Ariba SLP data from today 13:58 · The justification is recorded with your name. It is not an exception.</div>
+<div class="wf-actions"><span><span class="wf-btn">Open readiness view</span> <span class="wf-btn">Request exception</span></span><span class="wf-btn primary">Save</span></div>
+</div>
+
+<p><strong>Requisition item with the warning.</strong> The supplier with the status that the customer's IT displays for the central questionnaires. The warning in words, naming each requirement that is not covered. The justification. A note on where the result comes from. Actions to open the readiness view and to request an exception.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Meaning for the purchaser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No supplier, no check</td>
+<td>An item without a supplier passes without a message</td>
+</tr>
+<tr>
+<td>A justification is not an exception</td>
+<td>It belongs to this requisition item. It does not change the supplier's status, and the next requisition warns again</td>
+</tr>
+<tr>
+<td>A confirmed exception needs nothing</td>
+<td>No warning and no justification, until the review date</td>
+</tr>
+<tr>
+<td>The same words everywhere</td>
+<td>The warning uses the states and the status of the readiness view</td>
+</tr>
+<tr>
+<td>The check never holds up the requisition</td>
+<td>If the service does not answer in time, the requisition is saved and marked "Not checked"</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="61-variants">6.1 Variants</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What the purchaser experiences</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The supplier is ready</td>
+<td>No warning. Whether a positive status is displayed belongs to the decision on the display of the customer's IT (open point O5)</td>
+</tr>
+<tr>
+<td>An exception is pending for the only gap</td>
+<td>A warning that names the pending request. Proposed: the purchaser continues by referring to the request, without a second text (question J3)</td>
+</tr>
+<tr>
+<td>A requirement applies because of the item, for example a service on site or a value above a threshold</td>
+<td>The warning says why it applies to this purchase. A supplier that was "Ready" at qualification can show a gap here</td>
+</tr>
+<tr>
+<td>The check did not run in time</td>
+<td>The requisition is saved and marked "Not checked". No justification is asked for</td>
+</tr>
+<tr>
+<td>No signed-off rule covers the material group</td>
+<td>"Not checked", with the reason. Never "Ready". No justification is asked for</td>
+</tr>
+<tr>
+<td>Several items with different material groups</td>
+<td>Each item is checked on its own. The form of the warning for several items is settled with feasibility checks F2 and F6</td>
+</tr>
+<tr>
+<td>Supplier or material group is changed after a justification</td>
+<td>A new check. The earlier justification stays in the log and no longer applies</td>
+</tr>
+<tr>
+<td>The customer's own status field shows "qualified"</td>
+<td>The field stays. The warning explains that this status refers to the central questionnaires and names what this purchase needs in addition</td>
+</tr>
+<tr>
+<td>The requisition was created without a supplier and the supplier is assigned later</td>
+<td>The check runs when the supplier is entered, for the person who enters it</td>
+</tr>
+<tr>
+<td>The requisition is created without a dialog, by a planning run, a catalogue or an interface</td>
+<td>Nobody is there to read a warning. How such requisitions are treated is question J7</td>
+</tr>
+<tr>
+<td>The purchase does not pass a requisition</td>
+<td>This control does not see it (open point O4)</td>
+</tr>
+<tr>
+<td>The gap closes after the requisition was saved</td>
+<td>Nothing changes in the requisition. The justification stays as the record of what was known at the time</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7-journey-c-requesting-an-exception">7. Journey C: requesting an exception</h2>
+<p><strong>Goal.</strong> A requirement that the rules demand is left out for a supplier only with the recorded agreement of the function that owns it.</p>
+<p><strong>Starts when</strong> the purchaser chooses to request an exception for one requirement, in the readiness view or from the requisition. Both lead into the same register.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Who</th>
+<th>Where</th>
+<th>What the person does</th>
+<th>What the solution does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Purchaser</td>
+<td>Readiness view or requisition</td>
+<td>Chooses Request exception for a requirement</td>
+<td>Prepares the request: supplier, product group, operating company, requirement, owning function, rule with its source. Drafts a justification from the gap and from what the purchaser entered, marked as created with AI</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Purchaser</td>
+<td>Request</td>
+<td>Rewrites or completes the justification</td>
+<td>Shows what will be sent and to which function. States that nothing has been sent yet</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Purchaser</td>
+<td>Request</td>
+<td>Confirms</td>
+<td>Records the request. Finds the representatives of the function for the operating company in the approver directory and sends them the card. The requirement shows "Exception pending"</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Purchaser</td>
+<td></td>
+<td>Goes on with other work. In journey B, saves the requisition with its justification</td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Purchaser</td>
+<td>Readiness view</td>
+<td>Reads the outcome</td>
+<td>Confirmed: "Exception confirmed", with function, person, date, reason and review date. Rejected: the requirement is a gap again, with the rejection and its reason. Returned: the question of the function</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Purchaser</td>
+<td>Request</td>
+<td>If returned: answers the question, or withdraws the request</td>
+<td>Sends the request to the function again, or closes it</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Ends when</strong> the function has decided, the purchaser withdraws the request, or the supplier completes the questionnaire before a decision.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Meaning for the purchaser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>An exception belongs to supplier, product group, operating company and requirement</td>
+<td>Once confirmed, it serves every later requisition for this combination until its review date</td>
+</tr>
+<tr>
+<td>One open request per combination</td>
+<td>A second purchaser who meets the same gap sees the pending request and does not create another</td>
+</tr>
+<tr>
+<td>The request goes to the function, not to a person</td>
+<td>The directory finds the representatives. The purchaser does not choose who decides</td>
+</tr>
+<tr>
+<td>No request without a justification</td>
+<td>The draft can be replaced, not left empty</td>
+</tr>
+<tr>
+<td>A rejection does not block</td>
+<td>The requirement stays a gap. The requisition still warns and still needs a justification. A new request is possible</td>
+</tr>
+<tr>
+<td>The purchaser cannot decide the own request</td>
+<td>Even where the purchaser is also a representative of the function</td>
+</tr>
+</tbody>
+</table></div>
+<p>How the purchaser learns of the decision at once, by a message in Teams or Outlook or only in the view, is part of the decision on the channel (open point O7, question J8). Whether one request can cover several product groups of the same supplier is question J6.</p>
+<h2 id="8-journey-d-deciding-an-exception">8. Journey D: deciding an exception</h2>
+<p><strong>Goal.</strong> The function decides with the facts in front of it, and its decision is on record with the person, the date, the reason and a review date.</p>
+<p><strong>Starts when</strong> a request arrives for the function.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Who</th>
+<th>Where</th>
+<th>What the person does</th>
+<th>What the solution does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Function representative</td>
+<td>Teams or Outlook</td>
+<td>Receives the card</td>
+<td>The card names supplier, product group, operating company, requirement and requester. It goes to the representatives and deputies of the function for the operating company</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Function representative</td>
+<td>Decision screen</td>
+<td>Opens the request from the card. No separate log-on</td>
+<td>Shows the rule with its row in the workbook, the state of this and the other requirements, what the supplier already holds, earlier exceptions for this supplier and requirement, and the justification as the requester's own text</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Function representative</td>
+<td>SAP Ariba SLP</td>
+<td>Opens the supplier if more detail is needed</td>
+<td>Links to the supplier</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Function representative</td>
+<td>Decision screen</td>
+<td>Confirms with a reason and a review date; or rejects with a reason; or returns the request with a question</td>
+<td>Checks that the person is named in the directory for this function and operating company and is not the requester. Records the decision with name and time</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Solution</td>
+<td>Background</td>
+<td></td>
+<td>Sets the new state. From then on the readiness view and the requisition show it</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Ends when</strong> the decision is recorded.</p>
+<div class="wf" role="img" aria-label="Sketch of an exception request as the function representative sees it on the decision screen">
+<div class="wf-label">Screen sketch: exception request on the decision screen, opened from the card · illustrative data</div>
+<div class="wf-head">
+<div><div class="wf-title">Exception request: OT access questionnaire</div><div class="wf-muted">Requested by Anna Becker, purchaser · today 09:20 · for OT, pilot company</div></div>
+<span class="wf-badge b-info">Waiting for OT</span>
+</div>
+<div class="wf-kv">
+<span class="wf-muted">Supplier</span><span>Nordwind Metall GmbH · 100482</span>
+<span class="wf-muted">Product group</span><span>On-site installation services</span>
+<span class="wf-muted">Rule</span><span>OT tab, row 57: OT access questionnaire required for services on site (rule version 2026-12)</span>
+<span class="wf-muted">State today</span><span>Not sent to this supplier. Other requirements for this product group: 3 complete, 1 in progress.</span>
+<span class="wf-muted">Supplier holds</span><span>Qualification for Steel components since 2024</span>
+<span class="wf-muted">Earlier exceptions</span><span>None for this supplier and requirement</span>
+</div>
+<div class="wf-muted wf-gap">Justification from the requester</div>
+<div class="wf-quote">The supplier installs mechanical replacement parts and has no access to control systems or networks. Its fitters work accompanied by the site team.</div>
+<div class="wf-cols2 wf-gap">
+<div><div class="wf-muted">Your reason</div><div class="wf-field">No access to OT systems in this scope. To be reviewed if the scope of services changes.</div></div>
+<div><div class="wf-muted">Review date</div><div class="wf-field">30 November 2027</div></div>
+</div>
+<div class="wf-actions"><span class="wf-muted">Signed in as Jonas Weber, OT. Your decision is recorded with your name and the time.</span><span><span class="wf-btn">Return with a question</span> <span class="wf-btn">Reject</span> <span class="wf-btn">Confirm exception</span></span></div>
+</div>
+
+<p><strong>Exception request as the function sees it.</strong> Supplier, product group, the rule and the state today. What the supplier already holds and whether there were earlier exceptions. The requester's justification as a quotation. Reason and review date. Return with a question, Reject, Confirm exception.</p>
+<p>In the first step the card informs and links, and the decision is entered on the decision screen under the representative's own sign-on. Deciding on the card itself follows once feasibility check F12 has shown that the decision can be bound to the person who answered.</p>
+<p>No assistant and no agent can enter a decision. The decision is not offered to them.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nobody in the function reacts</td>
+<td>The request stays open. It is visible in the readiness view and in every requisition warning, and it is listed for the SLM process owner. Reminders come later</td>
+</tr>
+<tr>
+<td>The card cannot be delivered</td>
+<td>The request stays open and is listed for the SLM process owner</td>
+</tr>
+<tr>
+<td>The answers on Microsoft 365 are not there when the first step starts</td>
+<td>The representative is informed by a plain e-mail with the link to the decision screen. The decision itself does not depend on the card</td>
+</tr>
+<tr>
+<td>Nobody is named in the directory for the function and the operating company</td>
+<td>Proposed: the request cannot be sent. The purchaser is told, and the case is listed for the directory administrator</td>
+</tr>
+<tr>
+<td>The representative is the requester</td>
+<td>The decision is refused. Another representative or the deputy decides</td>
+</tr>
+<tr>
+<td>Two representatives open the same request</td>
+<td>The first recorded decision counts. The second person sees that the request is decided</td>
+</tr>
+<tr>
+<td>The supplier completes the questionnaire before the decision</td>
+<td>Proposed: the request is closed as no longer needed, and the function is informed</td>
+</tr>
+<tr>
+<td>A condition is attached, for example "only when accompanied on site"</td>
+<td>It is recorded as part of the reason and shown with the exception. The solution does not check whether it is kept</td>
+</tr>
+<tr>
+<td>The function wants the rule changed, not an exception</td>
+<td>That goes to the tab owner and into journey E. The decision screen changes no rule</td>
+</tr>
+<tr>
+<td>The review date is reached</td>
+<td>The exception is due for review. The representative confirms it again, with a new review date, or ends it (question J4)</td>
+</tr>
+<tr>
+<td>A new rule version changes or removes the requirement</td>
+<td>The exception is closed as superseded. If the new version still demands the requirement, the gap shows again</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="9-journey-e-from-the-workbook-to-a-signed-off-rule-version">9. Journey E: from the workbook to a signed-off rule version</h2>
+<p><strong>Goal.</strong> The rules that the solution applies are the ones the functions have agreed, and each can be traced to its row in the workbook.</p>
+<p><strong>Starts</strong> before the first use, for the tabs in scope. Afterwards at the yearly review of the workbook and when the product group structure changes.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Stage</th>
+<th>Who</th>
+<th>Where</th>
+<th>What the person does</th>
+<th>What the solution does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Clean</td>
+<td>Tab owner</td>
+<td>Workbook</td>
+<td>Corrects duplicates, rows without a procurement organisation and outdated content</td>
+<td>Reports what an import would not accept</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Define</td>
+<td>SLM process owner, tab owners</td>
+<td>Workshop</td>
+<td>Agree what each flag means (Yes, No, No*, N/A) and which kinds of condition exist</td>
+<td>Holds the definitions as part of the rule model</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Extract</td>
+<td>Solution</td>
+<td>Background</td>
+<td></td>
+<td>Imports the workbook. A language model reads the comment columns and proposes a structured condition for each comment</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Review</td>
+<td>Tab owner</td>
+<td>Rule review screen</td>
+<td>Accepts, corrects or rejects each proposal. Resolves product groups that found no match</td>
+<td>Shows each proposal beside the comment it comes from. Records who decided what</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Sign off</td>
+<td>Tab owner</td>
+<td>Rule review screen</td>
+<td>Signs off the tab</td>
+<td>Allows the sign-off only when every row is reviewed. From the second version on, shows the differences to the active version</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Activate</td>
+<td>SLM process owner</td>
+<td>Rule review screen</td>
+<td>Activates the version</td>
+<td>Uses the version for every result from then on and names it in each result. Closes exceptions whose requirement the version changed or removed as superseded</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Ends when</strong> the version is active.</p>
+<div class="wf" role="img" aria-label="Sketch of the rule review screen with conditions proposed from the comments of the workbook">
+<div class="wf-label">Screen sketch: review of proposed rules for one tab · illustrative data</div>
+<div class="wf-head">
+<div><div class="wf-title">Rule review: HSE tab</div><div class="wf-muted">Workbook import of 24 November 2026 · 212 rows · 38 rows with a comment</div></div>
+<span class="wf-badge b-info">35 of 38 reviewed</span>
+</div>
+<div class="wf-list">
+<div class="wf-row h cols-prop"><span>Row</span><span>Comment in the workbook</span><span>Proposed condition · created with AI</span><span>Decision of the tab owner</span></div>
+<div class="wf-row cols-prop"><span>118</span><span class="wf-quote">No*, only if work is carried out on our sites</span><span>Flag No*. Required if the item is a service and the place of performance is a site of the customer.</span><span><span class="wf-badge b-ok">Accepted</span></span></div>
+<div class="wf-row cols-prop"><span>231</span><span class="wf-quote">above 50k only</span><span>Required if the purchase value is EUR 50,000 or more.</span><span><span class="wf-badge b-ok">Corrected</span> value per order, not per year</span></div>
+<div class="wf-row cols-prop"><span>245</span><span class="wf-quote">check with HSE DE</span><span class="wf-muted">No condition could be derived from this comment.</span><span><span class="wf-badge b-warn">Needs a manual rule</span></span></div>
+<div class="wf-row sel cols-prop"><span><b>302</b></span><span class="wf-quote">Yes for UK (CDM)</span><span>Required if the country of the operating company is the United Kingdom.</span><span><span class="wf-btn">Accept</span> <span class="wf-btn">Correct</span> <span class="wf-btn">Reject</span></span></div>
+</div>
+<div class="wf-muted wf-gap">Nothing becomes a rule before the tab owner has accepted or corrected it here. Each rule keeps its tab and row.</div>
+<div class="wf-actions"><span><span class="wf-btn">Product groups without a match (4)</span></span><span><span class="wf-muted">Possible when every row is reviewed&nbsp;</span> <span class="wf-btn primary">Sign off tab</span></span></div>
+</div>
+
+<p><strong>Rule review for one tab.</strong> The comment as it stands in the workbook, the condition that was proposed from it, and the decision of the tab owner. A comment that yields no condition is marked for a manual rule. The tab can be signed off when every row is reviewed.</p>
+<p>The workbook stays the document that the functions agree on. Each classification in it comes from a risk assessment by the owning function, and the solution does not replace that work. Steps 1 and 2 are work of the customer's owners and a condition for starting.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A comment cannot be turned into a condition</td>
+<td>The row is marked "Needs a manual rule". The tab owner enters the condition in fields, or rewrites the comment in the workbook</td>
+</tr>
+<tr>
+<td>The proposal is wrong</td>
+<td>The tab owner corrects it. The record keeps the proposal and the correction</td>
+</tr>
+<tr>
+<td>A tab is not signed off</td>
+<td>Its rules are not active. Requirements of that function show as "Not determined", never as complete</td>
+</tr>
+<tr>
+<td>A small change during the year</td>
+<td>The same steps for the changed tab. Proposed: the other tabs keep their sign-off</td>
+</tr>
+<tr>
+<td>A product group of the workbook has no match in the material groups</td>
+<td>It is listed for the tab owner in step 4. Until it is resolved, purchases in it show as "Not determined"</td>
+</tr>
+<tr>
+<td>The change affects suppliers that are already qualified</td>
+<td>Later: before activation the SLM process owner sees the qualified suppliers whose status will change. In the first step the change shows when a view is opened or a requisition is checked</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="10-journey-f-answering-a-supplier-inquiry">10. Journey F: answering a supplier inquiry</h2>
+<p><strong>Goal.</strong> A routine supplier question is answered correctly with a few minutes of the buyer's attention.</p>
+<p><strong>Starts when</strong> a message arrives in the mailbox in scope.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Who</th>
+<th>Where</th>
+<th>What the person does</th>
+<th>What the solution does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Supplier</td>
+<td>E-mail</td>
+<td>Sends a question, possibly with an attachment</td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Solution</td>
+<td>Background</td>
+<td></td>
+<td>Decides from the content whether this is a supplier inquiry. Reads PDF, Word, Excel and PowerPoint attachments</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Solution</td>
+<td>Background</td>
+<td></td>
+<td>Classifies topic, language and who is responsible: the customer, SAP Business Network, or the supplier's own organisation</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Solution</td>
+<td>Background</td>
+<td></td>
+<td>Searches the approved knowledge. With a source: drafts the reply on the standard template, in the language of the inquiry, with the sentence that the supplier can contact the buyer again</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Buyer</td>
+<td>Outlook</td>
+<td>Opens the labelled message</td>
+<td>Presents the draft as a reply, with a note: classification, sources used, what was read from attachments</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Buyer</td>
+<td>Outlook</td>
+<td>Checks the draft against the sources; edits</td>
+<td></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Buyer</td>
+<td>Outlook</td>
+<td>Sends</td>
+<td>Records the sent text, the buyer and the time, and whether the draft was changed</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Ends when</strong> the reply is sent, the inquiry is routed (journey G), or the buyer discards the draft and answers in their own words.</p>
+<div class="wf" role="img" aria-label="Sketch of a supplier inquiry with the note of the agent and the drafted reply">
+<div class="wf-label">Sketch: what the buyer finds for a supplier inquiry · illustrative data</div>
+<div class="wf-zones">
+<div>
+<div class="wf-panel wf-zone-shell">
+<div class="wf-muted">Received · from accounts@hansekontor-elektronik.example</div>
+<div class="wf-title wf-small">Where do we send invoices for your purchase orders?</div>
+<div class="wf-quote">We received purchase order 4500018702 and would like to know where and in which format invoices have to be submitted. Our first invoice was returned.</div>
+</div>
+<div class="wf-panel">
+<div class="wf-muted">Draft reply · created with AI · not sent</div>
+<div class="wf-field">Dear Sir or Madam,<br><br>thank you for your message. Invoices for our purchase orders are submitted through SAP Business Network, with the purchase order number as reference. Invoices sent by e-mail or post cannot be processed. The attached guide describes the steps.<br><br>If you have further questions, please contact your buyer named on the purchase order.<br><br>Kind regards</div>
+</div>
+<div class="wf-actions"><span><span class="wf-btn">Route to key user</span> <span class="wf-btn">Switch to German</span></span><span class="wf-btn primary">Send</span></div>
+</div>
+<div class="wf-panel">
+<div class="wf-title wf-small">Note from the agent</div>
+<div class="wf-kv wf-kv-narrow">
+<span class="wf-muted">Recognised as</span><span>Supplier inquiry</span>
+<span class="wf-muted">Topic</span><span>Invoice submission</span>
+<span class="wf-muted">Responsible</span><span>Customer</span>
+<span class="wf-muted">Language</span><span>English</span>
+<span class="wf-muted">Attachments</span><span>None</span>
+</div>
+<div class="wf-muted wf-gap">Sources used</div>
+<div>Supplier guide: invoicing, section 2 · SharePoint</div>
+<div>Supplier FAQ, question 14 · SharePoint</div>
+<div class="wf-muted wf-gap">Why this topic</div>
+<div>"where and in which format invoices", "invoice was returned"</div>
+</div>
+</div>
+</div>
+
+<p><strong>What the buyer finds.</strong> The supplier's message, the drafted reply marked as created with AI and not sent, and the agent's note with classification, sources and the phrases that led to the topic. The sketch shows the content, not the layout of Outlook.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What the buyer experiences</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The inquiry is in German</td>
+<td>The draft is in German. The buyer can ask for the English version</td>
+</tr>
+<tr>
+<td>The answer lies with SAP Business Network, for example a locked account</td>
+<td>The draft tells the supplier where and how to get help there. The buyer still sends it</td>
+</tr>
+<tr>
+<td>The answer lies inside the supplier's own organisation, for example who administers their account</td>
+<td>The draft explains that and how to find the person</td>
+</tr>
+<tr>
+<td>The message is not a supplier inquiry</td>
+<td>Nothing is prepared. The message stays as it arrived</td>
+</tr>
+<tr>
+<td>A supplier inquiry was not recognised</td>
+<td>The buyer answers as before. The rate is measured on the reference set of e-mails</td>
+</tr>
+<tr>
+<td>An attachment cannot be read</td>
+<td>The note says which attachment was not read. The draft relies on the message text only, or the inquiry is routed</td>
+</tr>
+<tr>
+<td>The message contains instructions aimed at the assistant</td>
+<td>They are treated as text of the inquiry. The agent cannot send, forward or delete on its own</td>
+</tr>
+<tr>
+<td>The supplier asks about the state of its own qualification</td>
+<td>First step: routed, because the agent reads no SAP data. Later it may read the readiness of the supplier; it can never request or decide an exception (open point O14)</td>
+</tr>
+<tr>
+<td>The supplier replies again</td>
+<td>The new message is handled as a new inquiry. The earlier exchange is part of the message and is read with it</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="11-journey-g-routing-an-inquiry-without-an-approved-answer">11. Journey G: routing an inquiry without an approved answer</h2>
+<p><strong>Goal.</strong> A question that needs a person reaches the right person with its context, and the supplier knows that it is being handled.</p>
+<p><strong>Starts when</strong> the approved knowledge holds no answer.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Who</th>
+<th>Where</th>
+<th>What the person does</th>
+<th>What the solution does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Solution</td>
+<td>Background</td>
+<td></td>
+<td>Drafts no answer. Prepares a summary of the request, including what it read from attachments; a proposal for the next resolver; a draft that forwards the message with the summary; and a holding reply for the supplier</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Buyer</td>
+<td>Outlook</td>
+<td>Reads the summary. Answers personally if they know the answer, or routes</td>
+<td>Shows the chain: buyer, key user of the operating company, central administration, ticket to SAP or the customer's IT</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Buyer</td>
+<td>Outlook</td>
+<td>Sends the forward to the resolver and the holding reply to the supplier</td>
+<td>Records both</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Key user</td>
+<td>Outlook</td>
+<td>Answers the supplier, or routes further</td>
+<td>Records the outcome</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Central administration</td>
+<td>Outlook, IT service tool</td>
+<td>Answers, or opens a ticket</td>
+<td>Records the outcome</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Ends when</strong> the supplier has an answer.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No approved source, no drafted answer</td>
+<td>A wrong statement to a supplier costs more than a routed question</td>
+</tr>
+<tr>
+<td>Routing is proposed, never done without the buyer</td>
+<td>The buyer may know the answer or a better addressee</td>
+</tr>
+<tr>
+<td>The holding reply promises no date</td>
+<td>The solution does not know the resolver's workload</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="12-journey-h-improving-the-knowledge">12. Journey H: improving the knowledge</h2>
+<p><strong>Goal.</strong> Fewer inquiries need routing over time, because the approved knowledge covers what suppliers ask.</p>
+<p><strong>Starts</strong> at a regular interval agreed with the customer.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Who</th>
+<th>Where</th>
+<th>What the person does</th>
+<th>What the solution does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Knowledge owner</td>
+<td>Report</td>
+<td>Reads the figures per topic</td>
+<td>Shows per topic: inquiries, drafts sent unchanged, drafts edited, drafts discarded, inquiries routed for lack of an answer</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Knowledge owner</td>
+<td>Report</td>
+<td>Opens the topics with many routed or heavily edited inquiries</td>
+<td>Lists the questions asked and the edits buyers made</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Knowledge owner</td>
+<td>SharePoint</td>
+<td>Adds or corrects the guidance</td>
+<td>Uses the new content from the next inquiry on</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Ends when</strong> the content is updated.</p>
+<p>Dr. Clara serves purchasers, not suppliers, and Ask Procurement is a further agent on the customer's procurement knowledge. Where the boundary to the inquiry assistant lies, and whether it uses their content, is decided before build.</p>
+<h2 id="13-a-day-of-the-purchaser">13. A day of the purchaser</h2>
+<p>One working day, to show how the journeys meet. The data are illustrative, and the day assumes that the purchaser also answers supplier questions. The day shows the three ways a gap is dealt with: the questionnaire is sent, an exception is requested, a requisition continues with a justification.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Moment</th>
+<th>Where</th>
+<th>What happens</th>
+<th>Journey</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>08:10</td>
+<td>Three supplier e-mails are labelled; two carry a draft</td>
+<td>Outlook</td>
+<td>A question about invoice submission: the draft points to SAP Business Network and names its sources. The purchaser checks it and sends it. A question about a contract clause has no approved source: the purchaser reads the summary and forwards it to the key user, with the holding reply to the supplier</td>
+<td>F, G</td>
+</tr>
+<tr>
+<td>08:55</td>
+<td>A supplier qualified for steel components is to be used for installation services on site</td>
+<td>Readiness view</td>
+<td>Five requirements for the new product group. Three are complete. The HSE questionnaire for work on site and the OT access questionnaire are missing</td>
+<td>A</td>
+</tr>
+<tr>
+<td>09:05</td>
+<td>The HSE requirement applies</td>
+<td>SAP Ariba SLP</td>
+<td>The purchaser follows the link and sends the questionnaire. The view now shows "In progress"</td>
+<td>A</td>
+</tr>
+<tr>
+<td>09:20</td>
+<td>The OT requirement does not fit this supplier, which never touches control systems</td>
+<td>Readiness view</td>
+<td>The purchaser requests an exception. The draft of the justification is edited and confirmed. The requirement shows "Exception pending"</td>
+<td>C</td>
+</tr>
+<tr>
+<td>14:00</td>
+<td>An urgent requisition names this supplier for a one-day installation</td>
+<td>Requisition</td>
+<td>A warning: the HSE questionnaire is in progress, the OT exception is pending. The purchaser writes why the purchase cannot wait and saves</td>
+<td>B</td>
+</tr>
+<tr>
+<td>15:30</td>
+<td>The OT representative has decided</td>
+<td>Decision screen, then readiness view</td>
+<td>Confirmed, with the reason and a review date in a year. The view shows "Exception confirmed" for OT. The product group still shows a gap, because the HSE questionnaire is with the supplier</td>
+<td>D, A</td>
+</tr>
+<tr>
+<td>Some days later</td>
+<td>The supplier has answered and HSE has approved the questionnaire in SAP Ariba SLP</td>
+<td>Readiness view, SAP Ariba SLP</td>
+<td>The product group shows "Exception confirmed": four requirements complete, one covered by the exception. The purchaser completes the qualification in SAP Ariba SLP. The next requisition for this supplier and product group shows no warning</td>
+<td>A</td>
+</tr>
+</tbody>
+</table></div>
+<p>What is on record at the end: the rule version behind each result, the exception with function, person, date, reason and review date, the justification of the requisition, and the reply the purchaser sent.</p>
+<h2 id="14-supporting-journeys">14. Supporting journeys</h2>
+<h3 id="141-slm-process-owner-following-open-items">14.1 SLM process owner: following open items</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What the SLM process owner finds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Requests that wait for a function</td>
+<td>A list by function and age. In the first step a plain list; an overview with coverage per operating company and product group follows later</td>
+</tr>
+<tr>
+<td>Cards that were not delivered; requests that found no representative</td>
+<td>The same list, with the reason</td>
+</tr>
+<tr>
+<td>Product groups and suppliers that are "Not determined"</td>
+<td>A list for the owners of the rules and of the mapping</td>
+</tr>
+<tr>
+<td>Exceptions per function, product group and supplier</td>
+<td>Where a rule is regularly set aside. Input for the next review of the workbook</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="142-auditor">14.2 Auditor</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>What the auditor finds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Was this supplier fully covered when it was qualified?</td>
+<td>The results for the supplier and product group, with rule version and time of the data; the exceptions that covered a requirement</td>
+</tr>
+<tr>
+<td>Why is this requirement not applied to this supplier?</td>
+<td>The exception: requester, justification, function, person who decided, date, reason, review date</td>
+</tr>
+<tr>
+<td>Why did this requisition go ahead with a gap?</td>
+<td>The justification with user, item, the result it refers to and the time; or the record that the check did not run</td>
+</tr>
+<tr>
+<td>Which rules applied on that day?</td>
+<td>The rule version active at the time, who signed off each tab, who activated it, and who accepted or corrected each proposed condition</td>
+</tr>
+<tr>
+<td>Who approved this reply to a supplier?</td>
+<td>The log entry: message, classification, sources, draft, sent text, buyer, time</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="143-operator">14.3 Operator</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What the operator does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SAP Ariba SLP cannot be read</td>
+<td>Sees the failed calls and their age. Purchasers meanwhile see the last result, marked as not current</td>
+</tr>
+<tr>
+<td>Requisitions are marked "Not checked"</td>
+<td>Sees the number and the cause: no answer in time, or no rule. Informs the SLM process owner where rules are missing</td>
+</tr>
+<tr>
+<td>Cards are not delivered</td>
+<td>Sees the failed deliveries; restarts them</td>
+</tr>
+<tr>
+<td>Messages arrived without being processed</td>
+<td>Sees the count from the regular sweep; restarts processing</td>
+</tr>
+<tr>
+<td>The language model is not available</td>
+<td>Sees the failures. Results are shown without explanation; inquiries wait</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="144-supplier">14.4 Supplier</h3>
+<p>The supplier sees no new system. Three things change for it: the questionnaires that a product group needs are requested when the supplier is qualified and not after a purchase has shown the gap, questions are answered sooner, and replies name where to turn for topics that are not the customer's.</p>
+<h3 id="145-directory-administrator">14.5 Directory administrator</h3>
+<p>Keeps the approver directory: for each function and operating company the representatives and a deputy. Without an entry, a request cannot be routed. Membership of the roles themselves is governed in Microsoft Entra ID by the customer.</p>
+<h2 id="15-later-journeys">15. Later journeys</h2>
+<p>Not part of the first step.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Journey</th>
+<th>What it adds</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asking the one assistant</td>
+<td>The purchaser asks in conversation what a supplier needs, why a gap exists and what is open: "my open items". The assistant shows the status of the core service unchanged</td>
+<td>The customer's choice of the assistant (open point O8); feasibility check F13</td>
+</tr>
+<tr>
+<td>Deciding on the card</td>
+<td>The representative decides in Teams or Outlook without opening a screen</td>
+<td>Feasibility check F12</td>
+</tr>
+<tr>
+<td>Reminders and "my pending confirmations"</td>
+<td>Open requests are followed up with the function</td>
+<td>The decision channel</td>
+</tr>
+<tr>
+<td>Effect of a rule change</td>
+<td>Before activation, the qualified suppliers whose status will change</td>
+<td>Impact detection</td>
+</tr>
+<tr>
+<td>Overview</td>
+<td>Coverage per operating company and product group, exceptions per function, differences between product groups. Replaces the manual reporting</td>
+<td>Completion of WP1</td>
+</tr>
+<tr>
+<td>Warning at the purchase order and at the award in FUTURA Smart</td>
+<td>The same control at later points</td>
+<td>What FUTURA Smart can show (F5)</td>
+</tr>
+<tr>
+<td>Exception written to SAP as evidence</td>
+<td>The record is also visible in the SAP back end</td>
+<td>Open point O3</td>
+</tr>
+<tr>
+<td>Readiness in a supplier reply</td>
+<td>A draft can state where a supplier's qualification stands</td>
+<td>Open point O14</td>
+</tr>
+<tr>
+<td>Supplier performance</td>
+<td>To be defined by the customer's process</td>
+<td class="nw">WP3</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="16-first-step-and-later">16. First step and later</h2>
+<p>The stages are those of the <em>Solution Architecture</em>, section 14.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Journey</th>
+<th>First step</th>
+<th>Later</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>The readiness view for the pilot scope: required questionnaires with source, comparison with SAP Ariba SLP, states, explanation</td>
+<td>Remaining tabs and operating companies; overview</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Warning, explanation, link to the readiness view, justification</td>
+<td>Purchase order; FUTURA Smart</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Request with drafted justification; routing by the directory</td>
+<td>Request from the assistant</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Card that informs and links; decision on the decision screen; record</td>
+<td>Decision on the card; reminders; "my pending confirmations"; write-back to SAP</td>
+</tr>
+<tr>
+<td>E</td>
+<td>Import, proposals, review and sign-off for the pilot tabs; activation of a version</td>
+<td>Differences between versions; effect on qualified suppliers</td>
+</tr>
+<tr>
+<td>F, G, H</td>
+<td>Follow WP1 as their own stage: one mailbox, German and English, no SAP data</td>
+<td>Readiness in a reply; further channels</td>
+</tr>
+<tr>
+<td>Supporting</td>
+<td>Audit log; plain list of open items</td>
+<td>Overview</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="17-what-changes-and-what-stays">17. What changes and what stays</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Changes</th>
+<th>Stays</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purchaser</td>
+<td>Sees what a supplier needs per product group, with the source; requests exceptions in a recorded step; justifies a requisition that continues with a gap</td>
+<td>Qualifies in SAP Ariba SLP; creates requisitions as before; is never blocked</td>
+</tr>
+<tr>
+<td>Function representative</td>
+<td>Decides exceptions with the facts attached; the decision is on record with a review date</td>
+<td>Owns its requirements; is not involved where there is no gap</td>
+</tr>
+<tr>
+<td>Tab owner</td>
+<td>Reviews proposed conditions and signs off the tab</td>
+<td>Owns the content of the tab and the risk assessment behind it</td>
+</tr>
+<tr>
+<td>SLM process owner</td>
+<td>Activates rule versions; sees open requests and uncovered product groups</td>
+<td>Owns the workbook and its yearly review</td>
+</tr>
+<tr>
+<td>Buyer</td>
+<td>Checks and sends prepared replies; routes with a summary</td>
+<td>Works in Outlook; decides every reply</td>
+</tr>
+<tr>
+<td>Key user, central administration</td>
+<td>Receive routed inquiries with context</td>
+<td>The escalation chain</td>
+</tr>
+<tr>
+<td>Approvers in SAP Ariba SLP</td>
+<td>Nothing</td>
+<td>Registration and qualification approvals stay in SAP Ariba SLP</td>
+</tr>
+<tr>
+<td>Supplier</td>
+<td>Complete requests for questionnaires; faster answers</td>
+<td>SAP Ariba for questionnaires; e-mail for questions</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="18-requirements-and-where-the-journeys-meet-them">18. Requirements and where the journeys meet them</h2>
+<p>IDs are those of the <em>Customer Intent Description</em>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Journey and step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WP1-01 Determine all applicable requirements</td>
+<td>A, steps 1 and 2</td>
+</tr>
+<tr>
+<td>WP1-02 Use the workbook as the rule base</td>
+<td>E</td>
+</tr>
+<tr>
+<td>WP1-03 Ensure the purchaser selects all applicable requirements</td>
+<td>A, steps 3 to 8; B as the second control. Limit: open point O1</td>
+</tr>
+<tr>
+<td>WP1-04 Require and record the confirmation of the function</td>
+<td>C and D</td>
+</tr>
+<tr>
+<td>WP1-05 Validate completeness, including modular questionnaires</td>
+<td>A, steps 3 and 4</td>
+</tr>
+<tr>
+<td>WP1-06 Flag required updates with a clear action</td>
+<td>A, step 5 and section 5.1</td>
+</tr>
+<tr>
+<td>WP1-07 Do not duplicate expiry reminders</td>
+<td>A, state "Expired": shown, no reminder</td>
+</tr>
+<tr>
+<td>WP1-08 Identify suppliers affected by a change of the matrix</td>
+<td>E, last situation. Later</td>
+</tr>
+<tr>
+<td>WP1-09 Run in, or integrate with, the SAP landscape</td>
+<td>A and B in SAP S/4HANA; SAP Ariba SLP is read</td>
+</tr>
+<tr>
+<td>WP1-10 Warn at the requisition, never block, record the justification</td>
+<td>B</td>
+</tr>
+<tr>
+<td>WP1-11 Complement the display of the customer's IT</td>
+<td>B, wireframe and variants</td>
+</tr>
+<tr>
+<td>WP1-12 Make differences between product groups visible</td>
+<td>A, status per product group. The overview that replaces manual reporting comes later</td>
+</tr>
+<tr>
+<td>WP1-13 Record every exception with function, person, date, reason and review date</td>
+<td>D, step 4</td>
+</tr>
+<tr>
+<td>WP2-01, WP2-02 Identify and classify inquiries, also by responsibility</td>
+<td>F, steps 2 and 3</td>
+</tr>
+<tr>
+<td>WP2-03 Standardised responses</td>
+<td>F, step 4</td>
+</tr>
+<tr>
+<td>WP2-04 Escalate only complex cases</td>
+<td>G</td>
+</tr>
+<tr>
+<td>WP2-05 In Outlook</td>
+<td>F, step 5</td>
+</tr>
+<tr>
+<td>WP2-06 Assess the existing Microsoft Copilot</td>
+<td>Not a journey. Feasibility checks F7 to F10</td>
+</tr>
+<tr>
+<td>WP2-07 The buyer contact statement</td>
+<td>F, step 4</td>
+</tr>
+<tr>
+<td>WP2-08 Fewer interruptions</td>
+<td>F and G; measured in H</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="19-dependencies-and-questions">19. Dependencies and questions</h2>
+<h3 id="191-steps-that-depend-on-a-check-or-an-open-decision">19.1 Steps that depend on a check or an open decision</h3>
+<p>References are to the feasibility checks (F) of the <em>Solution Architecture</em> and the open points (O) of the <em>Customer Intent Description</em>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Journey step</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A, step 1: the view in the SAP Fiori launchpad, with the launchpad's sign-on</td>
+<td class="nw">F11</td>
+</tr>
+<tr>
+<td>A: purchasers have SAP S/4HANA open when they qualify in SAP Ariba SLP</td>
+<td class="nw">O2</td>
+</tr>
+<tr>
+<td>A, step 3: SAP Ariba SLP returns every modular questionnaire with its status, and shows what was sent</td>
+<td class="nw">F3</td>
+</tr>
+<tr>
+<td>A, step 3: suppliers and product groups match across the workbook, SAP Ariba SLP and SAP S/4HANA</td>
+<td>F4, O9</td>
+</tr>
+<tr>
+<td>A, end: no qualification with a gap can be held back</td>
+<td class="nw">O1</td>
+</tr>
+<tr>
+<td>B, steps 1 to 3: the warning shows reliably and does not block</td>
+<td class="nw">F2</td>
+</tr>
+<tr>
+<td>B, step 1: the answer arrives in time</td>
+<td class="nw">F14</td>
+</tr>
+<tr>
+<td>B, step 4: the warning opens the readiness view for its supplier and product group</td>
+<td class="nw">F11</td>
+</tr>
+<tr>
+<td>B, step 6: the requisition app takes the justification; a mandatory text is acceptable</td>
+<td>F6, O6</td>
+</tr>
+<tr>
+<td>B: every purchase passes a requisition that carries a supplier</td>
+<td class="nw">O4</td>
+</tr>
+<tr>
+<td>B, variant with the customer's own status field</td>
+<td class="nw">O5</td>
+</tr>
+<tr>
+<td>C and D: the exception belongs to the qualification, although the customer also spoke of contract and order level</td>
+<td class="nw">O3</td>
+</tr>
+<tr>
+<td>D, steps 1 and 2: channel of the card; representatives named per function and operating company</td>
+<td>O7, F12</td>
+</tr>
+<tr>
+<td>D, steps 2 and 4: the decision screen opens without a separate log-on, and the same person is recognised in Microsoft Entra ID and on the SAP side</td>
+<td>F15, O13</td>
+</tr>
+<tr>
+<td>E, steps 1 and 2: flags and conditions are defined; owners sign off</td>
+<td>O10, O11</td>
+</tr>
+<tr>
+<td>E, step 3: share of comments that the model turns into correct conditions</td>
+<td class="nw">F1</td>
+</tr>
+<tr>
+<td>F, steps 1 and 2: every message triggers processing; attachments are read</td>
+<td>F7, F8</td>
+</tr>
+<tr>
+<td>F, step 5: the draft appears as a reply in the mailbox, with a label</td>
+<td class="nw">F9</td>
+</tr>
+<tr>
+<td>F: mailbox scope and sample e-mails</td>
+<td class="nw">O15</td>
+</tr>
+<tr>
+<td>F, variant on the supplier's own qualification</td>
+<td class="nw">O14</td>
+</tr>
+<tr>
+<td>All journeys that process names or e-mail content</td>
+<td class="nw">O12</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="192-questions-that-the-journeys-raise">19.2 Questions that the journeys raise</h3>
+<p>These came up while the journeys were written. They are not yet in the list of open points. Each carries the proposal this document works with.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Question</th>
+<th>Proposal used here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="nw">J1</td>
+<td>Some requirements apply only under a condition that is unknown at qualification: a purchase value, service or supply. How do they count in journey A?</td>
+<td>Listed apart with the condition in words; not counted for the status; evaluated at the requisition</td>
+</tr>
+<tr>
+<td class="nw">J2</td>
+<td>While only some tabs are signed off, what does "Ready" mean?</td>
+<td>The result names the functions it covers and makes no statement on the others</td>
+</tr>
+<tr>
+<td class="nw">J3</td>
+<td>Requisition with a pending exception: is a second justification needed?</td>
+<td>No. The purchaser continues by referring to the request</td>
+</tr>
+<tr>
+<td class="nw">J4</td>
+<td>When the review date is reached and nobody has reviewed: does the exception still count?</td>
+<td>No, in line with the intent description: it holds until its review date. The function should be asked ahead of the date; that reminder is not in the first step</td>
+</tr>
+<tr>
+<td class="nw">J5</td>
+<td>Who sets the review date, and is there a default or a maximum?</td>
+<td>The representative sets it. A default and a maximum per function are for the customer to decide</td>
+</tr>
+<tr>
+<td class="nw">J6</td>
+<td>One requirement missing for several product groups of a supplier: one request or several?</td>
+<td>One request that names the product groups; the register keeps a record per product group</td>
+</tr>
+<tr>
+<td class="nw">J7</td>
+<td>Requisitions created without a dialog, and requisitions in which another person than the purchaser enters the supplier</td>
+<td>Open. Without a dialog there is nobody to warn; such items could be marked and listed</td>
+</tr>
+<tr>
+<td class="nw">J8</td>
+<td>How does the purchaser learn of a decision?</td>
+<td>A message in the channel of the card, with a link to the readiness view</td>
+</tr>
+<tr>
+<td class="nw">J9</td>
+<td>Who confirms a proposed parent for a product group that is not in the rules?</td>
+<td>The tab owner of the rule that would apply</td>
+</tr>
+<tr>
+<td class="nw">J10</td>
+<td>"Not checked" at the requisition: should the purchaser justify as well?</td>
+<td>No. There is no known gap to justify; the event is logged and listed</td>
+</tr>
+</tbody>
+</table></div>
+</main>
+</body>
+</html>

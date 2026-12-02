@@ -1,6 +1,6 @@
 // Slice status of the prototype.
 //   node scripts/status.mjs show            prints the status of all slices
-//   node scripts/status.mjs start <slice>   in_progress; needs the previous slice accepted, no other slice open,
+//   node scripts/status.mjs start <slice>   in_progress; needs the previous slice accepted (superseded slices are skipped), no other slice open,
 //                                           and a feature branch that follows the naming convention
 //   node scripts/status.mjs ready <slice>   ready_for_review; needs a handover report and a passed "verify --ui"
 //   node scripts/status.mjs current         prints the id of the slice in work, or nothing
@@ -29,8 +29,11 @@ if (command === "current") {
   const index = data.slices.indexOf(slice);
   const other = data.slices.find((s) => s !== slice && ["in_progress", "ready_for_review", "rework"].includes(s.state));
   if (other) die(`Slice ${other.id} is ${other.state}. Finish it and get it accepted before starting ${id}.`);
-  if (index > 0 && !accepted.has(data.slices[index - 1].id)) die(`Slice ${data.slices[index - 1].id} is not accepted yet. The project owner accepts a slice with "npm run accept -- ${data.slices[index - 1].id}".`);
+  // The slice before this one must be accepted. Slices closed by a re-baseline do not count.
+  const previous = data.slices.slice(0, index).reverse().find((s) => s.state !== "superseded");
+  if (previous && !accepted.has(previous.id)) die(`Slice ${previous.id} is not accepted yet. The project owner accepts a slice with "npm run accept -- ${previous.id}".`);
   if (slice.state === "accepted") die(`Slice ${id} is already accepted.`);
+  if (slice.state === "superseded") die(`Slice ${id} was superseded by a re-baseline of the brief and is not built. See docs/control/REBASELINE-V3.md.`);
   if (!exists(`docs/slices/${id}.md`)) die(`docs/slices/${id}.md is missing.`);
   const waiting = tableRows("docs/control/DECISIONS.md").filter((r) => (r.status ?? "").toLowerCase() === "proposed" && r.slice === id);
   if (waiting.length) die(`Decisions for ${id} are waiting for approval in docs/control/DECISIONS.md: ${waiting.map((r) => r.id).join(", ")}. The project owner sets them to approved or rejected first.`);

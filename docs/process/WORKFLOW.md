@@ -12,22 +12,28 @@ This is how the prototype is built: who does what, in which order, and what happ
 
 ## 2. The slices
 
-The prototype is built in six slices, in order. A slice starts only when the one before is accepted.
+The prototype was started under version 2 of the brief and re-baselined to version 3 on 2 December 2026. A slice starts only when the slice before it is accepted; slices that a re-baseline closed do not count.
 
-| Slice | Result | Specification |
-|---|---|---|
-| S0 | Walking skeleton: service, WP1 seed data, empty purchase order list in the launchpad sandbox, all gates running | `docs/slices/S0.md` |
-| S1 | Purchase order with qualification readiness: rule check, warning, requirement detail | `docs/slices/S1.md` |
-| S2 | Assistant and exception request | `docs/slices/S2.md` |
-| S3 | Exception decision in the inbox, history, qualification requirements view | `docs/slices/S3.md` |
-| S4 | Supplier mailbox: classification, drafted reply, approval, routing | `docs/slices/S4.md` |
-| S5 | Demo hardening | `docs/slices/S5.md` |
+| Slice | Result | State | Specification |
+|---|---|---|---|
+| S0 | Walking skeleton: service, seed data, first list in the launchpad sandbox, all gates running | Accepted under version 2 | `docs/slices/S0.md` |
+| S1 | Purchase order with qualification readiness: rule check, warning, requirement detail | Accepted under version 2 | `docs/slices/S1.md` |
+| S2 to S5 | Assistant and exception request; exception decision; mailbox; hardening, as planned for version 2 | Superseded | `docs/slices/S2.md` to `S5.md` |
+| S6 | Re-baseline: data model, readiness check, supplier list, requisition list | Version 3 | `docs/slices/S6.md` |
+| S7 | Readiness view, with the simulated supplier page of SAP Ariba SLP | Version 3 | `docs/slices/S7.md` |
+| S8 | Exception request and decision | Version 3 | `docs/slices/S8.md` |
+| S9 | Purchase requisition: warning and justification | Version 3 | `docs/slices/S9.md` |
+| S10 | Rule review and open items | Version 3 | `docs/slices/S10.md` |
+| S11 | Supplier mailbox | Version 3 | `docs/slices/S11.md` |
+| S12 | Demo hardening | Version 3 | `docs/slices/S12.md` |
+
+A re-baseline is done by the project owner only, with `node scripts/rebaseline.mjs`. It reads `docs/control/rebaseline.json`, sets the slices named there to `superseded`, adds the new slices and records the decisions. `docs/control/REBASELINE-V3.md` describes the one of 2 December 2026. Claude Code does not run this script and does not start a superseded slice.
 
 ## 3. The loop for one slice
 
 | Step | Who | Action | Gate |
 |---|---|---|---|
-| 1. Start | Project owner, Claude Code | `/slice-start <id>`; Claude Code opens the feature branch of the slice | The script refuses if the previous slice is not accepted or the branch name breaks the convention |
+| 1. Start | Project owner, Claude Code | `/slice-start <id>`; Claude Code opens the feature branch of the slice | The script refuses if the slice before it is not accepted, if a decision for the slice waits for approval, or if the branch name breaks the convention |
 | 2. Plan | Claude Code | Reads the specification and presents a plan | Project owner approves the plan |
 | 3. Build | Claude Code | Writes code in small steps; the lint hook checks every edit | No lint finding is left open |
 | 4. Verify | Claude Code | `/slice-verify`: `npm run verify`, then `npm run verify:ui` with the app running | Both pass; every acceptance criterion is checked |
@@ -60,7 +66,8 @@ A stop hook runs the guardrails and ESLint whenever Claude Code ends a turn in w
 - Hiding an element, hard-coding a result or special-casing a test to make a gate pass.
 - Replacing a generated SAP Fiori elements screen with a hand-built one.
 - Calling a real system or a model.
-- Working on two slices at once, or starting the next slice before acceptance.
+- Keeping retired code, seed data or screens in the repository "for later".
+- Working on two slices at once, starting the next slice before acceptance, or starting a superseded slice.
 - Committing on `main`, or on a branch whose name breaks the convention `<feature|docs>/YYYYMMDD_NN_<summary>`.
 - `git push`, `git tag`, `git merge`, `git rebase`, `git reset --hard`, `--no-verify`, renaming or deleting a branch.
 

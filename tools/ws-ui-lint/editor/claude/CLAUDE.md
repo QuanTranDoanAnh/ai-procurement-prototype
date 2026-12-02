@@ -11,10 +11,10 @@ Run `npm run lint:all` and fix every error. Warnings need a reason in the pull r
 - Texts: never write user-facing text in views, code or CDS annotations. Add a key to `webapp/i18n/i18n.properties` with a text-type comment, and to `i18n_en.properties` and `i18n_de.properties`.
 - AI content: mark every control that shows AI-generated content with `app:aiGenerated="true"` and place the `AINotice` control or fragment in the same container.
 - AI actions: mark the button with `app:aiAction="true"`, use `icon="sap-icon://ai"`, do not make it emphasized, and keep the word "AI" out of its label. Use an i18n key that starts with `aiAction`.
-- Supplier content: show it in `Text` or `ExpandableText` with `app:supplierContent="true"`. Never use the HTML control or `htmlText` for it.
+- Text the user of the screen did not write (a supplier's e-mail or attachment, a comment of the workbook, a requester's justification): show it in `Text` or `ExpandableText` with `app:supplierContent="true"`. Never use the HTML control or `htmlText` for it.
 - Action confirmation: the fragment `ActionConfirmation` contains elements with the ids `actionName`, `actionSystem`, `actionObject`, `actionActor`, `actionChange`, `actionEffect`, `actionCancel` and `actionConfirm`. Only `actionConfirm` is emphasized. Only this component calls `confirmAction`.
 - Styling: no inline styles, no hard-coded colours, no selectors on SAP classes. Custom classes start with `ws`. Use theme parameters such as `var(--sapTextColor)`.
-- Calls: the UI calls only the Workspace service. No `fetch` to other systems.
+- Calls: the UI calls only the solution's own service. No `fetch` to other systems.
 - AI web components (`@ui5/webcomponents-ai`): import them only under `webapp/control/ai/`.
 
 ## Deviations

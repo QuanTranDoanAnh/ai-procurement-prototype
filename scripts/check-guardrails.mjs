@@ -20,7 +20,7 @@ export function checkGuardrails({ alsoRequireScreensOf = null } = {}) {
     if ((f.maxProjectControlTypes ?? 6) > g.fidelity.maxProjectControlTypesMax) fail(`ui-fidelity.config.json: maxProjectControlTypes ${f.maxProjectControlTypes} is above the limit ${g.fidelity.maxProjectControlTypesMax}.`);
     if (f.requireShell === false) fail("ui-fidelity.config.json: requireShell must stay true.");
     for (const theme of f.allowedThemes ?? []) if (!g.fidelity.allowedThemes.includes(theme)) fail(`ui-fidelity.config.json: theme ${theme} is not allowed.`);
-    for (const key of ["allowedLibraries", "forbiddenText", "ignoreFailedRequests", "contentRoots", "shellSelector", "iconFonts", "fontPrefix", "allowedAssetHosts"]) {
+    for (const key of ["allowedLibraries", "forbiddenText", "ignoreFailedRequests", "contentRoots", "shellSelector", "iconFonts", "fontPrefix", "allowedAssetHosts", "statusWords"]) {
       if (key in f) fail(`ui-fidelity.config.json: "${key}" overrides a default of the check. Remove it, or ask the project owner to change the default.`);
     }
     const viewports = f.viewports ?? [];
@@ -47,12 +47,14 @@ export function checkGuardrails({ alsoRequireScreensOf = null } = {}) {
     if (templateCount < g.lint.minFeTemplates) fail(`ws-ui.config.json: feTemplates must name at least ${g.lint.minFeTemplates} routing targets.`);
     // Apps of the prototype architecture: each stays registered with its SAP Fiori elements targets.
     // A requirement under "fromSlice" applies once that slice is verified, handed over or accepted,
-    // because a screen cannot be registered before the slice that builds it.
+    // because a screen cannot be registered before the slice that builds it. An app with "requiredFrom"
+    // must be registered only from that slice on.
     for (const [id, base] of Object.entries(g.lint.requiredApps ?? {})) {
+      if (base.requiredFrom && !needed.some((s) => s.id === base.requiredFrom)) continue;
       const need = { ...base };
       for (const slice of needed) Object.assign(need, base.fromSlice?.[slice.id] ?? {});
       const app = apps[id];
-      if (!app) { fail(`ws-ui.config.json: app "${id}" must stay registered under "apps".`); continue; }
+      if (!app) { fail(`ws-ui.config.json: app "${id}" must be registered under "apps".`); continue; }
       const templates = Object.values(app.feTemplates ?? {});
       if (templates.length < need.minFeTemplates) fail(`ws-ui.config.json: app "${id}" must name at least ${need.minFeTemplates} routing targets.`);
       if (templates.some((t) => !String(t).startsWith("sap.fe.templates."))) fail(`ws-ui.config.json: every routing target of app "${id}" must use a SAP Fiori elements template.`);

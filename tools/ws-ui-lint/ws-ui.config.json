@@ -13,12 +13,31 @@
     "sap_horizon_hcw"
   ],
   "customerTheme": "customer_horizon",
-  "feTemplates": {
-    "RuleVersionList": "sap.fe.templates.ListReport",
-    "RuleVersionDetail": "sap.fe.templates.ObjectPage",
-    "ReadinessOverview": "sap.fe.templates.ListReport",
-    "ExceptionList": "sap.fe.templates.ListReport",
-    "ExceptionDetail": "sap.fe.templates.ObjectPage"
+  "feTemplates": {},
+  "apps": {
+    "slm.readiness": {
+      "feTemplates": {
+        "SupplierList": "sap.fe.templates.ListReport",
+        "SupplierReadiness": "sap.fe.templates.ObjectPage",
+        "RequirementDetail": "sap.fe.templates.ObjectPage"
+      },
+      "flexibleColumnLayout": true
+    },
+    "slm.decision": {
+      "feTemplates": {
+        "ExceptionDecision": "sap.fe.templates.ObjectPage"
+      },
+      "flexibleColumnLayout": false
+    },
+    "slm.rules": {
+      "feTemplates": {
+        "RuleVersionList": "sap.fe.templates.ListReport",
+        "RuleVersionDetail": "sap.fe.templates.ObjectPage",
+        "RuleProposalDetail": "sap.fe.templates.ObjectPage",
+        "OpenItemList": "sap.fe.templates.ListReport"
+      },
+      "flexibleColumnLayout": true
+    }
   },
   "requireFlexibleColumnLayout": true,
   "aiActionKeyPrefix": "aiAction",

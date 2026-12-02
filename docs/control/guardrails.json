@@ -1,5 +1,5 @@
 {
-  "comment": "Limits that Claude Code must not loosen. Checked by scripts/check-guardrails.mjs on every verify. Protected file: only the project owner changes it.",
+  "comment": "Limits that Claude Code must not loosen. Checked by scripts/check-guardrails.mjs on every verify. Protected file: only the project owner changes it. Version 3 of the brief: the screens and apps of slices S0 and S1 are no longer required, because slice S6 replaces them.",
   "fidelity": {
     "customCssBudgetMax": 80,
     "maxProjectControlTypesMax": 6,
@@ -26,54 +26,81 @@
     "classPrefix": "ws",
     "minFeTemplates": 2,
     "requiredApps": {
-      "ws.orders": {
+      "ws.readiness": {
+        "requiredFrom": "S6",
         "minFeTemplates": 2,
         "fromSlice": {
-          "S1": {
+          "S7": {
             "minFeTemplates": 3,
             "flexibleColumnLayout": true
           }
         }
       },
-      "ws.inbox": {
+      "ws.requisitions": {
+        "requiredFrom": "S6",
+        "minFeTemplates": 2
+      },
+      "ws.slp": {
+        "requiredFrom": "S7",
+        "minFeTemplates": 2
+      },
+      "ws.decisions": {
+        "requiredFrom": "S8",
         "minFeTemplates": 2
       },
       "ws.rules": {
-        "minFeTemplates": 2
+        "requiredFrom": "S10",
+        "minFeTemplates": 3,
+        "fromSlice": {
+          "S10": {
+            "flexibleColumnLayout": true
+          }
+        }
       },
       "ws.mailbox": {
+        "requiredFrom": "S11",
         "minFeTemplates": 2
       }
     }
   },
   "requiredScreens": {
-    "S0": [
-      "orders-list"
+    "S6": [
+      "readiness-list",
+      "requisitions-list",
+      "requisition-warning"
     ],
-    "S1": [
-      "orders-list",
-      "orders-list-filtered",
-      "order-readiness",
-      "order-requirement",
-      "order-complete"
+    "S7": [
+      "readiness-list-filtered",
+      "readiness-supplier",
+      "readiness-requirement",
+      "readiness-ready",
+      "readiness-lookup",
+      "slp-supplier"
     ],
-    "S2": [
-      "order-assistant",
-      "order-action-confirmation"
+    "S8": [
+      "readiness-exception-request",
+      "notifications-list",
+      "decision-request",
+      "readiness-exception-confirmed"
     ],
-    "S3": [
-      "inbox-list",
-      "inbox-task",
-      "order-exception-confirmed",
-      "rules-list"
+    "S9": [
+      "requisition-justification",
+      "requisition-ready",
+      "requisition-not-checked"
     ],
-    "S4": [
+    "S10": [
+      "rules-versions",
+      "rules-version",
+      "rules-proposal",
+      "open-items-list"
+    ],
+    "S11": [
       "mailbox-list",
       "mailbox-message",
       "mailbox-routing",
       "mailbox-not-inquiry"
     ],
-    "S5": []
+    "S12": []
   },
   "requiredScripts": {
     "lint": "eslint .",
@@ -93,6 +120,8 @@
     "docs/reference/",
     "docs/control/ACCEPTANCE.md",
     "docs/control/guardrails.json",
+    "docs/control/REBASELINE-V3.md",
+    "docs/control/rebaseline.json",
     "CLAUDE.md",
     ".mcp.json",
     "eslint.config.mjs",

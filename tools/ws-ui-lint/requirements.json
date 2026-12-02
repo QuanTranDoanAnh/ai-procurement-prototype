@@ -1,12 +1,12 @@
 {
-  "version": "2.0",
+  "version": "3.0",
   "categories": {
     "FND": "Foundation and technology",
     "THM": "Theming and brand",
     "FLP": "Floorplans and layout",
     "AI": "AI-generated content and rule results",
-    "CNV": "Assistant, drafts and confirmed actions",
-    "CON": "Consistency with SAP S/4HANA, SAP Ariba and Outlook",
+    "CNV": "Drafts, decisions and confirmed actions",
+    "CON": "Consistency with SAP S/4HANA, SAP Ariba and Microsoft 365",
     "A11Y": "Accessibility",
     "TXT": "Language and UI text",
     "STA": "States and feedback",
@@ -41,7 +41,7 @@
     {
       "id": "UI-FND-03",
       "level": "MUST",
-      "text": "Run the solution's own app inside the customer's launchpad shell and start it through intent-based navigation. The app has no shell bar or header of its own.",
+      "text": "Run every screen the project builds inside a launchpad shell and start it through intent-based navigation: the readiness view in the launchpad of SAP S/4HANA, the decision screen and the rule review screen in the launchpad the customer provides for apps on SAP BTP. A screen has no shell bar, logo or navigation of its own.",
       "source": "SAP Fiori for Web: launchpad",
       "verify": [
         "lint",
@@ -66,8 +66,8 @@
     {
       "id": "UI-FND-05",
       "level": "MUST",
-      "text": "Call only the solution's own service from the browser. The UI never calls SAP Ariba, SAP S/4HANA, FUTURA Smart or any other system directly.",
-      "source": "Architecture principle 11",
+      "text": "Call only the gateway of the core service from the browser. The UI never calls SAP Ariba, SAP S/4HANA, FUTURA Smart or any other system directly.",
+      "source": "Architecture principle A6; section 12.1",
       "verify": [
         "lint"
       ],
@@ -90,8 +90,8 @@
     {
       "id": "UI-FND-07",
       "level": "MUST",
-      "text": "Where the solution extends an SAP app, such as the purchase order, use the extension points of that app. Do not hide, move or restyle its standard elements.",
-      "source": "SAP Fiori for Web: extensibility; customer principle P4",
+      "text": "Where the solution extends an SAP app, such as the purchase requisition, use the extension points and enhancement options of that app. Do not hide, move or restyle its standard elements.",
+      "source": "SAP Fiori for Web: extensibility; customer principles P5 and P6",
       "verify": [
         "review"
       ],
@@ -191,7 +191,7 @@
     {
       "id": "UI-FLP-02",
       "level": "MUST",
-      "text": "Open the detail of a selected item, such as a requirement, a rule or an import row, beside the list in a second column (flexible column layout), not in a dialog.",
+      "text": "Open the detail of a selected item, such as a requirement, a proposed rule or an open request, beside the list in a second column (flexible column layout), not in a dialog.",
       "source": "SAP Fiori for Web: flexible column layout",
       "verify": [
         "lint",
@@ -241,7 +241,7 @@
     {
       "id": "UI-AI-01",
       "level": "MUST",
-      "text": "Mark every area that shows AI-generated content (explanations, drafted justifications, drafted replies, import suggestions, classifications) with the local AI notice.",
+      "text": "Mark every area that shows AI-generated content (explanations, drafted justifications, proposed rule conditions, proposed product group mappings, classifications, drafted replies) with the local AI notice.",
       "source": "SAP Fiori: AI and Joule Design, local AI notice",
       "verify": [
         "lint",
@@ -254,7 +254,7 @@
     {
       "id": "UI-AI-02",
       "level": "MUST",
-      "text": "Make three things reachable from every AI-generated text: what was generated, what it is based on (the rule result or the message), and the sources it used.",
+      "text": "Make three things reachable from every AI-generated text: what was generated, what it is based on (the result, the comment in the workbook or the message), and the sources it used.",
       "source": "SAP Fiori: AI and Joule Design, explainable AI",
       "verify": [
         "review"
@@ -264,8 +264,8 @@
     {
       "id": "UI-AI-03",
       "level": "MUST",
-      "text": "Keep rule results and AI-generated text visibly apart. A rule result is never presented as AI output, and AI text is never presented as a result. AI text never overwrites text the user has entered.",
-      "source": "Customer principle P1; SAP Fiori: AI and Joule Design",
+      "text": "Keep rule results and AI-generated text visibly apart. A state, a status or a next action is never presented as AI output, and AI text is never presented as a result. AI text never overwrites text the user has entered.",
+      "source": "Customer principle P2; SAP Fiori: AI and Joule Design",
       "verify": [
         "review",
         "test"
@@ -288,7 +288,7 @@
     {
       "id": "UI-AI-05",
       "level": "MUST",
-      "text": "State in words why a requirement is a gap and why a warning is shown. A gap is never shown by colour or icon alone.",
+      "text": "State in words why a requirement is not covered and why a warning is shown. A gap is never shown by colour or icon alone.",
       "source": "SAP Fiori: AI and Joule Design, explainable AI",
       "verify": [
         "lint",
@@ -302,7 +302,7 @@
       "id": "UI-AI-06",
       "level": "MUST",
       "text": "Let the user edit or discard every AI-generated draft before it is used. Nothing AI-generated is submitted or sent without an explicit action of the user.",
-      "source": "Customer principle P2; SAP Fiori: AI and Joule Design",
+      "source": "Customer principle P3; SAP Fiori: AI and Joule Design",
       "verify": [
         "test"
       ],
@@ -311,8 +311,8 @@
     {
       "id": "UI-AI-07",
       "level": "MUST",
-      "text": "Show supplier-provided text (e-mails, attachments, questionnaire answers) as plain text, visibly marked as a quotation. Never render supplier or AI content as HTML.",
-      "source": "Architecture principle 10",
+      "text": "Show text that the user of the screen did not write (supplier e-mails, attachments and questionnaire answers, comments of the workbook, the justification of a requester) as plain text, visibly marked as a quotation. Never render such text or AI content as HTML.",
+      "source": "Architecture section 12.2, untrusted content",
       "verify": [
         "lint",
         "review"
@@ -324,8 +324,8 @@
     {
       "id": "UI-AI-08",
       "level": "MUST",
-      "text": "Show on every readiness result the rule version and the source and time of the data, and on every AI-generated answer its sources.",
-      "source": "Architecture principle 9",
+      "text": "Show on every readiness result the rule version and the time of the data, on every requirement its tab and row in the workbook, and on every AI-generated answer its sources.",
+      "source": "Architecture principle A11",
       "verify": [
         "review"
       ],
@@ -342,30 +342,39 @@
       "lint": []
     },
     {
+      "id": "UI-AI-10",
+      "level": "MUST",
+      "source": "Architecture sections 7.3 and 7.8",
+      "lint": [],
+      "verify": [
+        "review",
+        "test"
+      ],
+      "text": "Show a proposed rule condition or mapping beside the workbook content it comes from, with tab and row, and with Accept, Correct and Reject. A proposal is never shown or counted as a rule before a person has decided it. The record keeps the proposal and the decision."
+    },
+    {
       "id": "UI-CNV-01",
       "level": "MUST",
       "text": "Where an assistant pane is offered, place it in a collapsible pane to the right of the work content, following the Conversations layout of Joule Work.",
       "source": "Joule Work design: Spaces, Conversations",
-      "verify": [
-        "review"
-      ],
-      "lint": []
+      "verify": [],
+      "lint": [],
+      "withdrawn": "Withdrawn in version 0.3. The solution has no assistant pane of its own; questions go to the one assistant the customer chooses."
     },
     {
       "id": "UI-CNV-02",
       "level": "SHOULD",
       "text": "Present agent results as cards of the types insight, action and alert, and build the prompt input on the AI prompt input pattern with quick prompts.",
       "source": "Joule Work design: cards; SAP Fiori: AI prompt input",
-      "verify": [
-        "review"
-      ],
-      "lint": []
+      "verify": [],
+      "lint": [],
+      "withdrawn": "Withdrawn in version 0.3. The solution has no assistant pane of its own; questions go to the one assistant the customer chooses."
     },
     {
       "id": "UI-CNV-03",
       "level": "MUST",
       "text": "Show in the action confirmation the action, the system or recipient, the object, the acting person, the exact content and its effect, with Cancel, Edit and Confirm. Confirm is the only emphasized action.",
-      "source": "Architecture decision D22, kept in v0.3",
+      "source": "Architecture principle A3; user journey C",
       "verify": [
         "lint",
         "review"
@@ -378,7 +387,7 @@
       "id": "UI-CNV-04",
       "level": "MUST",
       "text": "State before confirmation that nothing has been sent or changed yet. After execution, show the result and a link to the object.",
-      "source": "Architecture decision D22, kept in v0.3",
+      "source": "Architecture principle A3; user journey C",
       "verify": [
         "review",
         "test"
@@ -389,7 +398,7 @@
       "id": "UI-CNV-05",
       "level": "MUST",
       "text": "Execute a confirmed action only from the action confirmation component, after the user pressed Confirm.",
-      "source": "Architecture decision D22, kept in v0.3",
+      "source": "Architecture principle A3; user journey C",
       "verify": [
         "lint"
       ],
@@ -400,8 +409,8 @@
     {
       "id": "UI-CNV-06",
       "level": "MUST",
-      "text": "Use the same field names, labels and order for the same content on every surface: purchase order extension, exception task, administration screen, the agent's note in Outlook and SAP Joule. Take the texts from one translation source.",
-      "source": "Architecture section 6.1",
+      "text": "Use the same field names, labels and order for the same content on every surface: readiness view, requisition, decision card, decision screen, rule review screen, the agent's note in Outlook and the customer's assistant. Take the texts from one translation source.",
+      "source": "Architecture principle A6",
       "verify": [
         "review"
       ],
@@ -422,8 +431,8 @@
     {
       "id": "UI-CNV-08",
       "level": "SHOULD",
-      "text": "Do not present the solution's assistant as Joule: no Joule name, logo or Joule Work theme in the solution's own screens.",
-      "source": "Project decision",
+      "text": "Give the solution no assistant persona of its own: no name, avatar or logo. In the customer's assistant, its answers appear as content of that assistant.",
+      "source": "Architecture principle A8",
       "verify": [
         "review"
       ],
@@ -433,12 +442,33 @@
       "id": "UI-CNV-09",
       "level": "MUST",
       "text": "Keep the agent's note apart from the text that goes to the supplier. A drafted reply is never shown as sent, and the note never becomes part of the reply.",
-      "source": "Architecture section 8.3",
+      "source": "Architecture sections 6.3 and 8.1",
       "verify": [
         "review",
         "test"
       ],
       "lint": []
+    },
+    {
+      "id": "UI-CNV-10",
+      "level": "MUST",
+      "source": "Architecture sections 7.5 and 12.3; user journey D",
+      "lint": [],
+      "verify": [
+        "review",
+        "test"
+      ],
+      "text": "On the decision card and the decision screen, show the request in the fixed order of fields. The decision screen names the person who is signed in. Confirm needs a reason and a review date; Reject and Return need a reason. Confirm and Reject have equal visual weight. In the first step the card carries the link to the decision screen and no decision action."
+    },
+    {
+      "id": "UI-CNV-11",
+      "level": "MUST",
+      "source": "User journey B",
+      "lint": [],
+      "verify": [
+        "review"
+      ],
+      "text": "Call the text that lets a requisition continue with a gap a justification, and the recorded agreement of a function an exception. Never use one word for the other. Say at the justification that it is recorded with the user's name and that it is not an exception."
     },
     {
       "id": "UI-CON-01",
@@ -456,7 +486,7 @@
     {
       "id": "UI-CON-02",
       "level": "MUST",
-      "text": "Open links to objects in SAP Ariba, SAP S/4HANA and FUTURA Smart directly on the object, in a new tab, using intent-based navigation where it is available.",
+      "text": "Open links to objects in SAP Ariba SLP and SAP S/4HANA directly on the object, in a new tab, using intent-based navigation where it is available. The warning at the requisition opens the readiness view for its supplier and product group.",
       "source": "SAP Fiori for Web: navigation",
       "verify": [
         "review"
@@ -572,7 +602,7 @@
     {
       "id": "UI-A11Y-08",
       "level": "MUST",
-      "text": "Announce results that arrive asynchronously, such as agent answers and action results, to screen readers.",
+      "text": "Announce results that arrive asynchronously, such as explanations, drafts and action results, to screen readers.",
       "source": "WCAG 2.2: 4.1.3",
       "verify": [
         "test"
@@ -675,7 +705,7 @@
     {
       "id": "UI-STA-02",
       "level": "MUST",
-      "text": "Show a busy state for waits longer than one second, including a visible working state of the agent.",
+      "text": "Show a busy state for waits longer than one second, including a visible working state while an explanation or a draft is generated.",
       "source": "SAP Fiori for Web: busy handling",
       "verify": [
         "test"
@@ -695,8 +725,8 @@
     {
       "id": "UI-STA-04",
       "level": "MUST",
-      "text": "Show a qualification gap as a warning. It never prevents saving, and its text says that the user can continue.",
-      "source": "Customer principle P3",
+      "text": "Show a qualification gap at the requisition as a warning, never as an error. The requisition can always be saved; where a gap remains, saving asks for a justification. The text of the warning names each requirement that is not covered and says what the user can do to continue.",
+      "source": "Customer principle P4",
       "verify": [
         "test"
       ],
@@ -705,12 +735,33 @@
     {
       "id": "UI-STA-05",
       "level": "MUST",
-      "text": "When a check could not run or the data is older than the agreed age, say so and give the time of the last result. Never show an outdated result as current.",
-      "source": "Architecture section 7.4",
+      "text": "When a check could not run, a requirement could not be determined or the data is not current, say so and give the time of the last result. Never show such a result as ready or as current.",
+      "source": "Architecture sections 7.4 and 7.6",
       "verify": [
         "test"
       ],
       "lint": []
+    },
+    {
+      "id": "UI-STA-06",
+      "level": "MUST",
+      "source": "Architecture section 7.4, decision M7",
+      "lint": [],
+      "verify": [
+        "review",
+        "test"
+      ],
+      "text": "Use only the fixed status words of this document for a result and for a requirement, each with its one semantic state. No surface renames, shortens or adds a status. The negative state is not used for a qualification gap."
+    },
+    {
+      "id": "UI-STA-07",
+      "level": "MUST",
+      "source": "Customer requirement WP1-12; user journeys, question J2",
+      "lint": [],
+      "verify": [
+        "review"
+      ],
+      "text": "State what a status covers: the product group, the operating company and the functions whose rules are signed off. Show one status per product group, never one status for the supplier as a whole."
     },
     {
       "id": "UI-GOV-01",
