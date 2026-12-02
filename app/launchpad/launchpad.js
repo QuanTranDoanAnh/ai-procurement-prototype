@@ -41,6 +41,7 @@
     const applications = {
       "SupplierReadiness-display": application("ws.readiness", "apps/readiness"),
       "PurchaseRequisition-manage": application("ws.requisitions", "apps/requisitions"),
+      "SlpSupplier-display": application("ws.slp", "apps/slp"),
     };
     return {
       defaultRenderer: "fiori2",
@@ -76,6 +77,16 @@
                         subtitle: t.tileSubtitle,
                         icon: "sap-icon://supplier",
                         targetURL: "#SupplierReadiness-display",
+                      },
+                    },
+                    {
+                      id: "ws_tile_slp",
+                      tileType: "sap.ushell.ui.tile.StaticTile",
+                      properties: {
+                        title: t.slpTitle,
+                        subtitle: t.tileSubtitle,
+                        icon: "sap-icon://customer-briefing",
+                        targetURL: "#SlpSupplier-display",
                       },
                     },
                     {

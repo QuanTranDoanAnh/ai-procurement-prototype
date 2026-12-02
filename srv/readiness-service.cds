@@ -4,22 +4,66 @@ using {ws.procurement as db} from '../db/schema';
 @requires: 'authenticated-user'
 service ReadinessService @(path: '/odata/v4/readiness') {
 
-  // The readiness view lists the scopes with a supplier. How a look-up without a supplier opens the
-  // same page is decided in slice S7. Every result field is written by srv/readiness/store.js (D-034).
+  // The readiness view lists the scopes with a supplier; a look-up without a supplier is read by its
+  // key only and opens the same page (D-044). Every result field is written by
+  // srv/readiness/store.js (D-034, D-043).
   @readonly
   entity SupplierScopes            as projection on db.SupplierScopes {
         *,
         operatingCompany.country as country,
+        // The country in the language of the request ("Germany")
+        virtual null             as countryName     : String(60),
         // "1 of 2" in the language of the request, computed when read (srv/readiness-service.js)
-        virtual null             as coverageText    : String(40),
+        virtual null             as coverageText    : String(60),
         // "On-site installation services: Gap, Steel components: Ready": one status per product group
-        virtual null             as groupStatusText : String(500)
+        virtual null             as groupStatusText : String(500),
+        // Supplier name, or "Requirements without a supplier" for a look-up
+        virtual null             as titleText       : String(80),
+        // Supplier number, or the ID of the look-up
+        virtual null             as numberText      : String(20),
+        // Functions whose rules are signed off, and those not covered yet (position C6)
+        virtual null             as functionsText   : String(500)
       }
-      where
-        supplier.supplierNumber is not null;
+      actions {
+        /** Adds a product group to the scope; the result includes it at once. Role Purchaser */
+        action addProductGroup(productGroup : String(10)) returns SupplierScopes;
+        /** Opens the requirements for product groups and an operating company without a supplier */
+        @cds.odata.bindingparameter.collection
+        action checkWithoutSupplier(operatingCompany : String(10), productGroups : many String(10)) returns SupplierScopes;
+      };
 
   @readonly
-  entity ScopeProductGroups        as projection on db.ScopeProductGroups;
+  entity ScopeProductGroups        as projection on db.ScopeProductGroups {
+        *,
+        // Why the status is what it is, for example that no signed-off rule covers the group
+        virtual null as reasonText : String(300)
+      };
+
+  @readonly
+  entity ScopeRequirements         as projection on db.ScopeRequirements {
+        *,
+        requirement.kind as kind,
+        // Name of the product group, the first column of the requirement table (D-043)
+        productGroup.name as productGroupName,
+        // The supplier, for the navigation to SAP Ariba SLP (simulated)
+        scope.supplier.supplierNumber as supplierNumber,
+        // "HSE tab, row 214"
+        virtual null as sourceText     : String(60),
+        // "Not sent to this supplier", "Sent to supplier on …", "Approved, valid to …"
+        virtual null as slpStateText   : String(300),
+        // "Operating companies in Germany" or "All operating companies"
+        virtual null as ruleScopeText  : String(100),
+        // The condition in words, for example "for a purchase of EUR 50,000 or more"
+        virtual null as conditionText  : String(200),
+        // The next step, fixed by the state (architecture 3.4); not AI content
+        virtual null as nextStepText   : String(300),
+        // Text of the link to SAP Ariba SLP (simulated)
+        virtual null as slpLinkText    : String(100),
+        // Prepared explanation, only if written for the current state (architecture 4.1)
+        virtual null as explanationText : String(2000),
+        // The rule that the explanation is based on, "HSE tab, row 214, rule version 2026-12"
+        virtual null as explanationSourceText : String(200)
+      };
 
   // Requisition items are changed, never created or deleted (D-041)
   @odata.draft.enabled
@@ -69,6 +113,15 @@ service ReadinessService @(path: '/odata/v4/readiness') {
 
   @readonly
   entity ProductGroups             as projection on db.ProductGroups;
+
+  @readonly
+  entity WorkbookTabs              as projection on db.WorkbookTabs;
+
+  @readonly
+  entity ConditionTypes            as projection on db.ConditionTypes;
+
+  @readonly
+  entity RequirementKinds          as projection on db.RequirementKinds;
 
   @readonly
   entity Functions                 as projection on db.Functions;

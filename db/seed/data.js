@@ -352,3 +352,60 @@ export const justifications = [
   ["10004520", 10, "Rheintal is the only forwarder with capacity for the volumes of the first quarter. The renewal of the questionnaire is under way with the supplier."],
   ["10004539", 20, "Return transport of empty crates only, no hazardous goods. Our regular forwarder cannot take this load this month."],
 ];
+
+// DATA-SPEC 1 and 3.4: prepared explanations, stand-ins for model output, for every requirement of
+// a named supplier that is not complete, each written for one state. An explanation says only what
+// the rule and the state contain; it does not assess the supplier or recommend a decision.
+// [supplier, product group, requirement, state written for, English, German]
+export const explanations = [
+  [
+    "100482", "INSTALL", "HSEQ", "MISSING",
+    "Nordwind Metall GmbH was qualified for delivering steel components. Installation work on our sites adds the health and safety requirements of HSE tab, row 214, which apply to operating companies in Germany. This questionnaire was never requested from the supplier.",
+    "Nordwind Metall GmbH wurde für die Lieferung von Stahlkomponenten qualifiziert. Montagearbeiten an unseren Standorten bringen die Arbeitsschutzanforderungen aus Registerblatt HSE, Zeile 214, hinzu, die für Gesellschaften in Deutschland gelten. Dieser Fragebogen wurde beim Lieferanten nie angefordert.",
+  ],
+  [
+    "100482", "INSTALL", "HSEQ", "IN_PROGRESS",
+    "The HSE questionnaire for work on site has been sent to Nordwind Metall GmbH in SAP Ariba SLP and is not approved yet. Until it is approved, the requirement of HSE tab, row 214 is not covered for on-site installation services.",
+    "Der HSE-Fragebogen für Arbeiten vor Ort wurde in SAP Ariba SLP an Nordwind Metall GmbH gesendet und ist noch nicht genehmigt. Bis zur Genehmigung ist die Anforderung aus Registerblatt HSE, Zeile 214, für Montageleistungen vor Ort nicht abgedeckt.",
+  ],
+  [
+    "100482", "INSTALL", "OTACC", "MISSING",
+    "Installation on site can touch plant equipment, which is why the OT function asks for this questionnaire (OT tab, row 57) for on-site installation services. It was never sent to Nordwind Metall GmbH.",
+    "Montage vor Ort kann Anlagentechnik berühren; deshalb verlangt die OT-Funktion diesen Fragebogen (Registerblatt OT, Zeile 57) für Montageleistungen vor Ort. Er wurde nie an Nordwind Metall GmbH gesendet.",
+  ],
+  [
+    "100533", "LOGI", "HAZMAT", "MISSING",
+    "Logistics services require the questionnaire on handling of hazardous materials (HSE tab, row 226). Alpenblick Verpackung KG was qualified for packaging materials only, so this questionnaire was never sent to the supplier.",
+    "Logistikleistungen erfordern den Fragebogen zum Umgang mit Gefahrstoffen (Registerblatt HSE, Zeile 226). Alpenblick Verpackung KG wurde nur für Verpackungsmaterial qualifiziert; dieser Fragebogen wurde daher nie an den Lieferanten gesendet.",
+  ],
+  [
+    "100517", "LOGI", "HAZMAT", "EXPIRED",
+    "The questionnaire on handling of hazardous materials of Rheintal Logistik AG was approved, and its validity has ended. HSE tab, row 226 requires a valid questionnaire for logistics services. SAP Ariba SLP has reminded supplier and purchaser.",
+    "Der Fragebogen zum Umgang mit Gefahrstoffen von Rheintal Logistik AG war genehmigt; seine Gültigkeit ist abgelaufen. Registerblatt HSE, Zeile 226, verlangt für Logistikleistungen einen gültigen Fragebogen. SAP Ariba SLP hat Lieferant und Einkauf erinnert.",
+  ],
+  [
+    "100561", "ELEC", "HAZMAT", "EXCEPTION_CONFIRMED",
+    "HSE tab, row 233 requires the questionnaire on handling of hazardous materials for electronic components. It has not been sent to Hansekontor Elektronik GmbH; the HSE function has confirmed an exception until its review date.",
+    "Registerblatt HSE, Zeile 233, verlangt für elektronische Bauteile den Fragebogen zum Umgang mit Gefahrstoffen. Er wurde nicht an Hansekontor Elektronik GmbH gesendet; die HSE-Funktion hat bis zum Überprüfungsdatum eine Ausnahme bestätigt.",
+  ],
+  [
+    "100574", "PACK", "OTACC", "EXCEPTION_CONFIRMED",
+    "OT tab, row 61 requires the OT access questionnaire for packaging materials. It has not been sent to this supplier; the OT function has confirmed an exception until its review date.",
+    "Registerblatt OT, Zeile 61, verlangt für Verpackungsmaterial den Fragebogen zum OT-Zugang. Er wurde nicht an diesen Lieferanten gesendet; die OT-Funktion hat bis zum Überprüfungsdatum eine Ausnahme bestätigt.",
+  ],
+  [
+    "100611", "LOGI", "HAZMAT", "MISSING",
+    "HSE tab, row 226 requires the questionnaire on handling of hazardous materials for logistics services. It was never sent to this supplier. The exception of the HSE function has passed its review date and no longer covers the requirement.",
+    "Registerblatt HSE, Zeile 226, verlangt für Logistikleistungen den Fragebogen zum Umgang mit Gefahrstoffen. Er wurde nie an diesen Lieferanten gesendet. Die Ausnahme der HSE-Funktion hat ihr Überprüfungsdatum überschritten und deckt die Anforderung nicht mehr ab.",
+  ],
+  [
+    "100627", "ELEC", "HAZMAT", "EXCEPTION_PENDING",
+    "HSE tab, row 233 requires the questionnaire on handling of hazardous materials for electronic components. It has not been sent to this supplier; a request for an exception is waiting for the HSE function.",
+    "Registerblatt HSE, Zeile 233, verlangt für elektronische Bauteile den Fragebogen zum Umgang mit Gefahrstoffen. Er wurde nicht an diesen Lieferanten gesendet; eine Anfrage auf Ausnahme liegt bei der HSE-Funktion.",
+  ],
+  [
+    "100634", "INSTALL", "OTACC", "EXCEPTION_PENDING",
+    "OT tab, row 57 requires the OT access questionnaire for on-site installation services. It has not been sent to this supplier; a request for an exception is waiting for the OT function.",
+    "Registerblatt OT, Zeile 57, verlangt für Montageleistungen vor Ort den Fragebogen zum OT-Zugang. Er wurde nicht an diesen Lieferanten gesendet; eine Anfrage auf Ausnahme liegt bei der OT-Funktion.",
+  ],
+];

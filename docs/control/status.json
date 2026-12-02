@@ -63,7 +63,9 @@
     {
       "id": "S7",
       "title": "Readiness view",
-      "state": "not_started"
+      "state": "in_progress",
+      "started": "2026-12-02T15:27:58.906Z",
+      "branch": "feature/20261202_03_s7-readiness-view"
     },
     {
       "id": "S8",

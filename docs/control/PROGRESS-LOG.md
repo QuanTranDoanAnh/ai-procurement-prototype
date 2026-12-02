@@ -270,3 +270,18 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: Q-005 (DEF-005 rejected: message of SAPUI5 1.136 for every SAP Fiori elements app)
+
+## 2026-12-02 S7 Readiness view: plan approved, build started
+
+Done:
+- Branch `feature/20261202_03_s7-readiness-view`, slice started.
+- Plan approved by the project owner, with the data model change (`ScopeRequirements`, `hasGroupNotCovered`, `isLookup`) and a separate `SlpService` for the simulated SAP Ariba SLP (S7-09).
+
+In progress:
+- Service layer: requirement results, texts, actions, SAP Ariba SLP service, seed explanations.
+
+Next:
+- Annotations and `RequirementDetail`, `app/slp`, configuration, tests, `/slice-verify`.
+
+Gates: verify not run, verify:ui not run
+Open: none

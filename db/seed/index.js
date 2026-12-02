@@ -10,6 +10,7 @@ import {
   MIRIAM,
   directory,
   exceptionRequests,
+  explanations,
   justifications,
   purchasingGroups,
   questionnaires,
@@ -249,6 +250,20 @@ export async function loadSeed(start = new Date()) {
     };
   });
   await INSERT.into(`${NS}.RequisitionJustifications`).entries(recorded);
+
+  // Prepared explanations (DATA-SPEC 3.4)
+  const texts = explanations.map(([supplier, group, requirement, state, en, de]) => ({
+    ID: cds.utils.uuid(),
+    kind: "explanation",
+    supplier_supplierNumber: supplier,
+    productGroup_code: group,
+    requirement_code: requirement,
+    writtenFor_code: state,
+    text: en,
+    de,
+  }));
+  await INSERT.into(`${NS}.PreparedTexts`).entries(texts.map(({ de, ...t }) => t));
+  await INSERT.into(`${NS}.PreparedTexts.texts`).entries(texts.map((t) => ({ ID: t.ID, locale: "de", text: t.de })));
 
   await INSERT.into(`${NS}.HistoryEntries`).entries(history);
 }
