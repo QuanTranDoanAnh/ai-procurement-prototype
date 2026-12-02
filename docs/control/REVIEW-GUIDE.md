@@ -24,7 +24,7 @@ Check in its output:
 
 ## 3. Look at the screens
 
-Open `ui-fidelity/shots/`. Compare with the reference images in `docs/reference/`. Ask one question per screen: would a user of SAP S/4HANA take this for an SAP app?
+Open `ui-fidelity/shots/`. Compare with the reference images in `docs/reference/`. Ask three questions per screen: would a user of SAP S/4HANA take this for an SAP app? Is every status one of the fixed words, with a gap in orange and not in red? Where a person chooses between two ways, does one look preferred?
 
 ## 4. Run the demo steps
 
@@ -33,8 +33,8 @@ Start the app with `npm start`, open the launchpad sandbox, and run the demo ste
 ## 5. Decide
 
 ```sh
-npm run accept -- S1
-npm run reject -- S1 "what has to change"
+npm run accept -- S7
+npm run reject -- S7 "what has to change"
 ```
 
 Run both commands on the slice branch. After accepting, merge the branch into `main`:

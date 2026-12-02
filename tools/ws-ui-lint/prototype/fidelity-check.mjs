@@ -33,6 +33,8 @@ const DEFAULTS = {
   ],
   ignoreFailedRequests: ["fioriSandboxConfig\\.json", "_[a-z]{2}(_[A-Z]{2})?\\.properties", "favicon\\.ico"],
   settleMs: 800,
+  // Words of the fixed status vocabulary that mean "not covered" or "unknown" (UI design standards, section 6).
+  statusWords: ["Gap", "Missing", "In progress", "Expired", "Exception pending", "Not checked", "Not determined", "Lücke", "Fehlt", "In Bearbeitung", "Abgelaufen", "Ausnahme offen", "Nicht geprüft", "Nicht ermittelt"],
   // Mock users of the prototype service: name and password. A screen names its user with "user".
   users: {},
   defaultUser: "",
@@ -207,6 +209,15 @@ async function inspect(cfg, screen, viewport) {
     if (!visible(bar)) continue;
     const count = [...bar.querySelectorAll(".sapMBtnEmphasized")].filter(visible).length;
     if (count > 1) add("PF-C15", "error", `${count} emphasized buttons in one bar. Only one action may be emphasized.`, bar);
+  }
+
+  // PF-C16 a qualification status is a warning, never an error
+  const statusWords = (cfg.statusWords ?? []).map((w) => w.toLowerCase());
+  for (const el of root.querySelectorAll(".sapMObjStatusError")) {
+    if (!visible(el)) continue;
+    const text = ((el.querySelector(".sapMObjStatusText") ?? el).textContent ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+    const word = statusWords.find((w) => text === w || text.startsWith(`${w} `) || text.startsWith(`${w}:`));
+    if (word) add("PF-C16", "error", `The status "${text.slice(0, 60)}" is shown with the negative state. A qualification gap is shown with the critical state; the negative state is kept for a rejected request and for technical errors.`, el);
   }
 
   // PF-C14 conversation zone

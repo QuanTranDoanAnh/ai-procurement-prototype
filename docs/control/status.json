@@ -28,17 +28,72 @@
     {
       "id": "S3",
       "title": "Exception decision, history and rules",
-      "state": "not_started"
+      "state": "superseded",
+      "stateBefore": "not_started",
+      "supersededAt": "2026-12-02T12:26:54.257Z",
+      "supersededBy": "v3",
+      "reason": "replaced by S8 and S10"
     },
     {
       "id": "S4",
       "title": "Supplier mailbox",
-      "state": "not_started"
+      "state": "superseded",
+      "stateBefore": "not_started",
+      "supersededAt": "2026-12-02T12:26:54.258Z",
+      "supersededBy": "v3",
+      "reason": "replaced by S11"
     },
     {
       "id": "S5",
       "title": "Demo hardening",
+      "state": "superseded",
+      "stateBefore": "not_started",
+      "supersededAt": "2026-12-02T12:26:54.258Z",
+      "supersededBy": "v3",
+      "reason": "replaced by S12"
+    },
+    {
+      "id": "S6",
+      "title": "Re-baseline: data model, readiness check, supplier list",
       "state": "not_started"
+    },
+    {
+      "id": "S7",
+      "title": "Readiness view",
+      "state": "not_started"
+    },
+    {
+      "id": "S8",
+      "title": "Exception request and decision",
+      "state": "not_started"
+    },
+    {
+      "id": "S9",
+      "title": "Purchase requisition: second control",
+      "state": "not_started"
+    },
+    {
+      "id": "S10",
+      "title": "Rule review and open items",
+      "state": "not_started"
+    },
+    {
+      "id": "S11",
+      "title": "Supplier mailbox",
+      "state": "not_started"
+    },
+    {
+      "id": "S12",
+      "title": "Demo hardening",
+      "state": "not_started"
+    }
+  ],
+  "rebaselines": [
+    {
+      "id": "v3",
+      "title": "Brief version 3: readiness at qualification, second control at the purchase requisition",
+      "appliedAt": "2026-12-02T12:26:54.334Z",
+      "decisionsApproved": true
     }
   ]
 }

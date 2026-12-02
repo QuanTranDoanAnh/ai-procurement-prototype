@@ -53,6 +53,7 @@ if (tool === "Bash") {
     [/\bgit\s+reset\s+--hard\b|\bgit\s+clean\b/, "this git command discards work."],
     [/\bgit\s+tag\b/, "tags mark acceptance and are set by the project owner."],
     [/scripts\/accept\.mjs|\bnpm\s+run\s+(accept|reject)\b/, "only the project owner accepts or rejects a slice."],
+    [/scripts\/rebaseline\.mjs/, "only the project owner re-baselines the slices."],
     [/disableAllHooks|settings\.local\.json/, "the hook configuration must not be changed."],
     [/ESLINT_USE_FLAT_CONFIG|\b(eslint|stylelint)\b.*\s(--rule|--no-config-lookup|--no-eslintrc|--config|-c)(\s|=|$)/, "the lint configuration must not be overridden on the command line."],
   ];

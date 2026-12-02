@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const CONTROL = path.join(ROOT, "docs/control");
-export const STATES = ["not_started", "in_progress", "ready_for_review", "rework", "accepted"];
+// "superseded": closed by a re-baseline of the brief without acceptance (scripts/rebaseline.mjs, project owner only).
+export const STATES = ["not_started", "in_progress", "ready_for_review", "rework", "accepted", "superseded"];
 
 export const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 export const writeJson = (file, data) => fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");

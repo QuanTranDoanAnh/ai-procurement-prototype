@@ -38,7 +38,7 @@ check(good.shots, "Conforming sample: screenshots written");
 
 const bad = run("bad");
 const fired = new Set(bad.findings.filter((f) => f.severity === "error").map((f) => f.rule));
-const expected = Array.from({ length: 15 }, (_, i) => `PF-C${String(i + 1).padStart(2, "0")}`);
+const expected = Array.from({ length: 16 }, (_, i) => `PF-C${String(i + 1).padStart(2, "0")}`);
 const silent = expected.filter((r) => !fired.has(r));
 check(bad.status === 1 && silent.length === 0, `Non-conforming sample: all ${expected.length} checks report an error`, `not triggered: ${silent.join(", ")}`);
 
