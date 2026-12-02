@@ -55,9 +55,10 @@
     {
       "id": "S6",
       "title": "Re-baseline: data model, readiness check, supplier list",
-      "state": "in_progress",
+      "state": "ready_for_review",
       "started": "2026-12-02T12:35:25.998Z",
-      "branch": "feature/20261202_02_s6-rebaseline-readiness-supplier-list"
+      "branch": "feature/20261202_02_s6-rebaseline-readiness-supplier-list",
+      "readyAt": "2026-12-02T13:58:55.251Z"
     },
     {
       "id": "S7",
