@@ -269,4 +269,4 @@ Next:
 - Review of S6 by the project owner; decisions on Q-005, N1 (data time, handover section 6), and the proposals for DEF-002 and DEF-004 (carry over to S7).
 
 Gates: verify pass, verify:ui pass
-Open: Q-005, DEF-005
+Open: Q-005 (DEF-005 rejected: message of SAPUI5 1.136 for every SAP Fiori elements app)
