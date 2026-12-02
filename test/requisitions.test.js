@@ -1,6 +1,6 @@
 // Tests of the requisition through OData, without the UI: S6-13 and the rules of the architecture
 // document, section 4.3, that slice S6 builds (when the check runs, never an error, save with a
-// warning, history). Converted from the order tests of slices S0 and S1 (S6-14).
+// warning, history). Converted from the service tests of slices S0 and S1 (S6-14).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";

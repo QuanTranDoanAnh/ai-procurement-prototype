@@ -163,32 +163,32 @@ annotate service.PurchaseRequisitionItems with @(
     {
       Value                : requisitionNumber,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '7rem'}
+      ![@HTML5.CssDefaults]: {width: '7.5rem'}
     },
     {
       Value                : itemNumber,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '4rem'}
+      ![@HTML5.CssDefaults]: {width: '4.5rem'}
     },
     {
       Value                : shortText,
       ![@UI.Importance]    : #Medium,
-      ![@HTML5.CssDefaults]: {width: '16rem'}
+      ![@HTML5.CssDefaults]: {width: '12.5rem'}
     },
     {
       Value                : supplier_supplierNumber,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '15rem'}
+      ![@HTML5.CssDefaults]: {width: '14rem'}
     },
     {
       Value                : materialGroup_code,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '12rem'}
+      ![@HTML5.CssDefaults]: {width: '11rem'}
     },
     {
       Value                : value,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '8rem'}
+      ![@HTML5.CssDefaults]: {width: '10.5rem'}
     },
     {
       Value                    : status_code,
@@ -199,9 +199,9 @@ annotate service.PurchaseRequisitionItems with @(
     },
     {
       Value                : supplier.qualificationStatus_code,
-      Label                : '{i18n>ExistingQualificationStatus}',
+      Label                : '{i18n>ExistingQualificationStatusShort}',
       ![@UI.Importance]    : #Medium,
-      ![@HTML5.CssDefaults]: {width: '10rem'}
+      ![@HTML5.CssDefaults]: {width: '8rem'}
     }
   ],
   UI.FieldGroup #HeaderSupplier: {Data: [

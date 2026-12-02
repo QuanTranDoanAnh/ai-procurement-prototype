@@ -240,11 +240,16 @@ Done:
 - Branch `feature/20261202_02_s6-rebaseline-readiness-supplier-list`, slice started.
 - Plan with the inventory of S0 to S2 presented; approved by the project owner with the proposed choices (coverage state, `EXC-1010` seeded as due for review, `ws.rules`/`ws.mailbox` config left to S10/S11, requisition page without flexible column layout, save warning kept until S9, look-up without status).
 
+- Service: schema of architecture 2.1 to 2.4, check of section 3 as a pure function, store recomputed before each read (D-034), seed data of DATA-SPEC 2 to 4 and 6, requisition service with warning and save warning (D-041).
+- Apps: `app/readiness` (SupplierList, SupplierReadiness with default content), `app/requisitions` converted from `app/orders`; launchpad with two tiles; assistant pane, scripted assistant, order screens and their tests retired.
+- Requisition page without flexible column layout requested `sap/cards/ap` (404); kept the flexible column layout with the page in full screen (D-036).
+- 132 tests; `npm ci` + `npm start` checked; `/slice-verify`: S6-01 to S6-14 met.
+
 In progress:
-- Service, check and seed data; then apps, launchpad and configuration.
+- Nothing.
 
 Next:
-- Tests, `npm run verify`, `npm run verify:ui`, `/slice-verify`.
+- `/slice-handover`.
 
-Gates: verify not run, verify:ui not run
+Gates: verify pass, verify:ui pass
 Open: none

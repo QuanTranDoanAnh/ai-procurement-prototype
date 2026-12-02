@@ -55,10 +55,10 @@
     {
       "name": "requisition-warning",
       "url": "/launchpad.html#PurchaseRequisition-manage&/PurchaseRequisitionItems(requisitionNumber='10004512',itemNumber=10,IsActiveEntity=true)",
-      "waitFor": ".sapMMsgStripWarning",
+      "waitFor": ".sapUxAPObjectPageLayout .sapMMsgStripWarning:visible",
       "expect": [
         ".sapUxAPObjectPageLayout",
-        ".sapMMsgStripWarning"
+        ".sapUxAPObjectPageLayout .sapMMsgStripWarning"
       ]
     }
   ]

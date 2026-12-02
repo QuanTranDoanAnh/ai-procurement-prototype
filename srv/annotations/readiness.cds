@@ -101,7 +101,7 @@ annotate service.SupplierScopes with @(
     },
     {
       Value                : supplier.qualificationStatus_code,
-      Label                : '{i18n>ExistingQualificationStatus}',
+      Label                : '{i18n>ExistingQualificationStatusShort}',
       ![@UI.Importance]    : #Medium,
       ![@HTML5.CssDefaults]: {width: '12rem'}
     }

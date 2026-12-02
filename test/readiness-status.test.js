@@ -114,6 +114,11 @@ describe("S6-03 the two lists", () => {
     }
   });
 
+  it("filters the list by the status of a product group (PF-08)", async () => {
+    const { data } = await GET("/odata/v4/readiness/SupplierScopes?$select=ID&$filter=productGroups/any(d:d/status_code eq 'GAP')&$orderby=ID", anna);
+    assert.deepEqual(data.value.map((s) => s.ID), ["SCP-0001", "SCP-0003", "SCP-0008", "SCP-0017", "SCP-0018"]);
+  });
+
   it("gives the text in German", async () => {
     const { data } = await GET("/odata/v4/readiness/SupplierScopes('SCP-0001')", { ...anna, headers: { "Accept-Language": "de" } });
     assert.equal(data.coverageText, "1 von 2");

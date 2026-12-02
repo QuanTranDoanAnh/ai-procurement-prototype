@@ -27,7 +27,7 @@
         "RequisitionList": "sap.fe.templates.ListReport",
         "RequisitionPage": "sap.fe.templates.ObjectPage"
       },
-      "flexibleColumnLayout": false
+      "flexibleColumnLayout": true
     },
     "ws.rules": {
       "feTemplates": {
