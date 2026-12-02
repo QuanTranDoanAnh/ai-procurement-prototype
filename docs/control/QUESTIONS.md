@@ -12,7 +12,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-002 | Decision D-003 loads SAPUI5 from the SAP content delivery network, but the UI fidelity check PF-C09 reports every script, style or font from another host as an error, and its list allowedAssetHosts is empty. How is SAPUI5 loaded? | S0 | S0-05 | answered | 2026-11-29 |
 | Q-003 | ws-ui.config.json registers the routing target RequirementResultPage for ws.orders, guardrails.json requires three targets for ws.orders, and the lint rule manifest-fe-templates then requires the target in the manifest. The target shows a readiness result, which is built in S1 (ReadinessResults is left out of S0). How does S0 pass this? | S0 | S0-04 (ESLint) | answered | 2026-11-30 |
 | Q-004 | With three columns on desktop (list, order, requirement detail), either the order column or the detail column is too narrow to look right. Which trade-off does the demo accept? | S1 | Visual review of order-requirement (S1-06 is met) | answered | 2026-11-30 |
-| Q-005 | The supplier list shows "Status per Product Group" as one text cell ("On-site installation services: Gap, Steel components: Ready") without semantic state. Keep it, drop it, or move the per-group status into slice S7? | S6 | Visual review of readiness-list (S6-03 is met) | open | 2026-12-02 |
+| Q-005 | The supplier list shows "Status per Product Group" as one text cell ("On-site installation services: Gap, Steel components: Ready") without semantic state. Keep it, drop it, or move the per-group status into slice S7? | S6 | Visual review of readiness-list (S6-03 is met) | answered | 2026-12-02 |
 
 ## Q-001
 
@@ -83,3 +83,5 @@ Options:
 Recommendation: option 1 for S6. Decide between 1 and 3 together with the readiness page of slice S7, where each product group gets its own status with semantic state.
 
 Blocked until the answer: nothing in S6.
+
+Answer of 2 December 2026 (project owner, entered by Claude Code on the owner's instruction): option 1. The supplier list keeps both columns: "Product Groups Covered" with its semantic state, and "Status per Product Group" with the status words without state.
