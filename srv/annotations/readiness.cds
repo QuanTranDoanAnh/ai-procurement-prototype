@@ -615,7 +615,7 @@ annotate service.ScopeRequirements with @(
         {
           $Type        : 'UI.ReferenceFacet',
           ID           : 'ExceptionRequest',
-          Label        : '{i18n>RequestOutcome}',
+          Label        : '{i18n>LatestRequest}',
           Target       : '@UI.FieldGroup#Request',
           ![@UI.Hidden]: (lastRequest.requestNumber is null)
         },

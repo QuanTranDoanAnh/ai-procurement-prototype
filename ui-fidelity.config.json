@@ -222,6 +222,33 @@
       ]
     },
     {
+      "name": "readiness-next-step",
+      "url": "/launchpad.html#SupplierReadiness-display&/SupplierScopes('SCP-0001')/requirements(scope_ID='SCP-0001',productGroup_code='INSTALL',requirement_code='OTACC')",
+      "waitFor": "[id*='RequirementDetail'] .sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='RequirementDetail--fe::ObjectPage-anchBar-overflow']"
+        },
+        {
+          "wait": ".sapMPopover [id*='NextStep']"
+        },
+        {
+          "click": ".sapMPopover [id*='NextStep']"
+        },
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        ".sapFFCL",
+        "[id$='NextStep--nextStepActions']",
+        "[id$='NextStep--openInSlp']"
+      ]
+    },
+    {
       "name": "readiness-exception-request",
       "url": "/launchpad.html#SupplierReadiness-display&/SupplierScopes('SCP-0001')/requirements(scope_ID='SCP-0001',productGroup_code='INSTALL',requirement_code='OTACC')?layout=EndColumnFullScreen",
       "waitFor": "[id*='RequirementDetail'] .sapUxAPObjectPageLayout",
@@ -273,7 +300,7 @@
       "name": "notifications-list",
       "user": "jonas",
       "url": "/launchpad.html#ExceptionRequest-decide",
-      "waitFor": ".sapUiMdcTable",
+      "waitFor": ".sapUiMdcTable .sapMLnk",
       "steps": [
         {
           "pause": 1500

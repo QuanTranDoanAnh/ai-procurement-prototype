@@ -124,7 +124,7 @@ annotate service.ExceptionRequests with @(
     {
       Value                : requestedBy,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '8rem'}
+      ![@HTML5.CssDefaults]: {width: '7.5rem'}
     },
     {
       Value                : requestedAt,
@@ -139,7 +139,7 @@ annotate service.ExceptionRequests with @(
     {
       Value                : operatingCompany_code,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '9rem'}
+      ![@HTML5.CssDefaults]: {width: '10.5rem'}
     },
     {
       Value                : supplierName,

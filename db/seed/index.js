@@ -29,6 +29,12 @@ const NS = "ws.procurement";
 const MOCK_USERS = { [ANNA]: "anna", [BEN]: "ben" };
 const DAY = 24 * 60 * 60 * 1000;
 
+/** Hour and minute of a request, varied by its number so that requests do not share one time of day */
+function requestTime(requestNumber) {
+  const n = Number(requestNumber.slice(4));
+  return [8 + (n % 8), (n * 17) % 60];
+}
+
 /** Time `days` days before `start`, at the given hour and minute (local time of the service). */
 export function at(start, days, hour = 9, minute = 0) {
   const d = new Date(start.getTime() - days * DAY);
@@ -173,7 +179,7 @@ export async function loadSeed(start = new Date()) {
       function_code: r.function,
       requestedBy: r.requestedBy,
       requestedByUser: MOCK_USERS[r.requestedBy] ?? null,
-      requestedAt: at(start, r.requestedDaysAgo, 10, 30),
+      requestedAt: at(start, r.requestedDaysAgo, ...requestTime(r.requestNumber)),
       justification: r.justification,
       state_code: r.state,
       decidedBy: r.decidedBy ?? null,
@@ -185,7 +191,7 @@ export async function loadSeed(start = new Date()) {
   );
   const decisionEvent = { CONFIRMED: "CONFIRMED", REJECTED: "REJECTED", DUE_FOR_REVIEW: "CONFIRMED" };
   for (const r of exceptionRequests) {
-    history.push(entry("ExceptionRequest", r.requestNumber, at(start, r.requestedDaysAgo, 10, 30), r.requestedBy, "REQUESTED"));
+    history.push(entry("ExceptionRequest", r.requestNumber, at(start, r.requestedDaysAgo, ...requestTime(r.requestNumber)), r.requestedBy, "REQUESTED"));
     if (decisionEvent[r.state]) history.push(entry("ExceptionRequest", r.requestNumber, at(start, r.decidedDaysAgo, 14, 45), r.decidedBy, decisionEvent[r.state]));
     if (r.state === "DUE_FOR_REVIEW") history.push(entry("ExceptionRequest", r.requestNumber, at(start, r.dueDaysAgo, 0, 5), "System", "DUE_FOR_REVIEW"));
   }
@@ -209,7 +215,7 @@ export async function loadSeed(start = new Date()) {
         request_requestNumber: r.requestNumber,
         recipient,
         recipientUser: user,
-        sentAt: at(start, r.requestedDaysAgo, 10, 31),
+        sentAt: at(start, r.requestedDaysAgo, ...requestTime(r.requestNumber)),
         delivered: !undelivered.has(`${r.requestNumber}/${recipient}`),
         state_code: ["REQUESTED", "RETURNED"].includes(r.state) ? "OPEN" : "DECIDED",
       });
