@@ -63,7 +63,7 @@
     {
       "id": "S7",
       "title": "Readiness view",
-      "state": "ready_for_review",
+      "state": "accepted",
       "started": "2026-12-02T15:27:58.906Z",
       "branch": "feature/20261202_03_s7-readiness-view",
       "readyAt": "2026-12-02T17:08:38.085Z"

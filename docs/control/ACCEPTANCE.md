@@ -11,3 +11,4 @@ Written by `npm run accept -- <slice>` and `npm run reject -- <slice> "reason"`.
 | S4 | superseded | 2026-12-02 | 1fbbb62 | Closed by re-baseline v3; not accepted |
 | S5 | superseded | 2026-12-02 | 1fbbb62 | Closed by re-baseline v3; not accepted |
 | S6 | accepted | 2026-12-02 | c8c663a | - |
+| S7 | accepted | 2026-12-03 | d0434f6 | - |
