@@ -245,7 +245,7 @@
           "click": "[id$='RequisitionPage--fe::FooterBar::StandardAction::Save']"
         },
         {
-          "wait": ".sapMMessageBox"
+          "wait": ".sapMMsgPopover"
         },
         {
           "press": "Escape"

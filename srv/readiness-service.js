@@ -720,7 +720,8 @@ export default class ReadinessService extends cds.ApplicationService {
       req._check = { key, before, result, draft };
       // Gap without justification: refused with warning severity at the field; the draft is kept (D-050)
       if (result?.status === "GAP" && !String(draft?.justification ?? "").trim()) {
-        return req.reject({ status: 400, message: text("JUSTIFICATION_NEEDED", req.locale), target: "justification", numericSeverity: 3 });
+        // The target names the binding parameter of the action, so that the field shows the warning
+        return req.reject({ status: 400, message: text("JUSTIFICATION_NEEDED", req.locale), target: "in/justification", numericSeverity: 3 });
       }
       // Pending requests only: the strict save asks to continue with reference to them (D-051, C7);
       // the repeated save without strict handling is the confirmation

@@ -86,7 +86,7 @@ describe("S6-13 the warning of the requisition", () => {
     );
     assert.equal(refused.status, 400);
     assert.equal(refused.data.error["@Common.numericSeverity"], 3, "a warning, not an error");
-    assert.equal(refused.data.error.target, "justification");
+    assert.equal(refused.data.error.target, "in/justification");
     assert.equal((await read("10004512", 10, false)).status_code, "GAP", "the draft is kept");
     await PATCH(itemUrl("10004512", 10, false), { justification: "Replacement part needed for the line restart; the HSE questionnaire is in progress." }, anna);
     const saved = await save("10004512");

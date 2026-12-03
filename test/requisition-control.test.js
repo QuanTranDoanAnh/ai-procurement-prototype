@@ -51,7 +51,7 @@ describe("S9-04, S9-06 saving with a gap (D-050)", () => {
     const res = await failed(save("10004512"));
     assert.equal(res.status, 400);
     assert.equal(res.data.error["@Common.numericSeverity"], 3, "a warning, never an error");
-    assert.equal(res.data.error.target, "justification");
+    assert.equal(res.data.error.target, "in/justification");
     assert.match(res.data.error.message, /justification is needed/);
     assert.ok(await draftRow("10004512"), "the draft is kept");
     assert.equal((await row("10004512")).savedAt, savedBefore, "nothing was saved");
