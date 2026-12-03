@@ -13,6 +13,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-003 | ws-ui.config.json registers the routing target RequirementResultPage for ws.orders, guardrails.json requires three targets for ws.orders, and the lint rule manifest-fe-templates then requires the target in the manifest. The target shows a readiness result, which is built in S1 (ReadinessResults is left out of S0). How does S0 pass this? | S0 | S0-04 (ESLint) | answered | 2026-11-30 |
 | Q-004 | With three columns on desktop (list, order, requirement detail), either the order column or the detail column is too narrow to look right. Which trade-off does the demo accept? | S1 | Visual review of order-requirement (S1-06 is met) | answered | 2026-11-30 |
 | Q-005 | The supplier list shows "Status per Product Group" as one text cell ("On-site installation services: Gap, Steel components: Ready") without semantic state. Keep it, drop it, or move the per-group status into slice S7? | S6 | Visual review of readiness-list (S6-03 is met) | answered | 2026-12-02 |
+| Q-006 | The screen `requisition-justification` shows a draft that is kept on purpose; the UI check runs it once per viewport on the same data, so the tablet run starts with the draft of the desktop run and fails (DEF-007). How should the screen be made repeatable? | S9 | S9-12 (`npm run verify:ui` fails on one screen and viewport) | answered | 2026-12-03 |
 
 ## Q-001
 
@@ -85,3 +86,32 @@ Recommendation: option 1 for S6. Decide between 1 and 3 together with the readin
 Blocked until the answer: nothing in S6.
 
 Answer of 2 December 2026 (project owner, entered by Claude Code on the owner's instruction): option 1. The supplier list keeps both columns: "Product Groups Covered" with its semantic state, and "Status per Product Group" with the status words without state.
+
+## Q-006
+
+Context: DEF-007. S9-12 asks that `requisition-justification` (item 10 of requisition 10004512, after a save without justification) passes `npm run verify:ui`. The state is a draft kept on purpose (D-050). The UI check runs each screen on desktop and then on tablet against the same service, and it has no step that discards a draft or resets the data. Three attempts with the available steps failed (DEF-007). The desktop run passes.
+
+Options:
+1. The project owner extends the UI check (`tools/`, protected) with a step that sends a request, for example the discard of a draft, or with a reset of the seed data before each viewport. Then the screen begins with "discard the draft of 10004512" and works on both viewports.
+2. The project owner lets a screen declare the viewports it runs on, so that `requisition-justification` runs on desktop only, and a second screen with another item (for example 10004518 after the value is raised) covers the tablet.
+3. The service discards a user's own draft of a requisition item when the same user opens the saved version again. That would change the draft behaviour of the app for the test only; Claude Code does not recommend it (rule 8, no special case for a test).
+4. Use another item on tablet by a second screen name, e.g. `requisition-justification-tablet` on 10004518; but every screen also runs on desktop, where the same problem returns for that item.
+
+Recommendation: option 1 (a step that discards a draft), because it also helps later screens that end in a draft (S10, S11). Blocked until the answer: S9-12 for this one screen and viewport; `/slice-handover` (the handover needs a passing `npm run verify:ui`).
+
+Answer of the project owner (3 December 2026), entered by Claude Code on the owner's instruction:
+
+Q-006: option 1, as a declared draft, not as a UI step. I updated tools/ws-ui-lint to 1.4.1 and committed it on this branch.
+
+A screen can now name the drafts its own steps leave open:
+  "discardDrafts": ["/odata/v4/<service>/<Entity>(<key>,IsActiveEntity=false)"]
+The check deletes each one through the service, as the user of the screen, before the screen opens and after its screenshot. The path is written unencoded and must address IsActiveEntity=false. See tools/ws-ui-lint/prototype/UI-FIDELITY-RULES.md, section 6.
+
+Do this:
+1. Add discardDrafts to requisition-justification with the draft of item 10 of 10004512. Its steps start from the saved item each time.
+2. Run npm run ui:check twice in a row without restarting the server. Both runs must pass on desktop and tablet.
+3. If the service does not answer the DELETE with 200, 204 or 404, stop and tell me the status and the response. Do not work around it.
+
+Not options 2 or 3. Use discardDrafts only for a draft that the steps of that same screen leave open. Set Q-006 to answered with this text.
+
+Status change of 3 December 2026 (Q-006): answered.

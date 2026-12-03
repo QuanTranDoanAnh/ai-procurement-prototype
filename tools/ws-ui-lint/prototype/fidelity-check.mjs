@@ -278,6 +278,29 @@ const report = { generated: new Date().toISOString(), baseUrl: config.baseUrl, s
 const screens = config.screens.filter((s) => !only || s.name === only);
 if (!screens.length) { console.error(only ? `No screen named "${only}" in the config.` : "The config lists no screens."); await browser.close(); process.exit(2); }
 
+// "discardDrafts" of a screen: OData paths of drafts that the screen's own steps leave open. Each is deleted through the
+// service before the screen opens and again after its screenshot, so that every viewport and every later screen starts
+// from the same data. Only a draft can be named: the path must address IsActiveEntity=false. Nothing else is deleted.
+for (const s of config.screens) {
+  for (const draft of s.discardDrafts ?? []) {
+    if (typeof draft !== "string" || !draft.startsWith("/") || !/IsActiveEntity=false/.test(draft)) {
+      console.error(`Screen "${s.name}": "discardDrafts" accepts only service paths that address a draft (IsActiveEntity=false). Got: ${JSON.stringify(draft)}`);
+      await browser.close(); process.exit(2);
+    }
+  }
+}
+async function discardDrafts(context, screen, findings, when) {
+  for (const draft of screen.discardDrafts ?? []) {
+    try {
+      const res = await context.request.delete(config.baseUrl + encodeURI(draft), { timeout: 20000 });
+      // 200 or 204: the draft is discarded. 404: there was none.
+      if (![200, 204, 404].includes(res.status())) findings.push({ rule: "PF-C05", severity: "error", message: `The draft ${draft} could not be discarded ${when} the screen: the service answered ${res.status()}.`, where: "" });
+    } catch (error) {
+      findings.push({ rule: "PF-C05", severity: "error", message: `The draft ${draft} could not be discarded ${when} the screen: ${String(error.message).split("\n")[0]}`, where: "" });
+    }
+  }
+}
+
 for (const screen of screens) {
   for (const viewport of config.viewports) {
     // Mock sign-in: "user" of the screen, or "defaultUser" of the config, with the password from "users".
@@ -290,6 +313,7 @@ for (const screen of screens) {
     page.on("response", (r) => { if (r.status() >= 400) failed.push(`${r.status()} ${r.url().slice(0, 120)}`); });
     page.on("requestfailed", (r) => failed.push(`failed ${r.url().slice(0, 120)}`));
     const shot = path.join(outDir, "shots", `${screen.name}-${viewport.name}.png`);
+    await discardDrafts(context, screen, findings, "before");
     try {
       await page.goto(config.baseUrl + screen.url, { waitUntil: "load", timeout: 60000 });
       if (screen.waitFor) await page.waitForSelector(screen.waitFor, { state: "visible", timeout: 60000 });
@@ -313,6 +337,7 @@ for (const screen of screens) {
     const relevantConsole = [...new Set(consoleErrors)].filter((c) => realFailures.length || !/Failed to load resource/.test(c));
     for (const c of relevantConsole.slice(0, 5)) findings.push({ rule: "PF-C12", severity: "warning", message: `Console error: ${c}`, where: "" });
     await page.screenshot({ path: shot, fullPage: false }).catch(() => {});
+    await discardDrafts(context, screen, findings, "after");
     report.screens.push({ screen: screen.name, viewport: viewport.name, screenshot: path.relative(cwd, shot), findings });
     await context.close();
   }

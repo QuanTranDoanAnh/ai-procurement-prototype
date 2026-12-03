@@ -1,0 +1,19 @@
+{
+  "baseUrl": "http://localhost:8767",
+  "projectNamespace": "ws.fid",
+  "cssGlobRoot": "webapp",
+  "screens": [
+    {
+      "name": "worklist-with-draft",
+      "url": "/test/flpSandbox.html#SupplierEvaluation-review",
+      "waitFor": ".sapFDynamicPage",
+      "expect": [
+        ".sapFDynamicPage",
+        ".sapMList"
+      ],
+      "discardDrafts": [
+        "/odata/v4/sample/Items(ID='1',IsActiveEntity=false)"
+      ]
+    }
+  ]
+}

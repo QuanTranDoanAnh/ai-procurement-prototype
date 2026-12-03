@@ -35,7 +35,7 @@ export const Action = Object.freeze({
 });
 
 /** Reason of the status "Not checked". */
-export const NotCheckedReason = Object.freeze({ NoRule: "NO_RULE" });
+export const NotCheckedReason = Object.freeze({ NoRule: "NO_RULE", CheckFailed: "CHECK_FAILED" });
 
 const STATUS_CRITICALITY = {
   [Status.Ready]: Criticality.Positive,
@@ -138,9 +138,15 @@ function applies(rule, operatingCompany, item) {
       return { applies: item.kind === "SERVICE" && !!item.performedOnSite, because };
     case "valueAtLeast":
       if (!item) return { conditional: true };
+      if (rule.conditionValue == null || Number.isNaN(Number(rule.conditionValue))) {
+        throw new Error(`${rule.tab} ${rule.row}: the value "${rule.conditionValue}" of the condition cannot be evaluated`);
+      }
       return { applies: Number(item.value) >= Number(rule.conditionValue), because };
-    default:
+    case "none":
       return { applies: false }; // No* without a condition never applies (D-040)
+    default:
+      // A condition the check cannot evaluate is not taken as "does not apply" (S9, D-053)
+      throw new Error(`${rule.tab} ${rule.row}: the condition type "${type}" cannot be evaluated`);
   }
 }
 
@@ -181,7 +187,7 @@ export function check({ productGroups, workbookGroups = [], operatingCompany, ru
     (f) => !functionsCovered.includes(f),
   );
 
-  const groups = [...new Set(productGroups)].map((group) => {
+  const checkGroup = (group) => {
     const mentioning = taking.filter((r) => mentions(r, group));
     if (mentioning.length === 0) {
       return {
@@ -256,6 +262,24 @@ export function check({ productGroups, workbookGroups = [], operatingCompany, ru
       requirements,
       conditional: [...conditional.values()],
     };
+  };
+
+  // A product group whose rules cannot be evaluated is "Not checked" with that reason; the other
+  // product groups are checked as usual (D-053)
+  const groups = [...new Set(productGroups)].map((group) => {
+    try {
+      return checkGroup(group);
+    } catch (error) {
+      return {
+        productGroup: group,
+        status: lookup ? null : Status.NotChecked,
+        criticality: lookup ? null : Criticality.Neutral,
+        reason: NotCheckedReason.CheckFailed,
+        failure: error.message,
+        requirements: [],
+        conditional: [],
+      };
+    }
   });
 
   return { ruleVersion, today, functionsCovered, functionsNotCovered, groups };

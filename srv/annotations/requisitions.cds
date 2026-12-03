@@ -79,6 +79,7 @@ annotate service.PurchaseRequisitionItems with {
   createdBy         @title: '{i18n>CreatedBy}'  @readonly;
   createdOn         @title: '{i18n>CreatedOn}'  @readonly;
   savedAt           @title: '{i18n>SavedAt}'  @readonly;
+  justification     @title: '{i18n>Justification}'  @UI.MultiLineText;
   historyKey        @readonly  @UI.Hidden;
   status            @title: '{i18n>Qualification}'  @readonly  @Common: {
     Text           : status.name,
@@ -99,6 +100,10 @@ annotate service.PurchaseRequisitionItems with {
   warningText       @Core.Computed  @UI.Hidden;
   reasonText        @title: '{i18n>Reason}'  @Core.Computed;
   functionsText     @title: '{i18n>FunctionsCovered}'  @Core.Computed;
+  justificationNote @title: '{i18n>Note}'  @Core.Computed;
+  readinessScope    @readonly  @UI.Hidden;
+  exceptionTarget   @readonly  @UI.Hidden;
+  checkFailed       @readonly  @UI.Hidden;
 };
 
 annotate service.PurchaseRequisitionItems with @(
@@ -122,7 +127,12 @@ annotate service.PurchaseRequisitionItems with @(
       'checkedAt',
       'warningText',
       'reasonText',
-      'functionsText'
+      'functionsText',
+      'justification',
+      'justificationNote',
+      'readinessScope',
+      'exceptionTarget',
+      'checkFailed'
     ],
     TargetEntities  : [
       status,
@@ -161,7 +171,7 @@ annotate service.PurchaseRequisitionItems with @(
     {
       Value                : requisitionNumber,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '10.5rem'}
+      ![@HTML5.CssDefaults]: {width: '9rem'}
     },
     {
       Value                : itemNumber,
@@ -171,22 +181,22 @@ annotate service.PurchaseRequisitionItems with @(
     {
       Value                : shortText,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '9.5rem'}
+      ![@HTML5.CssDefaults]: {width: '8rem'}
     },
     {
       Value                : supplier_supplierNumber,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '11rem'}
+      ![@HTML5.CssDefaults]: {width: '10.5rem'}
     },
     {
       Value                : materialGroup_code,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '10rem'}
+      ![@HTML5.CssDefaults]: {width: '9rem'}
     },
     {
       Value                : value,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '10.5rem'}
+      ![@HTML5.CssDefaults]: {width: '10rem'}
     },
     {
       Value                    : status_code,
@@ -197,9 +207,9 @@ annotate service.PurchaseRequisitionItems with @(
     },
     {
       Value                : supplier.qualificationStatus_code,
-      Label                : '{i18n>ExistingStatusShort}',
+      Label                : '{i18n>ExistingStatusList}',
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '9rem'}
+      ![@HTML5.CssDefaults]: {width: '16rem'}
     }
   ],
   UI.FieldGroup #HeaderSupplier: {Data: [
@@ -218,7 +228,7 @@ annotate service.PurchaseRequisitionItems with @(
     },
     {
       Value: supplier.qualificationStatus_code,
-      Label: '{i18n>ExistingStatusShort}'
+      Label: '{i18n>ExistingStatusDisplay}'
     }
   ]},
   UI.HeaderFacets      : [
@@ -269,6 +279,13 @@ annotate service.PurchaseRequisitionItems with @(
         Target: '@UI.FieldGroup#Qualification'
       },
       {
+        $Type        : 'UI.ReferenceFacet',
+        ID           : 'Justification',
+        Label        : '{i18n>Justification}',
+        Target       : '@UI.FieldGroup#Justification',
+        ![@UI.Hidden]: (status.code != 'GAP' and justification is null)
+      },
+      {
         $Type : 'UI.ReferenceFacet',
         ID    : 'ExistingDisplay',
         Label : '{i18n>ExistingDisplay}',
@@ -279,7 +296,7 @@ annotate service.PurchaseRequisitionItems with @(
       $Type : 'UI.ReferenceFacet',
       ID    : 'History',
       Label : '{i18n>History}',
-      Target: 'history/@UI.LineItem'
+      Target: 'history/@UI.PresentationVariant'
     }
   ],
   UI.FieldGroup #Item  : {Data: [
@@ -319,8 +336,14 @@ annotate service.PurchaseRequisitionItems with @(
       {Value: functionsText}
     ]
   },
+  // The justification (UI-CNV-11): shown with a gap, or when one was entered; its note says that it
+  // is recorded with the user's name and is not an exception
+  UI.FieldGroup #Justification: {Data: [
+    {Value: justification},
+    {Value: justificationNote}
+  ]},
   UI.FieldGroup #ExistingDisplay: {Data: [{
     Value: supplier.qualificationStatus_code,
-    Label: '{i18n>ExistingStatus}'
+    Label: '{i18n>ExistingStatusDisplay}'
   }]}
 );

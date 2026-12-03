@@ -234,7 +234,7 @@ describe("A4, A5 and S7-09: SAP Ariba SLP (simulated)", () => {
     // S8 adds the operations of the exception register; they change no questionnaire either
     assert.deepEqual(
       operations.sort(),
-      ["addProductGroup", "answerQuestion", "cancelAction", "checkWithoutSupplier", "confirmAction", "currentUser", "prepareExceptionRequest", "withdrawRequest"].sort(),
+      ["addProductGroup", "answerQuestion", "cancelAction", "checkWithoutSupplier", "confirmAction", "currentUser", "prepareExceptionRequest", "readinessTarget", "withdrawRequest"].sort(),
     );
     assert.equal(srv.entities.SupplierQuestionnaires["@readonly"], true);
     const before = JSON.stringify(await cds.ql.SELECT.from(`${DB}.SupplierQuestionnaires`).orderBy("supplier_supplierNumber", "requirement_code"));
@@ -243,6 +243,8 @@ describe("A4, A5 and S7-09: SAP Ariba SLP (simulated)", () => {
     const key = "ScopeRequirements(scope_ID='SCP-0001',productGroup_code='INSTALL',requirement_code='OTACC')";
     const { data: prepared } = await POST(`${R}/${key}/ReadinessService.prepareExceptionRequest`, {}, anna);
     await POST(`${R}/cancelAction`, { action: prepared.id }, anna);
+    // S9: the readiness target of a requisition item (it may add a product group, never a questionnaire)
+    await POST(`${R}/PurchaseRequisitionItems(requisitionNumber='10004512',itemNumber=10,IsActiveEntity=true)/ReadinessService.readinessTarget`, { forException: true }, anna);
     const after = JSON.stringify(await cds.ql.SELECT.from(`${DB}.SupplierQuestionnaires`).orderBy("supplier_supplierNumber", "requirement_code"));
     assert.equal(after, before);
   });

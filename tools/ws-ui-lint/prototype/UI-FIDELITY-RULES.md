@@ -90,6 +90,14 @@ PF-C16 finds the typical case: an object status. It does not see a status writte
 
 The check also saves one screenshot per screen and viewport in `ui-fidelity/shots/`. They are the input for the visual review.
 
+Each screen runs once per viewport against the same running service. A screen whose steps leave a draft open, for example a save that is answered with a warning, names that draft under `discardDrafts`:
+
+```json
+{ "name": "requisition-justification", "discardDrafts": ["/odata/v4/<service>/<Entity>(<key>,IsActiveEntity=false)"], "steps": [] }
+```
+
+The check deletes each named draft through the service, with the user of the screen, before the screen opens and again after its screenshot. A draft that does not exist is not a finding. The path is written unencoded and must address `IsActiveEntity=false`; any other path stops the check. The steps of such a screen always start from the saved object.
+
 ## 7. Check sequence
 
 Run the checks in this order. A later step starts only when the earlier one is clean.
@@ -109,6 +117,7 @@ A slice is finished only after step 5. "It looks fine" without the filled checkl
 - Do not disable a lint rule or remove a screen, viewport or check from `ui-fidelity.config.json`. If a check is wrong for a case, stop and report it.
 - Do not raise a budget or a limit in the configuration, and do not change the list of status words.
 - Do not hide an element to silence a finding. Fix the cause.
+- Do not use `discardDrafts` for anything but a draft that the steps of that same screen leave open, and do not change the behaviour of the app so that a check finds the data it expects.
 - Do not replace a generated SAP Fiori elements screen with a hand-built one because an annotation is hard to get right. Report the difficulty.
 
 ## 9. Reference images

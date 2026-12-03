@@ -1,6 +1,6 @@
 {
   "name": "eslint-plugin-ws-ui",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Lint rules for the UI design standards of the AI for Supplier Lifecycle Management solution (SAP Fiori, AI and Joule design, accessibility, theming).",
   "type": "module",
   "main": "plugin/index.mjs",

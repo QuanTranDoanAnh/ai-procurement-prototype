@@ -350,3 +350,57 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: DEF-002 (status for the project owner)
+
+## 2026-12-03 S9 Purchase requisition: second control: plan approved, build started
+
+Done:
+- Slice S9 started on branch `feature/20261203_02_s9-requisition-second-control`.
+- Plan approved by the project owner with changes: open the scope page (no custom startup parameter); "Request Exception" opens the first requirement without an open request; for a gap without justification, test first a refusal of warning severity at the field Justification (D-050), 412 only as a fallback, no save that skips the activation; 412 for a pending exception (D-051). Additional conditions: "Open Readiness View" creates the scope or adds the product group where needed (D-052); a check that throws shows "Not checked" in the readiness view; tests for the time limit; `readinessScope` and `exceptionTarget` recalculated with every check; the justification of a saved item cleared when it no longer applies (D-053).
+- The line `"async": true` in the readiness manifest recorded as DEF-006; cause not verified. `npm run mcp:check`: all three MCP servers answer (in this session the CAP and SAP Fiori servers had lost their connection).
+
+In progress:
+- Spike for D-050.
+
+Next:
+- Build, tests, screens, `/slice-verify`.
+
+Gates: verify not run, verify:ui not run
+Open: DEF-006
+
+## 2026-12-03 S9 Purchase requisition: build, blocked on one UI check screen
+
+Done:
+- D-050: the first save of a gap without justification is refused with warning severity at the field Justification; SAP Fiori elements shows a message box "Warning" and keeps the draft (spike, browser).
+- D-051: the strict save of an item whose only gaps are pending answers 412 with `Preference-Applied`; SAP Fiori elements shows Save and Cancel; Save records the reference. First attempt set the header on the `$batch` envelope and failed; fixed with the change set's own response.
+- D-052: "Open Readiness View" and "Request Exception" on the item page; the service creates the scope or adds the product group where needed. Tested; B4 checked in the browser.
+- D-053: a rule the check cannot evaluate makes its product group "Not checked" with the reason (readiness view and item); the time limit of the item check is a setting (`readinessCheck.timeLimitMs`); justification cleared and marked as no longer applying when supplier or material group changes.
+- Warning text completed (what is needed to continue, the existing status); labels of the existing status display; justification with its note.
+- 25 tests in `test/requisition-control.test.js`; S6 and S7 tests updated where S9 changes the behaviour.
+- Screens `requisition-justification`, `requisition-ready`, `requisition-not-checked` registered.
+- DEF-006: the `async` line appeared in the requisitions manifest too; observation recorded.
+
+In progress:
+- `requisition-justification` fails on the tablet viewport after three attempts: DEF-007, question Q-006.
+
+Next:
+- Answer to Q-006; then browser run of B5 to B8, B10 and D6, `/slice-verify`.
+
+Gates: verify pass, verify:ui fail (requisition-justification, tablet)
+Open: DEF-006, DEF-007, Q-006
+
+## 2026-12-04 S9 Purchase requisition: verified and handed over
+
+Done:
+- Q-006 answered by the project owner (ws-ui-lint 1.4.1, `discardDrafts`); `requisition-justification` names the draft it leaves open; two `ui:check` runs in a row on the same service pass; DEF-007 fixed.
+- B1 to B10 and D6 run in the browser.
+- Visual review in three rounds: the warning and the texts of the item kept in the draft (answers of Edit and `draftPrepare` filled), the refusal targeted at `in/justification` (field state, message indicator), list columns rebalanced; history tables sorted newest first.
+- Handover report `docs/control/handovers/S9.md`.
+
+In progress:
+- Nothing.
+
+Next:
+- Review of S9 by the project owner: handover section 6 (list header "Purchase Req…", empty Detail of a seeded history entry) and section 10.
+
+Gates: verify pass, verify:ui pass
+Open: DEF-006

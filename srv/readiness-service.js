@@ -2,7 +2,7 @@ import cds from "@sap/cds";
 import { country, day, names, slpStateText, sourceText, text, time } from "./texts.js";
 import { State } from "./readiness/check.js";
 import { REQUESTABLE, addressees, directoryEntry, historyEntry, nextRequestNumber, openRequest, personOf, setCards } from "./readiness/register.js";
-import { checkItem, determineItem, determineScope, determineScopes, ruleBase, run } from "./readiness/store.js";
+import { checkItem, determineItem, determineScope, determineScopes, exceptionTargetOf, ruleBase, run } from "./readiness/store.js";
 
 const DB = "ws.procurement";
 const { SELECT, INSERT, UPDATE, DELETE } = cds.ql;
@@ -31,20 +31,40 @@ function because(req, locale) {
  * material group, the number of requirements that apply and are not covered, and each of them
  * with its state. Null when the status does not warn.
  */
-async function warningText(result, locale) {
+async function warningText(result, locale, existingStatus = null) {
   if (!result || !["GAP", "EXCEPTION_PENDING"].includes(result.status)) return null;
   const open = result.requirements.filter((r) => r.state !== State.Complete && r.state !== State.ExceptionConfirmed);
   const reqNames = await names("Requirements", open.map((r) => r.requirement), locale);
   const stateNames = await names("RequirementStates", open.map((r) => r.state), locale);
   const group = (await names("ProductGroups", [result.productGroup], locale)).get(result.productGroup);
+  const requests = open.filter((r) => r.request).map((r) => r.request.requestNumber);
+  const functionOf = new Map(
+    (requests.length ? await SELECT.from(`${DB}.ExceptionRequests`).columns("requestNumber", "function_code").where({ requestNumber: { in: requests } }) : []).map(
+      (r) => [r.requestNumber, r.function_code],
+    ),
+  );
+  const fnNames = await names("Functions", [...functionOf.values()], locale);
   const list = open
     .map((r) => {
-      const details = [stateNames.get(r.state), r.request?.requestNumber, because(r, locale)].filter(Boolean).join(", ");
+      // "Exception pending with OT (EXC-1012)": the state, and for a pending request its function and number
+      const state = r.request
+        ? text("PENDING_WITH", locale, [stateNames.get(r.state), fnNames.get(functionOf.get(r.request.requestNumber)), r.request.requestNumber])
+        : stateNames.get(r.state);
+      const details = [state, because(r, locale)].filter(Boolean).join(", ");
       return `${reqNames.get(r.requirement)} (${details})`;
     })
     .join("; ");
   const key = open.length === 1 ? "WARNING_ONE" : "WARNING_MANY";
-  return text(key, locale, [group, open.length, result.requirements.length, list]);
+  // What is needed to continue: a justification, or for pending requests only, the reference to them (C7)
+  const next = result.status === "GAP" ? text("WARNING_NEXT_JUSTIFY", locale) : text("WARNING_NEXT_CONFIRM", locale, [requests.join(", ")]);
+  // The existing status display covers the central questionnaires only (S9-10)
+  const existing = existingStatus ? text("WARNING_EXISTING", locale, [existingStatus]) : null;
+  return [text(key, locale, [group, open.length, result.requirements.length, list]), next, existing].filter(Boolean).join(" ");
+}
+
+/** The numbers of the pending requests of a result, in the order of the warning */
+function pendingRequests(result) {
+  return result.requirements.filter((r) => r.request && r.state === State.ExceptionPending).map((r) => r.request.requestNumber);
 }
 
 /** "Signed-off rules: Procurement, Quality, … Not covered yet: Cyber, Data Protection" */
@@ -59,9 +79,11 @@ async function functionsText(result, locale) {
     : text("FUNCTIONS_ALL", locale, [list(result.functionsCovered)]);
 }
 
-async function reasonText(result, locale) {
+async function reasonText(result, locale, checkedAt = null) {
   if (result?.status !== "NOT_CHECKED") return null;
   const group = (await names("ProductGroups", [result.productGroup], locale)).get(result.productGroup);
+  // A check that did not answer says so and gives the time of the last result (UI-STA-05)
+  if (result.reason === "CHECK_FAILED") return text("NOT_CHECKED_FAILED", locale, [group, time(checkedAt, locale) || "-"]);
   return text("NOT_CHECKED_NO_RULE", locale, [group, result.ruleVersion]);
 }
 
@@ -130,7 +152,10 @@ async function groupTexts(r, locale) {
     conditional: false,
   });
   if (!g) return r;
-  if (reqs.length === 0) {
+  if (g.reason === "CHECK_FAILED") {
+    const group = (await names("ProductGroups", [r.productGroup_code], locale)).get(r.productGroup_code);
+    r.reasonText = text("NOT_CHECKED_RULE_FAILED", locale, [group, scope?.ruleVersion]);
+  } else if (reqs.length === 0) {
     const group = (await names("ProductGroups", [r.productGroup_code], locale)).get(r.productGroup_code);
     r.reasonText = text("NOT_CHECKED_NO_RULE", locale, [group, scope?.ruleVersion]);
   } else if (scope?.isLookup) {
@@ -208,17 +233,20 @@ async function requirementTexts(r, locale) {
 async function historyDetail(row, locale) {
   if (row.detail == null) return null;
   if (row.event_code === "CHECK_RUN") {
-    const [statuses, version] = String(row.detail).split("|");
+    const [statuses, version, reason] = String(row.detail).split("|");
     const pairs = statuses.split(",").map((p) => p.split(":"));
     if (pairs.length === 1 && pairs[0].length === 1) {
       const status = (await names("QualificationStatuses", [pairs[0][0]], locale)).get(pairs[0][0]);
-      return text("HISTORY_CHECK_ITEM", locale, [status, version]);
+      const why = reason ? text(`HISTORY_REASON_${reason}`, locale) : "";
+      return [text("HISTORY_CHECK_ITEM", locale, [status, version || "-"]), why].filter(Boolean).join(". ");
     }
     const groups = await names("ProductGroups", pairs.map((p) => p[0]), locale);
     const statusNames = await names("QualificationStatuses", pairs.map((p) => p[1]), locale);
     const list = pairs.map(([g, s]) => `${groups.get(g)}: ${statusNames.get(s) ?? "-"}`).join(", ");
     return text("HISTORY_CHECK_SCOPE", locale, [list, version]);
   }
+  // The reference to pending requests, recorded instead of a text (D-051)
+  if (row.event_code === "JUSTIFICATION_RECORDED" && /^EXC-\d+(, EXC-\d+)*$/.test(row.detail)) return text("REFERENCE_TO", locale, [row.detail]);
   if (row.event_code === "WARNING_SHOWN") return (await names("QualificationStatuses", [row.detail], locale)).get(row.detail);
   if (row.event_code === "PRODUCT_GROUP_ADDED") return (await names("ProductGroups", [row.detail], locale)).get(row.detail);
   if (row.event_code === "TAB_SIGNED_OFF") return (await names("WorkbookTabs", [row.detail], locale)).get(row.detail);
@@ -351,19 +379,58 @@ export default class ReadinessService extends cds.ApplicationService {
         const name = (await names("ProductGroups", [code], req.locale)).get(code);
         return req.reject(409, text("GROUP_ALREADY", req.locale, [name]), "productGroup");
       }
-      const now = new Date();
+      await addGroup(ID, code, person(req));
+      return SELECT.one.from(SupplierScopes).where({ ID });
+    });
+
+    /** Adds a product group to a scope (architecture 4.1) and checks the scope at once */
+    const addGroup = async (ID, code, who, now = new Date()) => {
       await INSERT.into(`${DB}.ScopeProductGroups`).entries({ scope_ID: ID, productGroup_code: code });
       await INSERT.into(`${DB}.HistoryEntries`).entries({
         ID: cds.utils.uuid(),
         objectType: "SupplierScope",
         objectKey: ID,
         time: now.toISOString(),
-        person: person(req),
+        person: who,
         event_code: "PRODUCT_GROUP_ADDED",
         detail: code,
       });
       await determineScope(ID, { now });
-      return SELECT.one.from(SupplierScopes).where({ ID });
+    };
+
+    // Where the requisition item leads in the readiness view (D-052). No dead link: a missing scope
+    // is created, a missing product group is added under the rule "add a product group"
+    this.on("readinessTarget", Items, async (req) => {
+      const p = req.params?.at(-1) ?? {};
+      const key = { requisitionNumber: p.requisitionNumber, itemNumber: Number(p.itemNumber) };
+      const item = await SELECT.one.from(`${DB}.PurchaseRequisitionItems`).where(key);
+      if (!item?.supplier_supplierNumber || !item.materialGroup_code) return req.reject(409, text("TARGET_NO_SUPPLIER", req.locale));
+      const group = item.materialGroup_code;
+      const now = new Date();
+      let scope = await SELECT.one
+        .from(`${DB}.SupplierScopes`)
+        .where({ supplier_supplierNumber: item.supplier_supplierNumber, operatingCompany_code: item.operatingCompany_code });
+      const known = scope && (await SELECT.one.from(`${DB}.ScopeProductGroups`).where({ scope_ID: scope.ID, productGroup_code: group }));
+      if ((!scope || !known) && !req.user.is("Purchaser")) return req.reject(403, text("GROUP_ONLY_PURCHASER", req.locale));
+      if (!scope) {
+        const ids = (await SELECT.from(`${DB}.SupplierScopes`).columns("ID").where({ ID: { like: "SCP-%" } })).map((s) => Number(s.ID.slice(4)));
+        const ID = `SCP-${String(Math.max(0, ...ids) + 1).padStart(4, "0")}`;
+        await INSERT.into(`${DB}.SupplierScopes`).entries({
+          ID,
+          supplier_supplierNumber: item.supplier_supplierNumber,
+          operatingCompany_code: item.operatingCompany_code,
+          createdAt: now.toISOString(),
+        });
+        scope = { ID };
+      }
+      if (!known) await addGroup(scope.ID, group, personOf(req.user), now);
+      else await determineScope(scope.ID, { now });
+      const result = await determineItem(key, { now });
+      return {
+        scope: scope.ID,
+        productGroup: group,
+        requirement: req.data.forException ? exceptionTargetOf(result) : null,
+      };
     });
 
     // A look-up without a supplier (architecture 4.1, D-044): the requirements without states
@@ -569,15 +636,25 @@ export default class ReadinessService extends cds.ApplicationService {
       const wantsWarning = wanted(req, "warningText");
       const wantsReason = wanted(req, "reasonText");
       const wantsFunctions = wanted(req, "functionsText");
-      if (!wantsWarning && !wantsReason && !wantsFunctions) return;
+      const wantsNote = wanted(req, "justificationNote");
+      if (!wantsWarning && !wantsReason && !wantsFunctions && !wantsNote) return;
       const base = await ruleBase();
       for (const r of [rows].flat().filter(Boolean)) {
         const source = isDraft(r, req) ? Items.drafts : `${DB}.PurchaseRequisitionItems`;
         const row = await SELECT.one.from(source).where({ requisitionNumber: r.requisitionNumber, itemNumber: r.itemNumber });
-        const result = await checkItem(row, { base });
-        if (wantsWarning) r.warningText = await warningText(result, req.locale);
-        if (wantsReason) r.reasonText = await reasonText(result, req.locale);
-        if (wantsFunctions) r.functionsText = await functionsText(result, req.locale);
+        // The stored result of the last check; a check that failed is not repeated for the texts
+        const result = row?.checkFailed ? { status: "NOT_CHECKED", reason: "CHECK_FAILED", productGroup: row.materialGroup_code, requirements: [] } : await checkItem(row, { base });
+        const supplier = row?.supplier_supplierNumber
+          ? await SELECT.one.from(`${DB}.Suppliers`).columns("qualificationStatus_code").where({ supplierNumber: row.supplier_supplierNumber })
+          : null;
+        const existing = supplier?.qualificationStatus_code
+          ? (await names("SupplierStatuses", [supplier.qualificationStatus_code], req.locale)).get(supplier.qualificationStatus_code)
+          : null;
+        if (wantsWarning) r.warningText = await warningText(result, req.locale, existing);
+        if (wantsReason) r.reasonText = await reasonText(result, req.locale, row?.checkedAt);
+        if (wantsFunctions) r.functionsText = result?.functionsCovered ? await functionsText(result, req.locale) : null;
+        // The note at the justification (UI-CNV-11)
+        if (wantsNote) r.justificationNote = text("JUSTIFICATION_NOTE", req.locale);
       }
     };
     this.after("READ", Items, addItemTexts);
@@ -607,27 +684,62 @@ export default class ReadinessService extends cds.ApplicationService {
       const p = req.params?.at(-1) ?? {};
       return { requisitionNumber: p.requisitionNumber ?? req.data.requisitionNumber, itemNumber: Number(p.itemNumber ?? req.data.itemNumber) };
     };
-    this.after("EDIT", Items, async (result) => {
-      if (result?.requisitionNumber) await determineItem(result, { draft: true });
+    // The draft that Edit and draftPrepare return is shown without a further read: it carries the
+    // warning and the other texts of the item, or the warning above the content would be emptied
+    // (S9 visual review)
+    const fillDraft = async (result, req) => {
+      if (!result?.requisitionNumber) return;
+      const draft = await SELECT.one.from(Items.drafts).where({ requisitionNumber: result.requisitionNumber, itemNumber: result.itemNumber });
+      if (!draft) return;
+      Object.assign(result, { status_code: draft.status_code, criticality: draft.criticality, checkedAt: draft.checkedAt, exceptionTarget: draft.exceptionTarget, readinessScope: draft.readinessScope });
+      await addItemTexts(result, req);
+    };
+    this.after("EDIT", Items, async (result, req) => {
+      if (!result?.requisitionNumber) return;
+      await determineItem(result, { draft: true });
+      await fillDraft(result, req);
     });
+    this.after("draftPrepare", Items.drafts, fillDraft);
     this.after("UPDATE", Items.drafts, async (_, req) => {
       const key = keyOf(req);
       if (key.requisitionNumber) await determineItem(key, { draft: true });
     });
 
-    // Save: never refused; with a gap the save returns a warning (D-041). History of the check.
+    // Supplier or material group changed in the draft: the justification entered for the earlier
+    // result no longer applies and is cleared (S9-09, D-053)
+    this.before("UPDATE", Items.drafts, (req) => {
+      if ("supplier_supplierNumber" in req.data || "materialGroup_code" in req.data) req.data.justification = null;
+    });
+
+    // Save (architecture 4.3, D-050, D-051). A check result never produces a message of type error.
     this.before("SAVE", Items, async (req) => {
       const key = keyOf(req);
       const before = await SELECT.one.from(`${DB}.PurchaseRequisitionItems`).where(key);
       const result = await determineItem(key, { draft: true });
-      req._check = { key, before, result };
+      const draft = await SELECT.one.from(Items.drafts).where(key);
+      req._check = { key, before, result, draft };
+      // Gap without justification: refused with warning severity at the field; the draft is kept (D-050)
+      if (result?.status === "GAP" && !String(draft?.justification ?? "").trim()) {
+        // The target names the binding parameter of the action, so that the field shows the warning
+        return req.reject({ status: 400, message: text("JUSTIFICATION_NEEDED", req.locale), target: "in/justification", numericSeverity: 3 });
+      }
+      // Pending requests only: the strict save asks to continue with reference to them (D-051, C7);
+      // the repeated save without strict handling is the confirmation
+      if (result?.status === "EXCEPTION_PENDING" && /handling=strict/.test(req.headers?.prefer ?? "")) {
+        const requests = pendingRequests(result).join(", ");
+        const message = text("CONFIRM_PENDING", req.locale, [requests]);
+        // In a $batch, the request's own response is the one of the change set; req.http is the envelope
+        const res = req._?.res ?? req.http?.res;
+        if (res && !res.headersSent) res.setHeader("Preference-Applied", "handling=strict");
+        return req.reject({ status: 412, message, numericSeverity: 3, details: [{ message, numericSeverity: 3 }] });
+      }
     });
     this.after("SAVE", Items, async (saved, req) => {
-      const { key, before, result } = req._check ?? {};
+      const { key, before, result, draft } = req._check ?? {};
       if (!key) return saved;
       const now = new Date();
       const objectKey = `${key.requisitionNumber}/${key.itemNumber}`;
-      const person = [req.user.attr.firstName, req.user.attr.lastName].filter(Boolean).join(" ") || req.user.id;
+      const person = personOf(req.user);
       const entry = (event, detail = null, who = person) => ({
         ID: cds.utils.uuid(),
         objectType: "RequisitionItem",
@@ -637,18 +749,56 @@ export default class ReadinessService extends cds.ApplicationService {
         event_code: event,
         detail,
       });
-      const warns = ["GAP", "EXCEPTION_PENDING"].includes(result?.status);
       const history = [];
-      if (result && (before?.status_code !== result.status || before?.ruleVersion !== result.ruleVersion)) {
-        history.push(entry("CHECK_RUN", `${result.status}|${result.ruleVersion}`, "System"));
+      if (result && (before?.status_code !== result.status || before?.ruleVersion !== result.ruleVersion || result.status === "NOT_CHECKED")) {
+        history.push(entry("CHECK_RUN", [result.status, result.ruleVersion ?? "", result.reason ?? ""].join("|"), "System"));
       }
-      if (warns) history.push(entry("WARNING_SHOWN", result.status, "System"));
+      if (result?.reason === "CHECK_FAILED") history.push(entry("CHECK_FAILED", result.failure ?? null, "System"));
+      if (["GAP", "EXCEPTION_PENDING"].includes(result?.status)) history.push(entry("WARNING_SHOWN", result.status, "System"));
+
+      // A changed supplier or material group: earlier justifications no longer apply (S9-09)
+      const changed = before && (before.supplier_supplierNumber !== draft?.supplier_supplierNumber || before.materialGroup_code !== draft?.materialGroup_code);
+      if (changed) {
+        const applying = await SELECT.from(`${DB}.RequisitionJustifications`).where({ ...key, stillApplies: true });
+        if (applying.length) {
+          await UPDATE(`${DB}.RequisitionJustifications`).set({ stillApplies: false }).where({ ...key, stillApplies: true });
+          history.push(entry("JUSTIFICATION_NO_LONGER_APPLIES", applying.map((j) => j.text ?? j.request_requestNumber).join(" | "), "System"));
+        }
+      }
+
+      // The justification, or the reference to the pending request: recorded, never an exception (4.3)
+      const record = (fields) => ({
+        ID: cds.utils.uuid(),
+        ...key,
+        user: person,
+        time: now.toISOString(),
+        status_code: result.status,
+        ruleVersion: result.ruleVersion,
+        stillApplies: true,
+        ...fields,
+      });
+      let notice = null;
+      if (result?.status === "GAP") {
+        const textNow = String(draft.justification).trim();
+        const same = await SELECT.one.from(`${DB}.RequisitionJustifications`).where({ ...key, stillApplies: true, text: textNow });
+        if (!same) {
+          await INSERT.into(`${DB}.RequisitionJustifications`).entries(record({ text: textNow }));
+          history.push(entry("JUSTIFICATION_RECORDED", textNow));
+        }
+        notice = text("SAVED_JUSTIFIED", req.locale);
+      } else if (result?.status === "EXCEPTION_PENDING") {
+        const requests = pendingRequests(result);
+        const same = await SELECT.one.from(`${DB}.RequisitionJustifications`).where({ ...key, stillApplies: true, request_requestNumber: requests[0] });
+        if (!same) {
+          await INSERT.into(`${DB}.RequisitionJustifications`).entries(record({ request_requestNumber: requests[0], text: null }));
+          history.push(entry("JUSTIFICATION_RECORDED", requests.join(", ")));
+        }
+        notice = text("SAVED_REFERENCE", req.locale, [requests.join(", ")]);
+      }
       history.push(entry("SAVED"));
       await INSERT.into(`${DB}.HistoryEntries`).entries(history);
       await UPDATE(`${DB}.PurchaseRequisitionItems`).set({ savedAt: now.toISOString() }).where(key);
-      if (warns) {
-        req.warn({ message: `${text("SAVED", req.locale)} ${await warningText(result, req.locale)}`, numericSeverity: 3 });
-      }
+      req.notify(notice ?? text("SAVED", req.locale));
       return saved;
     });
 

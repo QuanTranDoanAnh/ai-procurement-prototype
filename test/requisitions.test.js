@@ -31,7 +31,10 @@ describe("S6-13 the warning of the requisition", () => {
     assert.deepEqual([r.status_code, r.criticality, r.ruleVersion], ["GAP", 2, "2026-12"]);
     assert.equal(
       r.warningText,
-      "For On-site installation services, 2 of 5 requirements are not covered: HSE questionnaire for work on site (Missing); OT access questionnaire (Missing). The requisition can be saved.",
+      "For On-site installation services, 2 of 5 requirements are not covered: HSE questionnaire for work on site (Missing); OT access questionnaire (Missing). The requisition can be saved." +
+        // S9: what is needed to continue, and what the existing status covers (S9-10)
+        " To continue, enter a justification; it is recorded with your name." +
+        ' The existing status "Qualified" covers the central questionnaires; this purchase needs the requirements above in addition.',
     );
   });
 
@@ -59,7 +62,8 @@ describe("S6-13 the warning of the requisition", () => {
   it("10004536: names the pending request", async () => {
     const r = await read("10004536");
     assert.equal(r.status_code, "EXCEPTION_PENDING");
-    assert.match(r.warningText, /OT access questionnaire \(Exception pending, EXC-1007\)/);
+    assert.match(r.warningText, /OT access questionnaire \(Exception pending with OT, request EXC-1007\)/);
+    assert.match(r.warningText, /To continue, confirm on saving that the purchase continues with reference to request EXC-1007; no text is needed\./);
   });
 
   it("10004530: Not checked with its reason, no warning", async () => {
@@ -73,16 +77,23 @@ describe("S6-13 the warning of the requisition", () => {
     assert.deepEqual([r.status_code, r.criticality, r.warningText, r.reasonText], [null, null, null, null]);
   });
 
-  it("saving 10004512 works: a message of type warning, never an error, and the history", async () => {
+  // S9 (D-050) replaces the save with a warning of D-041: a gap needs a justification
+  it("saving 10004512 without a justification is refused with a warning, never an error; with one it saves, with the history", async () => {
     await edit("10004512");
+    const refused = await save("10004512").then(
+      () => null,
+      (e) => e.response,
+    );
+    assert.equal(refused.status, 400);
+    assert.equal(refused.data.error["@Common.numericSeverity"], 3, "a warning, not an error");
+    assert.equal(refused.data.error.target, "in/justification");
+    assert.equal((await read("10004512", 10, false)).status_code, "GAP", "the draft is kept");
+    await PATCH(itemUrl("10004512", 10, false), { justification: "Replacement part needed for the line restart; the HSE questionnaire is in progress." }, anna);
     const saved = await save("10004512");
     assert.equal(saved.status, 200);
-    const all = messages(saved);
-    assert.ok(all.every((m) => m.numericSeverity < 4), "no message of type error");
-    const warning = all.find((m) => m.numericSeverity === 3);
-    assert.match(warning?.message, /^The requisition was saved\. For On-site installation services, 2 of 5 requirements are not covered/);
+    assert.ok(messages(saved).every((m) => m.numericSeverity < 4), "no message of type error");
     const { data } = await GET(`${itemUrl("10004512")}/history?$orderby=time desc&$select=event_code,person,detailText`, anna);
-    assert.deepEqual(data.value.slice(0, 2).map((h) => h.event_code).sort(), ["SAVED", "WARNING_SHOWN"]);
+    assert.deepEqual(data.value.slice(0, 3).map((h) => h.event_code).sort(), ["JUSTIFICATION_RECORDED", "SAVED", "WARNING_SHOWN"]);
     assert.equal(data.value.find((h) => h.event_code === "SAVED").person, "Anna Becker");
     assert.equal(data.value.find((h) => h.event_code === "CHECK_RUN").detailText, "Gap, rule version 2026-12");
   });
@@ -170,7 +181,8 @@ describe("History of the start (DATA-SPEC section 6)", () => {
     const checked = new Set(data.value.filter((h) => h.event_code === "CHECK_RUN").map((h) => h.objectKey));
     assert.ok(checked.size >= 17);
     assert.ok(!checked.has("10004533/10"));
-    const justified = data.value.filter((h) => h.event_code === "JUSTIFICATION_RECORDED").map((h) => h.objectKey).sort();
+    // 10004512 is saved with a justification by an earlier test of this file; the seed has the other four
+    const justified = data.value.filter((h) => h.event_code === "JUSTIFICATION_RECORDED" && h.objectKey !== "10004512/10").map((h) => h.objectKey).sort();
     assert.deepEqual(justified, ["10004503/20", "10004516/10", "10004520/10", "10004539/20"]);
   });
 });
