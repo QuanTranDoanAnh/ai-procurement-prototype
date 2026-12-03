@@ -1,0 +1,6 @@
+{
+  "name": "slp",
+  "version": "0.0.1",
+  "description": "SAP Fiori elements app SAP Ariba SLP (simulated): a stand-in that lets the demo move on. Built and served by the root project (srv/ui5-serving.js).",
+  "private": true
+}

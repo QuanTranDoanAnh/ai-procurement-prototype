@@ -103,6 +103,9 @@ entity Suppliers {
       country             : String(2);
       /** Existing qualification status display of the customer's IT */
       qualificationStatus : Association to SupplierStatuses;
+      /** State of the questionnaires in SAP Ariba SLP (simulated) */
+      questionnaires      : Association to many SupplierQuestionnaires
+                              on questionnaires.supplier = $self;
 }
 
 /** What happened to a scope, a request, a requisition item, a rule version or a message */
@@ -206,10 +209,21 @@ entity SupplierScopes {
       history             : Association to many HistoryEntries
                               on  history.objectKey  = ID
                               and history.objectType = 'SupplierScope';
+      requirements        : Association to many ScopeRequirements
+                              on  requirements.scope       = $self
+                              and requirements.conditional = false;
+      conditionalRequirements : Association to many ScopeRequirements
+                              on  conditionalRequirements.scope       = $self
+                              and conditionalRequirements.conditional = true;
+      /** A look-up without a supplier (D-044) */
+      isLookup            : Boolean default false;
+      isNotLookup         : Boolean default true;
       // Result of the check (D-034)
       coveredCount        : Integer;
       groupCount          : Integer;
       coverageCriticality : Integer;
+      /** At least one product group is not covered (Gap or Exception pending) */
+      hasGroupNotCovered  : Boolean;
       ruleVersion         : String(7);
       checkedAt           : Timestamp;
 }
@@ -220,6 +234,37 @@ entity ScopeProductGroups {
       // Result of the check (D-034)
       status       : Association to QualificationStatuses;
       criticality  : Integer;
+}
+
+/**
+ * Result of the check per scope, product group and requirement (D-043). Written only by
+ * srv/readiness/store.js from srv/readiness/check.js and recomputed before every read (D-034).
+ * A row with `conditional` applies only under a condition that needs the data of a purchase.
+ */
+entity ScopeRequirements {
+  key scope              : Association to SupplierScopes;
+  key productGroup       : Association to ProductGroups;
+  key requirement        : Association to Requirements;
+      conditional        : Boolean default false;
+      isLookup           : Boolean default false;
+      sortOrder          : Integer;
+      ruleVersion        : String(7);
+      tab                : Association to WorkbookTabs;
+      workbookRow        : Integer;
+      function           : Association to Functions;
+      conditionType      : Association to ConditionTypes;
+      conditionValue     : String(20);
+      /** Empty for a look-up */
+      questionnaireState : Association to QuestionnaireStates;
+      stateSince         : Date;
+      validTo            : Date;
+      state              : Association to RequirementStates;
+      criticality        : Integer;
+      request            : Association to ExceptionRequests;
+      /** The next actions of section 3.4, comma-separated codes */
+      nextActions        : String(100);
+      /** No next action leads to SAP Ariba SLP (S7-07) */
+      slpActionHidden    : Boolean default true;
 }
 
 /** State of one questionnaire for one supplier in SAP Ariba SLP (simulated) */

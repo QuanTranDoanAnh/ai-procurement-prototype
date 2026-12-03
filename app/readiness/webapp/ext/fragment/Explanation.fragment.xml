@@ -1,0 +1,11 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<!-- Explanation of a requirement: a prepared text that stands in for model output (architecture 5).
+	     Shown only when one was written for the current state (section visible in the manifest). The
+	     local AI notice is in the same container (UI-AI-01); the text names the rule as its source
+	     (UI-AI-02). Plain text, never HTML (UI-AI-07). -->
+	<VBox id="explanation" class="sapUiSmallMargin">
+		<Text id="explanationText" text="{explanationText}" />
+		<Text id="explanationSource" text="{explanationSourceText}" class="sapUiSmallMarginTop" />
+		<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
+	</VBox>
+</core:FragmentDefinition>

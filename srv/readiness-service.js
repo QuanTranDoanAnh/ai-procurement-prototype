@@ -1,6 +1,6 @@
 import cds from "@sap/cds";
 import { State } from "./readiness/check.js";
-import { checkItem, determineItem, determineScopes, ruleBase } from "./readiness/store.js";
+import { checkItem, determineItem, determineScope, determineScopes, ruleBase, run } from "./readiness/store.js";
 
 const DB = "ws.procurement";
 const { SELECT, INSERT, UPDATE } = cds.ql;
@@ -18,7 +18,9 @@ async function names(entity, codes, locale) {
 
 /** "EUR 50,000" in the language of the request. */
 function money(value, locale) {
-  return new Intl.NumberFormat(locale || "en", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(Number(value));
+  return new Intl.NumberFormat(locale || "en", { style: "currency", currency: "EUR", currencyDisplay: "code", maximumFractionDigits: 0 })
+    .format(Number(value))
+    .replace(/ /g, " ");
 }
 
 /** Why a requirement that needs purchase data applies, for example "the value of the item is at least EUR 50,000". */
@@ -72,6 +74,152 @@ async function reasonText(result, locale) {
   return text("NOT_CHECKED_NO_RULE", locale, [group, result.ruleVersion]);
 }
 
+/** A date (YYYY-MM-DD) in the medium format of the language of the request. */
+function day(value, locale) {
+  if (!value) return "";
+  return new Intl.DateTimeFormat(locale || "en", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
+}
+
+/** A country code in the language of the request ("Germany", "Deutschland"). */
+function country(code, locale) {
+  return code ? new Intl.DisplayNames([locale || "en"], { type: "region" }).of(code) : "";
+}
+
+/** "HSE tab, row 214" */
+async function sourceText(tab, row, locale) {
+  const tabName = (await names("WorkbookTabs", [tab], locale)).get(tab);
+  return text("SOURCE", locale, [tabName, row]);
+}
+
+/** What SAP Ariba SLP holds for a requirement, in words (architecture 3.2). */
+function slpStateText(row, locale) {
+  if (row.isLookup) return text("SLP_NONE", locale);
+  switch (row.questionnaireState_code) {
+    case "SENT":
+      return text("SLP_SENT", locale, [day(row.stateSince, locale)]);
+    case "IN_APPROVAL":
+      return text("SLP_IN_APPROVAL", locale, [day(row.stateSince, locale)]);
+    case "REGISTERED":
+      return text("SLP_REGISTERED", locale, [day(row.stateSince, locale)]);
+    case "APPROVED":
+      return row.state_code === "EXPIRED"
+        ? text("SLP_EXPIRED", locale, [day(row.validTo, locale)])
+        : text("SLP_APPROVED", locale, [day(row.validTo, locale)]);
+    default:
+      return text("SLP_NOT_SENT", locale);
+  }
+}
+
+/** The condition of a rule in words. */
+function conditionText(type, value, locale) {
+  switch (type) {
+    case "valueAtLeast":
+      return text("COND_VALUE", locale, [money(value, locale)]);
+    case "serviceOnSite":
+      return text("COND_ON_SITE", locale);
+    case "countryIs":
+      return text("COND_COUNTRY", locale, [country(value, locale)]);
+    default:
+      return text("COND_NONE", locale);
+  }
+}
+
+/** The next step, fixed by the state (architecture 3.4). Not AI content. */
+function nextStepText(actions, locale) {
+  const list = String(actions ?? "").split(",").filter(Boolean);
+  if (list.includes("SEND_QUESTIONNAIRE")) return text("NEXT_SEND", locale);
+  if (list.includes("WAIT")) return text("NEXT_WAIT", locale);
+  if (list.includes("OPEN_IN_SLP")) return text("NEXT_EXPIRED", locale);
+  if (list.includes("ANSWER_QUESTION")) return text("NEXT_ANSWER", locale);
+  return text("NEXT_NONE", locale);
+}
+
+/** The scope of the rule behind a requirement row: its operating company and country. */
+async function ruleScopeText(row, locale) {
+  const rule = await SELECT.one
+    .from(`${DB}.QualificationRules`)
+    .columns("operatingCompany_code", "country")
+    .where({ ruleVersion_version: row.ruleVersion, tab_code: row.tab_code, workbookRow: row.workbookRow });
+  if (rule?.country) return text("RULE_SCOPE_COUNTRY", locale, [country(rule.country, locale)]);
+  if (rule?.operatingCompany_code) return (await names("OperatingCompanies", [rule.operatingCompany_code], locale)).get(rule.operatingCompany_code);
+  return text("RULE_SCOPE_ALL", locale);
+}
+
+/**
+ * The prepared explanation of a requirement, only if it was written for the current state
+ * (architecture 4.1). Null otherwise: the detail then shows the rule and the state without AI text.
+ */
+async function explanation(row, locale) {
+  if (row.isLookup || !row.state_code) return null;
+  const scope = await SELECT.one.from(`${DB}.SupplierScopes`).columns("supplier_supplierNumber").where({ ID: row.scope_ID });
+  const prepared = await SELECT.one.from(`${DB}.PreparedTexts`).where({
+    kind: "explanation",
+    supplier_supplierNumber: scope?.supplier_supplierNumber,
+    productGroup_code: row.productGroup_code,
+    requirement_code: row.requirement_code,
+    writtenFor_code: row.state_code,
+  });
+  if (!prepared) return null;
+  const local = locale ? await SELECT.one.from(`${DB}.PreparedTexts.texts`).where({ ID: prepared.ID, locale }) : null;
+  return local?.text ?? prepared.text;
+}
+
+/** Reason of a product group status: the requirements covered, or that no rule covers the group. */
+async function groupTexts(r, locale) {
+  const g = await SELECT.one.from(`${DB}.ScopeProductGroups`).where({ scope_ID: r.scope_ID, productGroup_code: r.productGroup_code });
+  const scope = await SELECT.one.from(`${DB}.SupplierScopes`).columns("isLookup", "ruleVersion").where({ ID: r.scope_ID });
+  const reqs = await SELECT.from(`${DB}.ScopeRequirements`).columns("state_code").where({
+    scope_ID: r.scope_ID,
+    productGroup_code: r.productGroup_code,
+    conditional: false,
+  });
+  if (!g) return r;
+  if (reqs.length === 0) {
+    const group = (await names("ProductGroups", [r.productGroup_code], locale)).get(r.productGroup_code);
+    r.reasonText = text("NOT_CHECKED_NO_RULE", locale, [group, scope?.ruleVersion]);
+  } else if (scope?.isLookup) {
+    r.reasonText = text("REASON_LOOKUP", locale, [reqs.length]);
+  } else {
+    const covered = reqs.filter((x) => x.state_code === State.Complete || x.state_code === State.ExceptionConfirmed).length;
+    r.reasonText = text("REASON_COVERED", locale, [covered, reqs.length]);
+  }
+  return r;
+}
+
+const REQUIREMENT_TEXTS = [
+  "sourceText",
+  "slpStateText",
+  "ruleScopeText",
+  "conditionText",
+  "nextStepText",
+  "slpLinkText",
+  "explanationText",
+  "explanationSourceText",
+];
+
+/**
+ * Source, state in SAP Ariba SLP, rule and next step in words; the explanation only if one was
+ * written for the current state (architecture 4.1).
+ */
+async function requirementTexts(r, locale) {
+  const row = await SELECT.one.from(`${DB}.ScopeRequirements`).where({
+    scope_ID: r.scope_ID,
+    productGroup_code: r.productGroup_code,
+    requirement_code: r.requirement_code,
+  });
+  if (!row) return r;
+  const source = await sourceText(row.tab_code, row.workbookRow, locale);
+  r.sourceText = source;
+  r.slpStateText = row.conditional ? null : slpStateText(row, locale);
+  r.ruleScopeText = await ruleScopeText(row, locale);
+  r.conditionText = conditionText(row.conditionType_code, row.conditionValue, locale);
+  r.nextStepText = row.conditional || row.isLookup ? null : nextStepText(row.nextActions, locale);
+  r.slpLinkText = row.slpActionHidden ? null : text("SLP_LINK", locale);
+  r.explanationText = await explanation(row, locale);
+  r.explanationSourceText = r.explanationText ? text("EXPLANATION_SOURCE", locale, [source, row.ruleVersion]) : null;
+  return r;
+}
+
 /** Detail of a history entry in the language of the request. */
 async function historyDetail(row, locale) {
   if (row.detail == null) return null;
@@ -88,6 +236,7 @@ async function historyDetail(row, locale) {
     return text("HISTORY_CHECK_SCOPE", locale, [list, version]);
   }
   if (row.event_code === "WARNING_SHOWN") return (await names("QualificationStatuses", [row.detail], locale)).get(row.detail);
+  if (row.event_code === "PRODUCT_GROUP_ADDED") return (await names("ProductGroups", [row.detail], locale)).get(row.detail);
   if (row.event_code === "TAB_SIGNED_OFF") return (await names("WorkbookTabs", [row.detail], locale)).get(row.detail);
   if (row.event_code === "PROPOSAL_DECIDED") {
     const [tab, rowNumber, state] = String(row.detail).split(" ");
@@ -99,7 +248,7 @@ async function historyDetail(row, locale) {
 
 export default class ReadinessService extends cds.ApplicationService {
   init() {
-    const { SupplierScopes, ScopeProductGroups, PurchaseRequisitionItems, HistoryEntries } = this.entities;
+    const { SupplierScopes, ScopeProductGroups, ScopeRequirements, PurchaseRequisitionItems, HistoryEntries } = this.entities;
     const Items = PurchaseRequisitionItems;
 
     // Name of the signed-in user, from the mock users in package.json (cds.requires.auth.users)
@@ -118,7 +267,13 @@ export default class ReadinessService extends cds.ApplicationService {
     const isDraft = (row, req) => row.IsActiveEntity === false || (row.IsActiveEntity === undefined && !!req.target?.isDraft);
 
     // One source (architecture 4.1): the stored results are computed again before each read (D-034)
-    this.before("READ", [SupplierScopes, ScopeProductGroups], () => determineScopes(new Date()));
+    this.before("READ", [SupplierScopes, ScopeProductGroups, ScopeRequirements], () => determineScopes(new Date()));
+
+    // The list shows the scopes with a supplier; a look-up is read by its key only (D-044)
+    this.before("READ", SupplierScopes, (req) => {
+      const byKey = req.params?.length > 0 || req.query.SELECT.one;
+      if (!byKey) req.query.where("supplier_supplierNumber is not null");
+    });
     this.before("READ", Items, async () => {
       const now = new Date();
       const base = await ruleBase();
@@ -134,12 +289,29 @@ export default class ReadinessService extends cds.ApplicationService {
       }
     });
 
-    // "1 of 2" and the status of each product group in words
+    // "1 of 2", the status of each product group in words, title, data time and functions covered
     this.after("READ", SupplierScopes, async (rows, req) => {
       const wantsCoverage = wanted(req, "coverageText");
       const wantsGroups = wanted(req, "groupStatusText");
-      if (!wantsCoverage && !wantsGroups) return;
+      const wantsHeader = ["titleText", "numberText", "functionsText"].some((n) => wanted(req, n));
+      const wantsCountry = wanted(req, "countryName");
+      if (!wantsCoverage && !wantsGroups && !wantsHeader && !wantsCountry) return;
       for (const r of [rows].flat().filter(Boolean)) {
+        if (wantsCountry) {
+          const s = "country" in r ? r : await SELECT.one.from(SupplierScopes).columns("country").where({ ID: r.ID });
+          r.countryName = country(s?.country, req.locale);
+        }
+        if (wantsHeader) {
+          const s = await SELECT.one.from(`${DB}.SupplierScopes`).where({ ID: r.ID });
+          const supplier = s?.supplier_supplierNumber
+            ? await SELECT.one.from(`${DB}.Suppliers`).columns("name").where({ supplierNumber: s.supplier_supplierNumber })
+            : null;
+          r.titleText = supplier?.name ?? text("LOOKUP_TITLE", req.locale);
+          r.numberText = s?.supplier_supplierNumber ?? r.ID;
+          // Functions covered and not covered, as the check gives them
+          const result = await run({ supplier: s?.supplier_supplierNumber, operatingCompany: s?.operatingCompany_code, productGroups: [] });
+          r.functionsText = await functionsText(result, req.locale);
+        }
         if (wantsCoverage) {
           const s = "coveredCount" in r && "groupCount" in r ? r : await SELECT.one.from(`${DB}.SupplierScopes`).columns("coveredCount", "groupCount").where({ ID: r.ID });
           r.coverageText = text("COVERAGE", req.locale, [s?.coveredCount ?? 0, s?.groupCount ?? 0]);
@@ -154,6 +326,76 @@ export default class ReadinessService extends cds.ApplicationService {
             .join(", ");
         }
       }
+    });
+
+    // Reason of a product group status, and the texts of a requirement row; also when they are
+    // read through $expand of the scope, where CAP calls no handler of the expanded entity
+    this.after("READ", ScopeProductGroups, async (rows, req) => {
+      if (!wanted(req, "reasonText")) return;
+      for (const r of [rows].flat().filter(Boolean)) await groupTexts(r, req.locale);
+    });
+    this.after("READ", ScopeRequirements, async (rows, req) => {
+      if (!REQUIREMENT_TEXTS.some((n) => wanted(req, n))) return;
+      for (const r of [rows].flat().filter(Boolean)) await requirementTexts(r, req.locale);
+    });
+    this.after("READ", SupplierScopes, async (rows, req) => {
+      for (const r of [rows].flat().filter(Boolean)) {
+        for (const g of Array.isArray(r.productGroups) ? r.productGroups : []) {
+          g.reasonText = (await groupTexts({ ...g, scope_ID: r.ID }, req.locale)).reasonText;
+        }
+        for (const nav of ["requirements", "conditionalRequirements"]) {
+          for (const x of Array.isArray(r[nav]) ? r[nav] : []) {
+            const filled = await requirementTexts({ ...x, scope_ID: r.ID }, req.locale);
+            for (const n of REQUIREMENT_TEXTS) if (n in x || filled[n] !== undefined) x[n] = filled[n];
+          }
+        }
+      }
+    });
+
+    const person = (req) => [req.user.attr.firstName, req.user.attr.lastName].filter(Boolean).join(" ") || req.user.id;
+
+    // Add a product group (architecture 4.1): the result includes it at once; nothing is written
+    // to SAP Ariba SLP
+    this.on("addProductGroup", SupplierScopes, async (req) => {
+      if (!req.user.is("Purchaser")) return req.reject(403, text("GROUP_ONLY_PURCHASER", req.locale));
+      const ID = req.params.at(-1)?.ID ?? req.params.at(-1);
+      const code = req.data.productGroup;
+      const group = code && (await SELECT.one.from(`${DB}.ProductGroups`).where({ code }));
+      if (!group) return req.reject(400, text("GROUP_UNKNOWN", req.locale), "productGroup");
+      const known = await SELECT.one.from(`${DB}.ScopeProductGroups`).where({ scope_ID: ID, productGroup_code: code });
+      if (known) {
+        const name = (await names("ProductGroups", [code], req.locale)).get(code);
+        return req.reject(409, text("GROUP_ALREADY", req.locale, [name]), "productGroup");
+      }
+      const now = new Date();
+      await INSERT.into(`${DB}.ScopeProductGroups`).entries({ scope_ID: ID, productGroup_code: code });
+      await INSERT.into(`${DB}.HistoryEntries`).entries({
+        ID: cds.utils.uuid(),
+        objectType: "SupplierScope",
+        objectKey: ID,
+        time: now.toISOString(),
+        person: person(req),
+        event_code: "PRODUCT_GROUP_ADDED",
+        detail: code,
+      });
+      await determineScope(ID, { now });
+      return SELECT.one.from(SupplierScopes).where({ ID });
+    });
+
+    // A look-up without a supplier (architecture 4.1, D-044): the requirements without states
+    this.on("checkWithoutSupplier", SupplierScopes, async (req) => {
+      const { operatingCompany } = req.data;
+      const groups = [...new Set((req.data.productGroups ?? []).filter(Boolean))];
+      const opco = operatingCompany && (await SELECT.one.from(`${DB}.OperatingCompanies`).where({ code: operatingCompany }));
+      const known = groups.length ? await SELECT.from(`${DB}.ProductGroups`).columns("code").where({ code: { in: groups } }) : [];
+      if (!opco || !groups.length || known.length !== groups.length) return req.reject(400, text("LOOKUP_INCOMPLETE", req.locale));
+      const ids = (await SELECT.from(`${DB}.SupplierScopes`).columns("ID").where({ ID: { like: "LKP-%" } })).map((s) => Number(s.ID.slice(4)));
+      const ID = `LKP-${String(Math.max(0, ...ids) + 1).padStart(4, "0")}`;
+      const now = new Date();
+      await INSERT.into(`${DB}.SupplierScopes`).entries({ ID, supplier_supplierNumber: null, operatingCompany_code: operatingCompany, createdAt: now.toISOString() });
+      await INSERT.into(`${DB}.ScopeProductGroups`).entries(groups.map((g) => ({ scope_ID: ID, productGroup_code: g })));
+      await determineScope(ID, { now });
+      return SELECT.one.from(SupplierScopes).where({ ID });
     });
 
     // Warning and reason of a requisition item, from a check of its current data

@@ -56,6 +56,7 @@ async function supplierData(supplierNumber, operatingCompany) {
   const questionnaires = (await SELECT.from(`${DB}.SupplierQuestionnaires`).where({ supplier_supplierNumber: supplierNumber })).map((q) => ({
     requirement: q.requirement_code,
     state: q.state_code,
+    stateSince: q.stateSince ?? null,
     validTo: q.validTo ?? null,
   }));
   const requests = (
@@ -96,9 +97,70 @@ export async function run({ supplier, operatingCompany, productGroups, item = nu
   });
 }
 
-/** Checks one scope and stores the status of its product groups and its coverage. */
+/** The rows of ScopeRequirements for the result of one scope (D-043). */
+export function requirementRows(ID, result) {
+  const lookup = result.lookup;
+  const rows = [];
+  let order = 0;
+  for (const g of result.groups) {
+    for (const r of g.requirements) {
+      const actions = r.nextActions ?? [];
+      rows.push({
+        scope_ID: ID,
+        productGroup_code: g.productGroup,
+        requirement_code: r.requirement,
+        conditional: false,
+        isLookup: lookup,
+        sortOrder: order++,
+        ruleVersion: result.ruleVersion,
+        tab_code: r.tab,
+        workbookRow: r.row,
+        function_code: r.function,
+        conditionType_code: r.because?.conditionType ?? "none",
+        conditionValue: r.because?.conditionValue ?? null,
+        questionnaireState_code: r.questionnaireState,
+        stateSince: r.stateSince,
+        validTo: r.validTo,
+        state_code: r.state,
+        criticality: r.criticality,
+        request_requestNumber: r.request?.requestNumber ?? null,
+        nextActions: actions.join(","),
+        slpActionHidden: lookup || !actions.some((a) => a === "SEND_QUESTIONNAIRE" || a === "OPEN_IN_SLP"),
+      });
+    }
+    for (const r of g.conditional) {
+      rows.push({
+        scope_ID: ID,
+        productGroup_code: g.productGroup,
+        requirement_code: r.requirement,
+        conditional: true,
+        isLookup: lookup,
+        sortOrder: order++,
+        ruleVersion: result.ruleVersion,
+        tab_code: r.tab,
+        workbookRow: r.row,
+        function_code: r.function,
+        conditionType_code: r.conditionType,
+        conditionValue: r.conditionValue,
+        nextActions: "",
+        slpActionHidden: true,
+      });
+    }
+  }
+  return rows;
+}
+
+function historyEntry(ID, time, detail) {
+  return { ID: cds.utils.uuid(), objectType: "SupplierScope", objectKey: ID, time, person: "System", event_code: "CHECK_RUN", detail };
+}
+
+/**
+ * Checks one scope and stores the status of its product groups, the state of each requirement and
+ * the coverage. When the status of a product group differs from the stored one, the history gets
+ * an entry "check run" by "System" (architecture 4.1).
+ */
 export async function determineScope(ID, { now = new Date(), base = null } = {}) {
-  const { SELECT, UPDATE } = cds.ql;
+  const { SELECT, UPDATE, DELETE, INSERT } = cds.ql;
   const scope = await SELECT.one.from(`${DB}.SupplierScopes`).where({ ID });
   if (!scope) return null;
   const groups = await SELECT.from(`${DB}.ScopeProductGroups`).where({ scope_ID: ID });
@@ -109,21 +171,35 @@ export async function determineScope(ID, { now = new Date(), base = null } = {})
     now,
     base,
   });
+  const lookup = !scope.supplier_supplierNumber;
+  result.lookup = lookup;
+  const before = new Map(groups.map((g) => [g.productGroup_code, g.status_code]));
+  const changed = result.groups.some((g) => before.get(g.productGroup) != null && before.get(g.productGroup) !== g.status);
   for (const g of result.groups) {
     await UPDATE(`${DB}.ScopeProductGroups`)
       .set({ status_code: g.status, criticality: g.criticality })
       .where({ scope_ID: ID, productGroup_code: g.productGroup });
   }
+  await DELETE.from(`${DB}.ScopeRequirements`).where({ scope_ID: ID });
+  const rows = requirementRows(ID, result);
+  if (rows.length) await INSERT.into(`${DB}.ScopeRequirements`).entries(rows);
   const c = coverage(result.groups);
   await UPDATE(`${DB}.SupplierScopes`)
     .set({
+      isLookup: lookup,
+      isNotLookup: !lookup,
       coveredCount: c.covered,
       groupCount: c.total,
-      coverageCriticality: scope.supplier_supplierNumber ? c.criticality : null,
+      coverageCriticality: lookup ? null : c.criticality,
+      hasGroupNotCovered: lookup ? null : result.groups.some((g) => g.status === "GAP" || g.status === "EXCEPTION_PENDING"),
       ruleVersion: result.ruleVersion,
       checkedAt: now.toISOString(),
     })
     .where({ ID });
+  if (changed && !lookup) {
+    const detail = `${[...result.groups].sort((a, b) => (a.productGroup < b.productGroup ? -1 : 1)).map((g) => `${g.productGroup}:${g.status}`).join(",")}|${result.ruleVersion}`;
+    await INSERT.into(`${DB}.HistoryEntries`).entries(historyEntry(ID, now.toISOString(), detail));
+  }
   return result;
 }
 

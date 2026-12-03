@@ -1,9 +1,14 @@
 using ReadinessService as service from '../readiness-service';
 
-// App "Supplier Qualification Readiness": supplier list and readiness page (slice S6: default
-// content; slice S7 adds the requirements, the source line and the requirement detail).
-// "Product groups covered" is a count with a semantic state (D-037), never a status of the
-// supplier as a whole. Statuses are rule results; no AI notice.
+// App "Supplier Qualification Readiness": supplier list, readiness page and requirement detail
+// (slice S7). "Product groups covered" is a count with a semantic state (D-037), never a status of
+// the supplier as a whole. States and statuses are rule results; they carry no AI notice. The
+// explanation of a requirement is the only AI content; its notice is a custom section (manifest).
+// Layout of the page: decision D-043; look-up without a supplier: decision D-044.
+
+// ---------------------------------------------------------------------------
+// Supplier list and readiness page
+// ---------------------------------------------------------------------------
 
 annotate service.SupplierScopes with {
   ID                  @title: '{i18n>Scope}'  @readonly  @UI.Hidden;
@@ -42,10 +47,17 @@ annotate service.SupplierScopes with {
       }]
     }
   };
-  country             @title: '{i18n>Country}';
+  country             @title: '{i18n>Country}'  @Common.Text: countryName  @Common.TextArrangement: #TextOnly;
+  countryName         @title: '{i18n>Country}'  @Core.Computed;
   createdAt           @title: '{i18n>CreatedOn}';
   coverageText        @title: '{i18n>ProductGroupsCovered}'  @Core.Computed;
   groupStatusText     @title: '{i18n>StatusPerProductGroup}'  @Core.Computed;
+  titleText           @title: '{i18n>Supplier}'  @Core.Computed;
+  numberText          @title: '{i18n>SupplierNumber}'  @Core.Computed;
+  functionsText       @title: '{i18n>FunctionsCovered}'  @Core.Computed;
+  hasGroupNotCovered  @title: '{i18n>GroupNotCovered}';
+  isLookup            @UI.Hidden;
+  isNotLookup         @UI.Hidden;
   coveredCount        @title: '{i18n>ProductGroupsCovered}'  @UI.Hidden;
   groupCount          @UI.Hidden;
   coverageCriticality @UI.Hidden;
@@ -53,26 +65,78 @@ annotate service.SupplierScopes with {
   checkedAt           @title: '{i18n>CheckedAt}';
 };
 
+annotate service.SupplierScopes actions {
+  addProductGroup      @(
+    Common.SideEffects: {TargetEntities: [
+      in,
+      in.productGroups,
+      in.requirements,
+      in.conditionalRequirements,
+      in.history
+    ]}
+  )(productGroup @title: '{i18n>ProductGroup}'  @mandatory  @Common: {
+    ValueListWithFixedValues,
+    ValueList: {
+      CollectionPath: 'ProductGroups',
+      Parameters    : [{
+        $Type            : 'Common.ValueListParameterOut',
+        LocalDataProperty: productGroup,
+        ValueListProperty: 'code'
+      }]
+    }
+  });
+  checkWithoutSupplier (operatingCompany @title: '{i18n>OperatingCompany}'  @mandatory  @Common: {
+    ValueListWithFixedValues,
+    ValueList: {
+      CollectionPath: 'OperatingCompanies',
+      Parameters    : [{
+        $Type            : 'Common.ValueListParameterOut',
+        LocalDataProperty: operatingCompany,
+        ValueListProperty: 'code'
+      }]
+    }
+  },  productGroups @title: '{i18n>ProductGroups}'  @mandatory  @Common: {
+    ValueListWithFixedValues,
+    ValueList: {
+      CollectionPath: 'ProductGroups',
+      Parameters    : [{
+        $Type            : 'Common.ValueListParameterOut',
+        LocalDataProperty: productGroups,
+        ValueListProperty: 'code'
+      }]
+    }
+  });
+};
+
 annotate service.SupplierScopes with @(
   UI.HeaderInfo         : {
     TypeName      : '{i18n>Supplier}',
     TypeNamePlural: '{i18n>Suppliers}',
-    Title         : {Value: supplier.name},
-    Description   : {Value: supplier_supplierNumber}
+    Title         : {Value: titleText},
+    Description   : {Value: numberText}
   },
   // Computed texts in the language of the request: not sortable, not filterable
   Capabilities.SortRestrictions.NonSortableProperties    : [
     coverageText,
-    groupStatusText
+    groupStatusText,
+    titleText,
+    numberText,
+    countryName,
+    functionsText
   ],
   Capabilities.FilterRestrictions.NonFilterableProperties: [
     coverageText,
-    groupStatusText
+    groupStatusText,
+    titleText,
+    numberText,
+    countryName,
+    functionsText
   ],
   UI.SelectionFields    : [
     supplier_supplierNumber,
     operatingCompany_code,
     country,
+    hasGroupNotCovered,
     productGroups.productGroup_code,
     productGroups.status_code
   ],
@@ -81,6 +145,11 @@ annotate service.SupplierScopes with @(
     Visualizations: ['@UI.LineItem']
   },
   UI.LineItem           : [
+    {
+      $Type : 'UI.DataFieldForAction',
+      Action: 'ReadinessService.checkWithoutSupplier',
+      Label : '{i18n>CheckWithoutSupplier}'
+    },
     {
       Value                : supplier_supplierNumber,
       ![@UI.Importance]    : #High,
@@ -107,14 +176,14 @@ annotate service.SupplierScopes with @(
       Value                : groupStatusText,
       ![@UI.Importance]    : #High,
       ![@HTML5.CssDefaults]: {width: '18rem'}
-    },
-    {
-      Value                : supplier.qualificationStatus_code,
-      Label                : '{i18n>ExistingStatusShort}',
-      ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '9rem'}
     }
   ],
+  // Header action: adds a product group; the result includes it at once (step A7)
+  UI.Identification     : [{
+    $Type : 'UI.DataFieldForAction',
+    Action: 'ReadinessService.addProductGroup',
+    Label : '{i18n>AddProductGroup}'
+  }],
   UI.FieldGroup #HeaderScope: {Data: [
     {Value: operatingCompany_code},
     {Value: country}
@@ -124,10 +193,18 @@ annotate service.SupplierScopes with @(
     Criticality              : coverageCriticality,
     CriticalityRepresentation: #WithIcon
   }]},
-  UI.FieldGroup #HeaderExisting: {Data: [{
-    Value: supplier.qualificationStatus_code,
-    Label: '{i18n>ExistingStatusShort}'
-  }]},
+  // Where the result comes from (UI-AI-08): rule, rule version, time of the data, functions
+  UI.FieldGroup #Source: {
+    Label: '{i18n>DeterminedByRule}',
+    Data : [
+      {Value: ruleVersion},
+      {
+        Value: checkedAt,
+        Label: '{i18n>SlpDataAt}'
+      },
+      {Value: functionsText}
+    ]
+  },
   UI.HeaderFacets       : [
     {
       $Type : 'UI.ReferenceFacet',
@@ -135,31 +212,68 @@ annotate service.SupplierScopes with @(
       Target: '@UI.FieldGroup#HeaderScope'
     },
     {
-      $Type : 'UI.ReferenceFacet',
-      ID    : 'HeaderCoverage',
-      Target: '@UI.FieldGroup#HeaderCoverage'
-    },
-    {
-      $Type : 'UI.ReferenceFacet',
-      ID    : 'HeaderExisting',
-      Target: '@UI.FieldGroup#HeaderExisting'
+      $Type        : 'UI.ReferenceFacet',
+      ID           : 'HeaderCoverage',
+      Target       : '@UI.FieldGroup#HeaderCoverage',
+      ![@UI.Hidden]: isLookup
     }
   ],
+  // One section per table (D-043): product groups, requirements, those under a condition, where
+  // the result comes from, history. A look-up shows its own tables without states (D-044).
   UI.Facets             : [
     {
-      $Type : 'UI.ReferenceFacet',
-      ID    : 'ProductGroups',
-      Label : '{i18n>ProductGroups}',
-      Target: 'productGroups/@UI.LineItem'
+      $Type        : 'UI.ReferenceFacet',
+      ID           : 'ProductGroups',
+      Label        : '{i18n>ProductGroups}',
+      Target       : 'productGroups/@UI.LineItem',
+      ![@UI.Hidden]: isLookup
+    },
+    {
+      $Type        : 'UI.ReferenceFacet',
+      ID           : 'LookupProductGroups',
+      Label        : '{i18n>ProductGroups}',
+      Target       : 'productGroups/@UI.LineItem#LookUp',
+      ![@UI.Hidden]: isNotLookup
+    },
+    {
+      $Type        : 'UI.ReferenceFacet',
+      ID           : 'Requirements',
+      Label        : '{i18n>Requirements}',
+      Target       : 'requirements/@UI.PresentationVariant',
+      ![@UI.Hidden]: isLookup
+    },
+    {
+      $Type        : 'UI.ReferenceFacet',
+      ID           : 'LookupRequirements',
+      Label        : '{i18n>Requirements}',
+      Target       : 'requirements/@UI.PresentationVariant#LookUp',
+      ![@UI.Hidden]: isNotLookup
     },
     {
       $Type : 'UI.ReferenceFacet',
-      ID    : 'History',
-      Label : '{i18n>History}',
-      Target: 'history/@UI.LineItem'
+      ID    : 'Conditional',
+      Label : '{i18n>AppliesUnderCondition}',
+      Target: 'conditionalRequirements/@UI.LineItem#Conditional'
+    },
+    {
+      $Type : 'UI.ReferenceFacet',
+      ID    : 'DeterminedByRule',
+      Label : '{i18n>DeterminedByRule}',
+      Target: '@UI.FieldGroup#Source'
+    },
+    {
+      $Type        : 'UI.ReferenceFacet',
+      ID           : 'History',
+      Label        : '{i18n>History}',
+      Target       : 'history/@UI.LineItem',
+      ![@UI.Hidden]: isLookup
     }
   ]
 );
+
+// ---------------------------------------------------------------------------
+// Product groups: one status per product group
+// ---------------------------------------------------------------------------
 
 annotate service.ScopeProductGroups with {
   productGroup @title: '{i18n>ProductGroup}'  @Common: {
@@ -188,18 +302,321 @@ annotate service.ScopeProductGroups with {
       }]
     }
   };
+  reasonText   @title: '{i18n>Reason}'  @Core.Computed;
   criticality  @UI.Hidden;
 };
 
-annotate service.ScopeProductGroups with @(UI.LineItem: [
-  {
-    Value            : productGroup_code,
-    ![@UI.Importance]: #High
+annotate service.ScopeProductGroups with @(
+  Capabilities.SortRestrictions.NonSortableProperties    : [reasonText],
+  Capabilities.FilterRestrictions.NonFilterableProperties: [reasonText],
+  UI.LineItem                                            : [
+    {
+      Value                : productGroup_code,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '16rem'}
+    },
+    {
+      Value                    : status_code,
+      Criticality              : criticality,
+      CriticalityRepresentation: #WithIcon,
+      ![@UI.Importance]        : #High,
+      ![@HTML5.CssDefaults]    : {width: '10rem'}
+    },
+    {
+      Value                : reasonText,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '16rem'}
+    }
+  ],
+  // Look-up without a supplier: no status, because there is nothing to compare with (step A8)
+  UI.LineItem #LookUp                                    : [
+    {
+      Value                : productGroup_code,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '16rem'}
+    },
+    {
+      Value                : reasonText,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '16rem'}
+    }
+  ]
+);
+
+// ---------------------------------------------------------------------------
+// Requirements: table per product group on the page, detail in the next column
+// ---------------------------------------------------------------------------
+
+annotate service.ScopeRequirements with {
+  scope                 @UI.Hidden;
+  productGroup          @title: '{i18n>ProductGroup}'  @Common: {
+    Text           : productGroup.name,
+    TextArrangement: #TextOnly
+  };
+  requirement           @title: '{i18n>Requirement}'  @Common: {
+    Text           : requirement.name,
+    TextArrangement: #TextOnly
+  };
+  kind                  @title: '{i18n>Kind}'  @Common: {
+    Text           : kind.name,
+    TextArrangement: #TextOnly
+  };
+  function              @title: '{i18n>Function}'  @Common: {
+    Text           : function.name,
+    TextArrangement: #TextOnly
+  };
+  tab                   @title: '{i18n>Tab}'  @Common: {
+    Text           : tab.name,
+    TextArrangement: #TextOnly
+  };
+  workbookRow           @title: '{i18n>Row}';
+  ruleVersion           @title: '{i18n>RuleVersion}';
+  questionnaireState    @title: '{i18n>SlpStateSimulated}'  @Common: {
+    Text           : questionnaireState.name,
+    TextArrangement: #TextOnly
+  };
+  stateSince            @title: '{i18n>Since}';
+  validTo               @title: '{i18n>ValidTo}';
+  state                 @title: '{i18n>RequirementState}'  @Common: {
+    Text           : state.name,
+    TextArrangement: #TextOnly
+  };
+  request               @title: '{i18n>ExceptionRequest}';
+  sourceText            @title: '{i18n>Source}'  @Core.Computed;
+  slpStateText          @title: '{i18n>InSlp}'  @Core.Computed;
+  ruleScopeText         @title: '{i18n>RuleScope}'  @Core.Computed;
+  conditionText         @title: '{i18n>Condition}'  @Core.Computed;
+  nextStepText          @title: '{i18n>NextStep}'  @Core.Computed;
+  slpLinkText           @title: '{i18n>SlpLinkLabel}'  @Core.Computed;
+  explanationText       @title: '{i18n>Explanation}'  @Core.Computed;
+  explanationSourceText @title: '{i18n>ExplanationSource}'  @Core.Computed;
+  productGroupName      @title: '{i18n>ProductGroup}';
+  supplierNumber        @title: '{i18n>SupplierNumber}';
+  conditionType         @UI.Hidden;
+  conditionValue        @UI.Hidden;
+  conditional           @UI.Hidden;
+  isLookup              @UI.Hidden;
+  sortOrder             @UI.Hidden;
+  criticality           @UI.Hidden;
+  nextActions           @UI.Hidden;
+  slpActionHidden       @UI.Hidden;
+};
+
+annotate service.ScopeRequirements with @(
+  Capabilities.SortRestrictions.NonSortableProperties    : [
+    sourceText,
+    slpStateText,
+    ruleScopeText,
+    conditionText,
+    nextStepText,
+    slpLinkText,
+    explanationText,
+    explanationSourceText
+  ],
+  Capabilities.FilterRestrictions.NonFilterableProperties: [
+    sourceText,
+    slpStateText,
+    ruleScopeText,
+    conditionText,
+    nextStepText,
+    slpLinkText,
+    explanationText,
+    explanationSourceText
+  ],
+  UI.HeaderInfo                                          : {
+    TypeName      : '{i18n>Requirement}',
+    TypeNamePlural: '{i18n>Requirements}',
+    Title         : {Value: requirement_code},
+    Description   : {Value: sourceText}
   },
-  {
-    Value                    : status_code,
-    Criticality              : criticality,
-    CriticalityRepresentation: #WithIcon,
-    ![@UI.Importance]        : #High
-  }
-]);
+  // The requirement, its source and its kind in one cell, so that the table keeps its columns
+  // when the detail is open beside it (DEF-004)
+  UI.FieldGroup #RequirementCell                         : {Data: [
+    {Value: requirement_code},
+    {Value: sourceText},
+    {Value: kind_code}
+  ]},
+  UI.LineItem                                            : [
+    {
+      Value                : productGroupName,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '10rem'}
+    },
+    {
+      $Type                : 'UI.DataFieldForAnnotation',
+      Target               : '@UI.FieldGroup#RequirementCell',
+      Label                : '{i18n>Requirement}',
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '12rem'}
+    },
+    {
+      Value                    : state_code,
+      Criticality              : criticality,
+      CriticalityRepresentation: #WithIcon,
+      ![@UI.Importance]        : #High,
+      ![@HTML5.CssDefaults]    : {width: '8rem'}
+    },
+    {
+      Value                : slpStateText,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '12.5rem'}
+    },
+    {
+      Value                : function_code,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '6.5rem'}
+    }
+  ],
+  UI.PresentationVariant                                 : {
+    SortOrder     : [{Property: sortOrder}],
+    Visualizations: ['@UI.LineItem']
+  },
+  // Look-up without a supplier: what will be required, without a comparison (step A8)
+  UI.LineItem #LookUp                                    : [
+    {
+      Value                : productGroupName,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '12rem'}
+    },
+    {
+      $Type                : 'UI.DataFieldForAnnotation',
+      Target               : '@UI.FieldGroup#RequirementCell',
+      Label                : '{i18n>Requirement}',
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '16rem'}
+    },
+    {
+      Value                : function_code,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '10rem'}
+    }
+  ],
+  UI.PresentationVariant #LookUp                         : {
+    SortOrder     : [{Property: sortOrder}],
+    Visualizations: ['@UI.LineItem#LookUp']
+  },
+  // Applies only under a condition that needs the data of a purchase (step A6, position C5)
+  UI.LineItem #Conditional                               : [
+    {
+      Value            : productGroup_code,
+      ![@UI.Importance]: #High
+    },
+    {
+      Value            : requirement_code,
+      ![@UI.Importance]: #High
+    },
+    {
+      Value            : conditionText,
+      ![@UI.Importance]: #High
+    },
+    {
+      Value            : sourceText,
+      ![@UI.Importance]: #High
+    },
+    {
+      Value            : function_code,
+      ![@UI.Importance]: #Medium
+    }
+  ],
+  UI.HeaderFacets                                        : [{
+    $Type        : 'UI.ReferenceFacet',
+    ID           : 'HeaderState',
+    Target       : '@UI.FieldGroup#HeaderState',
+    ![@UI.Hidden]: isLookup
+  }],
+  UI.FieldGroup #HeaderState                             : {Data: [
+    {
+      Value                    : state_code,
+      Criticality              : criticality,
+      CriticalityRepresentation: #WithIcon
+    },
+    {Value: function_code}
+  ]},
+  // The rule (tab, row, product group, scope, requirement, condition)
+  UI.FieldGroup #Rule                                    : {Data: [
+    {Value: tab_code},
+    {Value: workbookRow},
+    {Value: productGroup_code},
+    {Value: ruleScopeText},
+    {Value: requirement_code},
+    {Value: conditionText},
+    {Value: ruleVersion}
+  ]},
+  // What SAP Ariba SLP holds (simulated)
+  UI.FieldGroup #Slp                                     : {Data: [
+    {Value: supplierNumber},
+    {Value: questionnaireState_code},
+    {Value: stateSince},
+    {
+      Value        : validTo,
+      ![@UI.Hidden]: (validTo is null)
+    },
+    {
+      Value: slpStateText,
+      Label: '{i18n>InSlp}'
+    }
+  ]},
+  // The next step, fixed by the state (architecture 3.4): a rule result, no AI notice
+  // The link to SAP Ariba SLP only where a next step leads there (S7-07): a link in the form, not
+  // an emphasized action; it stays visible in the narrow third column (DEF-002)
+  UI.FieldGroup #NextStep                                : {Data: [
+    {Value: nextStepText},
+    {
+      $Type         : 'UI.DataFieldWithIntentBasedNavigation',
+      Value         : slpLinkText,
+      SemanticObject: 'SlpSupplier',
+      Action        : 'display',
+      Mapping       : [{
+        LocalProperty         : supplierNumber,
+        SemanticObjectProperty: 'supplierNumber'
+      }],
+      ![@UI.Hidden] : slpActionHidden
+    },
+    {
+      Value        : request_requestNumber,
+      ![@UI.Hidden]: (request.requestNumber is null)
+    }
+  ]},
+  UI.Facets                                              : [
+    {
+      $Type : 'UI.ReferenceFacet',
+      ID    : 'Rule',
+      Label : '{i18n>Rule}',
+      Target: '@UI.FieldGroup#Rule'
+    },
+    {
+      $Type        : 'UI.ReferenceFacet',
+      ID           : 'Slp',
+      Label        : '{i18n>InSlp}',
+      Target       : '@UI.FieldGroup#Slp',
+      ![@UI.Hidden]: isLookup
+    },
+    {
+      $Type        : 'UI.ReferenceFacet',
+      ID           : 'NextStep',
+      Label        : '{i18n>NextStep}',
+      Target       : '@UI.FieldGroup#NextStep',
+      ![@UI.Hidden]: isLookup
+    }
+  ]
+);
+
+annotate service.Functions with {
+  code @title: '{i18n>Function}'  @Common.Text: name  @Common.TextArrangement: #TextOnly;
+};
+
+annotate service.RequirementKinds with {
+  code @title: '{i18n>Kind}'  @Common.Text: name  @Common.TextArrangement: #TextOnly;
+};
+
+annotate service.WorkbookTabs with {
+  code @title: '{i18n>Tab}'  @Common.Text: name  @Common.TextArrangement: #TextOnly;
+};
+
+annotate service.QuestionnaireStates with {
+  code @title: '{i18n>SlpStateSimulated}'  @Common.Text: name  @Common.TextArrangement: #TextOnly;
+};
+
+annotate service.RequirementStates with {
+  code @title: '{i18n>RequirementState}'  @Common.Text: name  @Common.TextArrangement: #TextOnly;
+};

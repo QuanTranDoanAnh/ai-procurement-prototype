@@ -18,7 +18,15 @@
     "ws.readiness": {
       "feTemplates": {
         "SupplierList": "sap.fe.templates.ListReport",
-        "SupplierReadiness": "sap.fe.templates.ObjectPage"
+        "SupplierReadiness": "sap.fe.templates.ObjectPage",
+        "RequirementDetail": "sap.fe.templates.ObjectPage"
+      },
+      "flexibleColumnLayout": true
+    },
+    "ws.slp": {
+      "feTemplates": {
+        "SlpSupplierList": "sap.fe.templates.ListReport",
+        "SlpSupplierPage": "sap.fe.templates.ObjectPage"
       },
       "flexibleColumnLayout": true
     },

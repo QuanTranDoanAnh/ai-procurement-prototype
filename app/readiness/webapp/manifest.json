@@ -54,7 +54,8 @@
         "sap.m": {},
         "sap.ui.core": {},
         "sap.f": {},
-        "sap.fe.templates": {}
+        "sap.fe.templates": {},
+        "ws.reuse": {}
       }
     },
     "contentDensities": {
@@ -92,6 +93,17 @@
           ],
           "fallbackLocale": "en"
         }
+      },
+      "reuse": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "ws.reuse.i18n.i18n",
+          "supportedLocales": [
+            "en",
+            "de"
+          ],
+          "fallbackLocale": "en"
+        }
       }
     },
     "routing": {
@@ -116,6 +128,15 @@
           "target": [
             "SupplierList",
             "SupplierReadiness"
+          ]
+        },
+        {
+          "pattern": "SupplierScopes({key})/requirements({key2}):?query:",
+          "name": "RequirementDetail",
+          "target": [
+            "SupplierList",
+            "SupplierReadiness",
+            "RequirementDetail"
           ]
         }
       ],
@@ -157,7 +178,70 @@
           "options": {
             "settings": {
               "editableHeaderContent": false,
-              "contextPath": "/SupplierScopes"
+              "contextPath": "/SupplierScopes",
+              "navigation": {
+                "requirements": {
+                  "detail": {
+                    "route": "RequirementDetail"
+                  }
+                }
+              },
+              "controlConfiguration": {
+                "conditionalRequirements/@com.sap.vocabularies.UI.v1.LineItem#Conditional": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "header": "{i18n>appliesUnderCondition}"
+                  }
+                },
+                "productGroups/@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable"
+                  }
+                },
+                "requirements/@com.sap.vocabularies.UI.v1.PresentationVariant#LookUp": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable"
+                  }
+                },
+                "requirements/@com.sap.vocabularies.UI.v1.PresentationVariant": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable"
+                  }
+                },
+                "productGroups/@com.sap.vocabularies.UI.v1.LineItem#LookUp": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "RequirementDetail": {
+          "type": "Component",
+          "id": "RequirementDetail",
+          "name": "sap.fe.templates.ObjectPage",
+          "controlAggregation": "endColumnPages",
+          "contextPattern": "/SupplierScopes({key})/requirements({key2})",
+          "options": {
+            "settings": {
+              "editableHeaderContent": false,
+              "contextPath": "/SupplierScopes/requirements",
+              "content": {
+                "body": {
+                  "sections": {
+                    "Explanation": {
+                      "template": "ws.readiness.ext.fragment.Explanation",
+                      "title": "{i18n>explanationTitle}",
+                      "position": {
+                        "placement": "After",
+                        "anchor": "Slp"
+                      },
+                      "visible": "{= !!%{explanationText} }"
+                    }
+                  }
+                }
+              }
             }
           }
         }

@@ -162,7 +162,7 @@ function byTabAndRow(a, b) {
  *   conditionType, conditionValue, and an optional proposal {state, finalConditionType, finalConditionValue}
  * @param {{tab: string, function: string, state: string}[]} input.tabs the reviews of the tabs in the active version
  * @param {string|null} input.ruleVersion
- * @param {{requirement: string, state: string, validTo?: string|null}[]|null} input.questionnaires the supplier's
+ * @param {{requirement: string, state: string, stateSince?: string|null, validTo?: string|null}[]|null} input.questionnaires the supplier's
  *   questionnaire states, or null for a look-up without a supplier
  * @param {{requestNumber: string, productGroup: string, requirement: string, state: string, reviewDate?: string|null}[]} input.requests
  *   the supplier's exception requests for the operating company
@@ -218,7 +218,7 @@ export function check({ productGroups, workbookGroups = [], operatingCompany, ru
     for (const requirement of required.keys()) conditional.delete(requirement);
 
     const requirements = [...required.values()].map((req) => {
-      if (lookup) return { ...req, state: null, criticality: null, questionnaireState: null, validTo: null, request: null, nextActions: [] };
+      if (lookup) return { ...req, state: null, criticality: null, questionnaireState: null, stateSince: null, validTo: null, request: null, nextActions: [] };
       const questionnaire = states.get(req.requirement) ?? null;
       let state = slpState(questionnaire, today);
       let request = null;
@@ -232,6 +232,7 @@ export function check({ productGroups, workbookGroups = [], operatingCompany, ru
         state,
         criticality: STATE_CRITICALITY[state],
         questionnaireState: questionnaire?.state ?? "NOT_SENT",
+        stateSince: questionnaire?.stateSince ?? null,
         validTo: questionnaire?.validTo ?? null,
         request: request ? { requestNumber: request.requestNumber, state: request.state } : null,
         nextActions: nextActions(state, request),

@@ -153,6 +153,21 @@ describe("S6-05 no status is seeded", () => {
       assert.doesNotMatch(header, /status_code|criticality|coverage|coveredCount/, file);
     }
     const seed = readFileSync(path.join(root, "db", "seed", "data.js"), "utf8");
-    assert.doesNotMatch(seed, /\b(READY|GAP|EXCEPTION_PENDING|NOT_CHECKED|MISSING|IN_PROGRESS|EXPIRED|COMPLETE)\b/);
+    // The prepared explanations name the state they were written for (architecture 2.3,
+    // PreparedTexts); that is an input of the text selection, not a result. They are checked
+    // separately below (decision D-046); everything else holds no state word.
+    const start = seed.indexOf("export const explanations");
+    assert.ok(start > 0, "the explanations are the last export of data.js");
+    assert.doesNotMatch(seed.slice(0, start), /\b(READY|GAP|EXCEPTION_PENDING|NOT_CHECKED|MISSING|IN_PROGRESS|EXPIRED|COMPLETE|EXCEPTION_CONFIRMED)\b/);
+  });
+
+  it("the prepared explanations carry a state only as the state they were written for (D-046)", async () => {
+    const { explanations } = await import("../db/seed/data.js");
+    const states = new Set(["COMPLETE", "EXCEPTION_CONFIRMED", "IN_PROGRESS", "MISSING", "EXPIRED", "EXCEPTION_PENDING"]);
+    for (const e of explanations) {
+      assert.equal(e.length, 6);
+      assert.ok(states.has(e[3]), `written for a requirement state: ${e[3]}`);
+      for (const field of [e[0], e[1], e[2], e[4], e[5]]) assert.ok(!states.has(field), "no other field is a state code");
+    }
   });
 });
