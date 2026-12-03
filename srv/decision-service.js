@@ -136,7 +136,7 @@ export default class DecisionService extends cds.ApplicationService {
       if (reviewDate <= localDate(new Date())) return req.reject(400, text("DECISION_REVIEW_DATE_PAST", req.locale, [day(reviewDate, req.locale)]), "reviewDate");
       const result = await record(req, request, { state_code: "CONFIRMED", reason, reviewDate }, "CONFIRMED", reason);
       await setCards(request.requestNumber, "DECIDED");
-      req.info(text("DECISION_CONFIRMED", req.locale, [request.requestNumber]));
+      req.notify(text("DECISION_CONFIRMED", req.locale, [request.requestNumber]));
       return result;
     });
 
@@ -148,7 +148,7 @@ export default class DecisionService extends cds.ApplicationService {
       if (!reason) return req.reject(400, text("DECISION_NO_REASON", req.locale), "reason");
       const result = await record(req, request, { state_code: "REJECTED", reason }, "REJECTED", reason);
       await setCards(request.requestNumber, "DECIDED");
-      req.info(text("DECISION_REJECTED", req.locale, [request.requestNumber]));
+      req.notify(text("DECISION_REJECTED", req.locale, [request.requestNumber]));
       return result;
     });
 
@@ -159,7 +159,7 @@ export default class DecisionService extends cds.ApplicationService {
       const question = String(req.data.question ?? "").trim();
       if (!question) return req.reject(400, text("DECISION_NO_QUESTION", req.locale), "question");
       const result = await record(req, request, { state_code: "RETURNED", question, answer: null }, "RETURNED", question);
-      req.info(text("DECISION_RETURNED", req.locale, [request.requestNumber, request.requestedBy]));
+      req.notify(text("DECISION_RETURNED", req.locale, [request.requestNumber, request.requestedBy]));
       return result;
     });
 

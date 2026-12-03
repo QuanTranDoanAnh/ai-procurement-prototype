@@ -1,14 +1,17 @@
-<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core"
+	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
 	<!-- The next step of a requirement, fixed by its state (architecture 3.4): a rule result without the
 	     AI notice. Where the person chooses between SAP Ariba SLP and an exception, both ways have equal
-	     weight and none is emphasized (PF-24, D-049). "Request Exception" opens the action confirmation. -->
+	     weight and none is emphasized (PF-24, D-049). "Request Exception" opens the action confirmation with a drafted
+	     justification, so it is marked as an AI action (UI-AI-04): the AI icon, not emphasized. -->
 	<VBox id="nextStep" class="sapUiSmallMargin" core:require="{ handler: 'ws/readiness/ext/fragment/NextStep' }">
 		<Text id="nextStepText" text="{nextStepText}" />
 		<HBox id="nextStepActions" wrap="Wrap" class="sapUiSmallMarginTop"
 			visible="{= !%{slpActionHidden} || (%{nextActions} || '').indexOf('REQUEST_EXCEPTION') >= 0 }">
 			<Button id="openInSlp" text="{i18n>openInSlp}" press="handler.onOpenInSlp" visible="{= !%{slpActionHidden} }"
 				class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
-			<Button id="requestException" text="{i18n>requestException}" press="handler.onRequestException"
+			<Button id="requestException" text="{i18n>aiActionRequestException}" press="handler.onRequestException"
+				icon="sap-icon://ai" app:aiAction="true"
 				visible="{= (%{nextActions} || '').indexOf('REQUEST_EXCEPTION') >= 0 }" class="sapUiTinyMarginBottom" />
 		</HBox>
 	</VBox>
