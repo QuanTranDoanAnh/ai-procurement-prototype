@@ -714,7 +714,9 @@ export default class ReadinessService extends cds.ApplicationService {
       if (result?.status === "EXCEPTION_PENDING" && /handling=strict/.test(req.headers?.prefer ?? "")) {
         const requests = pendingRequests(result).join(", ");
         const message = text("CONFIRM_PENDING", req.locale, [requests]);
-        req.http?.res?.setHeader?.("Preference-Applied", "handling=strict");
+        // In a $batch, the request's own response is the one of the change set; req.http is the envelope
+        const res = req._?.res ?? req.http?.res;
+        if (res && !res.headersSent) res.setHeader("Preference-Applied", "handling=strict");
         return req.reject({ status: 412, message, numericSeverity: 3, details: [{ message, numericSeverity: 3 }] });
       }
     });

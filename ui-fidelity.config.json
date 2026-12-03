@@ -222,6 +222,71 @@
       ]
     },
     {
+      "name": "requisition-justification",
+      "url": "/launchpad.html#PurchaseRequisition-manage&/PurchaseRequisitionItems(requisitionNumber='10004512',itemNumber=10,IsActiveEntity=true)",
+      "waitFor": ".sapUxAPObjectPageLayout .sapMMsgStripWarning:visible",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='RequisitionPage--fe::StandardAction::Edit']"
+        },
+        {
+          "wait": "[id$='RequisitionPage--fe::FooterBar::StandardAction::Save']"
+        },
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='RequisitionPage--fe::FooterBar::StandardAction::Save']"
+        },
+        {
+          "wait": ".sapMMessageBox"
+        },
+        {
+          "pause": 1000
+        }
+      ],
+      "expect": [
+        ".sapUxAPObjectPageLayout",
+        ".sapMMessageBox"
+      ]
+    },
+    {
+      "name": "requisition-ready",
+      "url": "/launchpad.html#PurchaseRequisition-manage&/PurchaseRequisitionItems(requisitionNumber='10004521',itemNumber=10,IsActiveEntity=true)",
+      "waitFor": ".sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 2000
+        }
+      ],
+      "expect": [
+        ".sapUxAPObjectPageLayout"
+      ]
+    },
+    {
+      "name": "requisition-not-checked",
+      "url": "/launchpad.html#PurchaseRequisition-manage&/PurchaseRequisitionItems(requisitionNumber='10004530',itemNumber=10,IsActiveEntity=true)",
+      "waitFor": ".sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='fe::FacetSection::Qualification-anchor']"
+        },
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        ".sapUxAPObjectPageLayout",
+        "[id*='QualificationResult']"
+      ]
+    },
+    {
       "name": "readiness-next-step",
       "url": "/launchpad.html#SupplierReadiness-display&/SupplierScopes('SCP-0001')/requirements(scope_ID='SCP-0001',productGroup_code='INSTALL',requirement_code='OTACC')",
       "waitFor": "[id*='RequirementDetail'] .sapUxAPObjectPageLayout",

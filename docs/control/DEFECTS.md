@@ -14,6 +14,7 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 | DEF-004 | Readiness table of the order: with four columns of high importance (requirement, state in SAP Ariba SLP, result, exception), SAP Fiori elements hides the columns Type and Function (medium importance) in the two-column view as well, although step A3 lists them; they are reachable through the "Show Details" toggle of the table | S2 | ui-reviewer | deferred | 2026-12-01 |
 | DEF-005 | Console messages "[FUTURE FATAL] PropertyInfo validation is disabled" for the filter bars and tables that SAP Fiori elements generates, on every screen (PF-C12, warning) | S6 | ui-reviewer | rejected | 2026-12-02 |
 | DEF-006 | The line `"async": true` is written into `sap.ui5.rootView` of `app/readiness/webapp/manifest.json` from outside the repository; the UI5 linter rejects it for manifest version 2 (`no-removed-manifest-property`) and `npm run verify` fails | S8 | Claude Code | open | 2026-12-03 |
+| DEF-007 | UI check screen `requisition-justification` (S9-12) fails on the tablet viewport: the desktop run of the same screen leaves the draft of 10004512 open (the state the screen shows), so on the tablet run the steps that open and save the draft do not find their buttons | S9 | Claude Code | open | 2026-12-03 |
 
 ## DEF-001
 
@@ -111,3 +112,18 @@ Cause: not verified. Most likely an action of SAP Fiori tools on the project `ap
 Options: (1) the project owner notes which editor action precedes the change, so the cause is confirmed; (2) take `app/readiness` out of `sapux` in `package.json` if SAP Fiori tools are not used for it; (3) leave it and discard the line when it appears, each time with the owner's consent. Recommendation: (1), then decide between (2) and keeping the tools. Until then Claude Code does not discard the line without asking.
 
 Observation of 3 December 2026 (DEF-006, entered by Claude Code during S9): the same line appeared in `app/requisitions/webapp/manifest.json` (mtime 21:39:02 local time), in the uncommitted change in which Claude Code had added the header actions "Open Readiness View" and "Request Exception" to that manifest. In all four cases the flag appeared in a manifest shortly after the file had been changed (by Claude Code's edits or by the merge of S8). This fits a tool that reacts to a changed manifest, such as SAP Fiori tools in the editor; still not verified. Claude Code removed the line from its own change of the requisitions manifest and told the project owner.
+
+## DEF-007
+
+Found by: `npm run ui:check` (PF-C05, error), screen `requisition-justification`, viewport tablet. The desktop viewport passes and shows the intended state (screenshot `requisition-justification-desktop.png`: the message box "Warning" asking for the justification, the item kept in draft).
+
+Cause: the UI check (`tools/ws-ui-lint/prototype/fidelity-check.mjs`) runs each screen once per viewport, on the same running service and with the same user, and the screen's state is a draft that is kept on purpose (D-050). After the desktop run the draft of 10004512 exists. The service keeps its data until it restarts.
+
+Steps to reproduce: start the app, run `npm run ui:check -- --screen requisition-justification`.
+
+Attempts (three, then stopped as the workflow requires):
+1. Steps from the item page: Edit, Save, wait for the message box. Desktop passes. Tablet: the page opens on the saved version; clicking Edit does not open the existing draft, and the step "wait for Save" times out.
+2. Steps that open the draft in either case: click Edit or the draft switch ("Saved Version"), then Save or the menu entry "Draft", Escape, Save. Tablet: the saved version again offered Edit and no switch, and the click on Save timed out.
+3. Start from the list, where an own draft replaces the saved row: the item opens in the second column beside the list (no footer), and the comma selector with `:visible` matched no button; both viewports failed.
+
+The configuration is back at attempt 1. Question Q-006 asks the project owner how to proceed.

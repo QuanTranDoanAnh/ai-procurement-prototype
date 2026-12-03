@@ -98,7 +98,7 @@ describe("S9-05 saving with a pending exception, and without a gap (D-051)", () 
     assert.equal(res.headers["preference-applied"], "handling=strict");
     const detail = res.data.error.details?.[0];
     assert.equal(detail?.["@Common.numericSeverity"] ?? detail?.numericSeverity, 3);
-    assert.match(detail.message, /pending request EXC-1007\. Continue with reference to this request\?/);
+    assert.match(detail.message, /pending request EXC-1007\. Saving continues the purchase with reference to this request/);
     assert.ok(await draftRow("10004536"), "the draft is kept until the user continues");
   });
 
