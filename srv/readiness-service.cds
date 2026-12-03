@@ -107,8 +107,25 @@ service ReadinessService @(path: '/odata/v4/readiness') {
         // Reason of the status "Not checked"
         virtual null as reasonText    : String(300),
         // Functions whose rules are signed off, and those not covered yet (position C6)
-        virtual null as functionsText : String(500)
+        virtual null as functionsText : String(500),
+        // The note at the justification: recorded with the user's name, not an exception (UI-CNV-11)
+        virtual null as justificationNote : String(300)
+      }
+      actions {
+        /**
+         * Where "Open Readiness View" and "Request Exception" lead (D-052): the scope of the item's
+         * supplier and operating company, its product group, and for an exception the first
+         * requirement of the warning without an open request. Creates the scope or adds the product
+         * group under the rule "add a product group" if they do not exist yet. Role Purchaser
+         */
+        action readinessTarget(forException : Boolean) returns ReadinessTarget;
       };
+
+  type ReadinessTarget {
+    scope        : String(10);
+    productGroup : String(10);
+    requirement  : String(10);
+  }
 
   @readonly
   entity RequisitionJustifications as projection on db.RequisitionJustifications;

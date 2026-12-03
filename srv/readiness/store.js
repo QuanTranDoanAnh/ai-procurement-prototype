@@ -5,7 +5,7 @@
 // rules, the questionnaires, the register and the date.
 import cds from "@sap/cds";
 import { check, coverage } from "./check.js";
-import { closeCompleted, markDueForReview } from "./register.js";
+import { REQUESTABLE, closeCompleted, markDueForReview } from "./register.js";
 
 const DB = "ws.procurement";
 
@@ -190,7 +190,7 @@ export async function determineScope(ID, { now = new Date(), base = null } = {})
   const changed = result.groups.some((g) => before.get(g.productGroup) != null && before.get(g.productGroup) !== g.status);
   for (const g of result.groups) {
     await UPDATE(`${DB}.ScopeProductGroups`)
-      .set({ status_code: g.status, criticality: g.criticality })
+      .set({ status_code: g.status, criticality: g.criticality, reason: g.status === "NOT_CHECKED" ? g.reason : null })
       .where({ scope_ID: ID, productGroup_code: g.productGroup });
   }
   await DELETE.from(`${DB}.ScopeRequirements`).where({ scope_ID: ID });
@@ -228,18 +228,65 @@ function itemTable(draft) {
   return draft ? cds.entities("ReadinessService").PurchaseRequisitionItems.drafts : `${DB}.PurchaseRequisitionItems`;
 }
 
-/** The check of one requisition item, from its own data. Null for an item without a supplier. */
-export async function checkItem(row, { now = new Date(), base = null } = {}) {
+/** Time limit of the check of a requisition item, in milliseconds (architecture 4.3; setting `readinessCheck.timeLimitMs`) */
+export function timeLimitMs() {
+  return Number(cds.env.readinessCheck?.timeLimitMs ?? 2000);
+}
+
+/**
+ * The check of one requisition item, from its own data. Null for an item without a supplier.
+ * When the check throws or exceeds its time limit, the result is "Not checked" with the reason
+ * CHECK_FAILED: the requisition is never held up by the check (architecture 4.3).
+ */
+export async function checkItem(row, { now = new Date(), base = null, timeLimit = timeLimitMs() } = {}) {
   if (!row?.supplier_supplierNumber || !row.materialGroup_code) return null;
-  const result = await run({
-    supplier: row.supplier_supplierNumber,
-    operatingCompany: row.operatingCompany_code,
-    productGroups: [row.materialGroup_code],
-    item: { kind: row.itemKind_code, performedOnSite: !!row.performedOnSite, value: Number(row.value ?? 0) },
-    now,
-    base,
-  });
-  return { ruleVersion: result.ruleVersion, functionsCovered: result.functionsCovered, functionsNotCovered: result.functionsNotCovered, ...result.groups[0] };
+  const started = performance.now();
+  let timer;
+  try {
+    const checking = run({
+      supplier: row.supplier_supplierNumber,
+      operatingCompany: row.operatingCompany_code,
+      productGroups: [row.materialGroup_code],
+      item: { kind: row.itemKind_code, performedOnSite: !!row.performedOnSite, value: Number(row.value ?? 0) },
+      now,
+      base,
+    });
+    const limit = new Promise((resolve, reject) => {
+      timer = setTimeout(() => reject(new Error(`the check exceeded its time limit of ${timeLimit} ms`)), timeLimit);
+    });
+    const result = await Promise.race([checking, limit]);
+    if (performance.now() - started > timeLimit) throw new Error(`the check exceeded its time limit of ${timeLimit} ms`);
+    return { ruleVersion: result.ruleVersion, functionsCovered: result.functionsCovered, functionsNotCovered: result.functionsNotCovered, ...result.groups[0] };
+  } catch (error) {
+    return {
+      ruleVersion: base?.ruleVersion ?? null,
+      functionsCovered: [],
+      functionsNotCovered: [],
+      productGroup: row.materialGroup_code,
+      status: "NOT_CHECKED",
+      criticality: 0,
+      reason: "CHECK_FAILED",
+      failure: error.message,
+      requirements: [],
+      conditional: [],
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** The scope of the item's supplier for its operating company, if there is one (D-052) */
+async function scopeOfItem(row) {
+  if (!row?.supplier_supplierNumber) return null;
+  return cds.ql.SELECT.one
+    .from(`${DB}.SupplierScopes`)
+    .columns("ID")
+    .where({ supplier_supplierNumber: row.supplier_supplierNumber, operatingCompany_code: row.operatingCompany_code });
+}
+
+/** The first requirement in the order of the warning that has no open request (D-052) */
+export function exceptionTargetOf(result) {
+  return result?.requirements?.find((r) => REQUESTABLE.includes(r.state))?.requirement ?? null;
 }
 
 /** Checks one requisition item (its draft with `draft: true`) and stores the status. */
@@ -249,12 +296,17 @@ export async function determineItem({ requisitionNumber, itemNumber }, { draft =
   const row = await SELECT.one.from(table).where({ requisitionNumber, itemNumber });
   if (!row) return null;
   const result = await checkItem(row, { now, base });
+  // Scope and the target of "Request Exception" follow every check (D-052)
+  const scope = await scopeOfItem(row);
   await UPDATE(table)
     .set({
       status_code: result?.status ?? null,
       criticality: result?.criticality ?? null,
       ruleVersion: result?.ruleVersion ?? null,
       checkedAt: result ? now.toISOString() : null,
+      checkFailed: result?.reason === "CHECK_FAILED",
+      readinessScope: scope?.ID ?? null,
+      exceptionTarget: exceptionTargetOf(result),
     })
     .where({ requisitionNumber, itemNumber });
   return result;

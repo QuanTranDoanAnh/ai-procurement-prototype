@@ -234,6 +234,8 @@ entity ScopeProductGroups {
       // Result of the check (D-034)
       status       : Association to QualificationStatuses;
       criticality  : Integer;
+      /** Why the status is "Not checked": NO_RULE, or CHECK_FAILED when a rule could not be evaluated (D-053) */
+      reason       : String(20);
 }
 
 /**
@@ -401,6 +403,15 @@ entity PurchaseRequisitionItems {
       criticality       : Integer;
       ruleVersion       : String(7);
       checkedAt         : Timestamp;
+      /** Reason of "Not checked" when the check did not answer (S9-08); empty otherwise */
+      checkFailed       : Boolean default false;
+      // S9 (D-053)
+      /** The justification being entered; cleared when it no longer applies */
+      justification     : String(1000);
+      /** Scope of supplier and operating company, for "Open Readiness View" (D-052) */
+      readinessScope    : String(10);
+      /** The first requirement of the warning that has no open request, for "Request Exception" (D-052) */
+      exceptionTarget   : String(10);
 }
 
 /** What was recorded when a requisition item continued with a gap */

@@ -13,6 +13,7 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 | DEF-003 | Visual review of S1, round 3, findings not fixed: focus rings and the "Ctrl+E" hint left by SAP Fiori elements and the shell after navigation; table title "Requirements (n)" as large as the section title, with the card inset of a subsection table; amount and unit far apart in pop-in rows; the header expand chevron on the edge of the message strip; supplier names wrapping in the list | S1 | ui-reviewer | rejected | 2026-11-30 |
 | DEF-004 | Readiness table of the order: with four columns of high importance (requirement, state in SAP Ariba SLP, result, exception), SAP Fiori elements hides the columns Type and Function (medium importance) in the two-column view as well, although step A3 lists them; they are reachable through the "Show Details" toggle of the table | S2 | ui-reviewer | deferred | 2026-12-01 |
 | DEF-005 | Console messages "[FUTURE FATAL] PropertyInfo validation is disabled" for the filter bars and tables that SAP Fiori elements generates, on every screen (PF-C12, warning) | S6 | ui-reviewer | rejected | 2026-12-02 |
+| DEF-006 | The line `"async": true` is written into `sap.ui5.rootView` of `app/readiness/webapp/manifest.json` from outside the repository; the UI5 linter rejects it for manifest version 2 (`no-removed-manifest-property`) and `npm run verify` fails | S8 | Claude Code | open | 2026-12-03 |
 
 ## DEF-001
 
@@ -94,3 +95,19 @@ Result in slice S7 (2 December 2026, DEF-002 and DEF-004, entered by Claude Code
 - Proposed: the project owner decides whether DEF-002 and DEF-004 are fixed with this layout or stay deferred. Status unchanged.
 
 Result in slice S8 (3 December 2026, DEF-002, entered by Claude Code). In the requirement detail in the third column, the section "Next Step" holds the buttons "Open Supplier in SAP Ariba SLP (simulated)" and "Request Exception" (D-049). On tablet (1024 px) the first button is wider than the column and runs past the right edge of the card (screen `readiness-next-step`, visual review of S8, round 3). The end margin of the section was removed; the label is the wording of demo step A3 and was kept. Status unchanged; left to the project owner.
+
+## DEF-006
+
+Found by: the UI5 linter (`npm run verify`, gate ui5lint) and `git status`. Seen three times on 3 December 2026: during the handover of S8 (removed with the owner's consent), on `main` before the S8 merge, and on `main` after it (discarded before S9 was opened). Each time the only change is one line in `app/readiness/webapp/manifest.json`, `sap.ui5.rootView`: `"async": true` after `"id": "appRootView"`. No other manifest changes; `app/requisitions`, `app/slp` and `app/decisions` were not touched.
+
+What was checked (Claude Code, 3 December 2026):
+- No file of the repository writes manifests: `srv/ui5-serving.js` writes only a build stamp under `gen/`; hooks, scripts and package scripts run no `--fix`.
+- No package in `node_modules` writes the flag. `@ui5/linter` 1.23.10 only reads it (`asyncComponentFlags.js`, `ManifestLinter.js`); for manifest version 2 it reports the flag as removed.
+- The VS Code workspace settings and tasks do not touch the manifest. The VS Code local history has no entry for the file.
+- Installed editor extensions that edit Fiori manifests: SAP Fiori tools (extension pack 1.34.0, Application Modeler 1.34.2, Annotation Modeler, Service Modeler), UI5 Language Assistant 4.0.99, XML Toolkit. `package.json` lists `app/readiness` under `sapux`, so SAP Fiori tools treat it as a Fiori elements project. Their code is bundled; a search for "rootView" in the extension folders finds nothing readable.
+
+Cause: not verified. Most likely an action of SAP Fiori tools on the project `app/readiness` (for example opening the Page Map or Application Information), which adds the flag for older manifest versions. Claude Code cannot run the editor to confirm it.
+
+Options: (1) the project owner notes which editor action precedes the change, so the cause is confirmed; (2) take `app/readiness` out of `sapux` in `package.json` if SAP Fiori tools are not used for it; (3) leave it and discard the line when it appears, each time with the owner's consent. Recommendation: (1), then decide between (2) and keeping the tools. Until then Claude Code does not discard the line without asking.
+
+Observation of 3 December 2026 (DEF-006, entered by Claude Code during S9): the same line appeared in `app/requisitions/webapp/manifest.json` (mtime 21:39:02 local time), in the uncommitted change in which Claude Code had added the header actions "Open Readiness View" and "Request Exception" to that manifest. In all four cases the flag appeared in a manifest shortly after the file had been changed (by Claude Code's edits or by the merge of S8). This fits a tool that reacts to a changed manifest, such as SAP Fiori tools in the editor; still not verified. Claude Code removed the line from its own change of the requisitions manifest and told the project owner.

@@ -79,7 +79,9 @@
     {
       "id": "S9",
       "title": "Purchase requisition: second control",
-      "state": "not_started"
+      "state": "in_progress",
+      "started": "2026-12-03T08:23:28.068Z",
+      "branch": "feature/20261203_02_s9-requisition-second-control"
     },
     {
       "id": "S10",

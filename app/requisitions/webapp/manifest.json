@@ -154,7 +154,29 @@
           "options": {
             "settings": {
               "editableHeaderContent": false,
-              "contextPath": "/PurchaseRequisitionItems"
+              "contextPath": "/PurchaseRequisitionItems",
+              "content": {
+                "header": {
+                  "actions": {
+                    "OpenReadiness": {
+                      "press": ".extension.ws.requisitions.ext.controller.RequisitionPage.onOpenReadiness",
+                      "text": "{i18n>openReadiness}",
+                      "visible": "{= !!%{supplier_supplierNumber} && !!%{materialGroup_code} && %{IsActiveEntity} }",
+                      "enabled": true
+                    },
+                    "RequestException": {
+                      "press": ".extension.ws.requisitions.ext.controller.RequisitionPage.onRequestException",
+                      "text": "{i18n>requestException}",
+                      "visible": "{= !!%{exceptionTarget} && %{IsActiveEntity} }",
+                      "enabled": true,
+                      "position": {
+                        "placement": "After",
+                        "anchor": "OpenReadiness"
+                      }
+                    }
+                  }
+                }
+              }
             }
           },
           "controlAggregation": "midColumnPages",

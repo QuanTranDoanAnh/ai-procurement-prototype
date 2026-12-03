@@ -350,3 +350,19 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: DEF-002 (status for the project owner)
+
+## 2026-12-03 S9 Purchase requisition: second control: plan approved, build started
+
+Done:
+- Slice S9 started on branch `feature/20261203_02_s9-requisition-second-control`.
+- Plan approved by the project owner with changes: open the scope page (no custom startup parameter); "Request Exception" opens the first requirement without an open request; for a gap without justification, test first a refusal of warning severity at the field Justification (D-050), 412 only as a fallback, no save that skips the activation; 412 for a pending exception (D-051). Additional conditions: "Open Readiness View" creates the scope or adds the product group where needed (D-052); a check that throws shows "Not checked" in the readiness view; tests for the time limit; `readinessScope` and `exceptionTarget` recalculated with every check; the justification of a saved item cleared when it no longer applies (D-053).
+- The line `"async": true` in the readiness manifest recorded as DEF-006; cause not verified. `npm run mcp:check`: all three MCP servers answer (in this session the CAP and SAP Fiori servers had lost their connection).
+
+In progress:
+- Spike for D-050.
+
+Next:
+- Build, tests, screens, `/slice-verify`.
+
+Gates: verify not run, verify:ui not run
+Open: DEF-006

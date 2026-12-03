@@ -112,6 +112,9 @@
     },
     "fiori": {
       "draft_messages": false
+    },
+    "readinessCheck": {
+      "timeLimitMs": 2000
     }
   },
   "workspaces": [
