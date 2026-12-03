@@ -387,3 +387,20 @@ Next:
 
 Gates: verify pass, verify:ui fail (requisition-justification, tablet)
 Open: DEF-006, DEF-007, Q-006
+
+## 2026-12-04 S9 Purchase requisition: verified and handed over
+
+Done:
+- Q-006 answered by the project owner (ws-ui-lint 1.4.1, `discardDrafts`); `requisition-justification` names the draft it leaves open; two `ui:check` runs in a row on the same service pass; DEF-007 fixed.
+- B1 to B10 and D6 run in the browser.
+- Visual review in three rounds: the warning and the texts of the item kept in the draft (answers of Edit and `draftPrepare` filled), the refusal targeted at `in/justification` (field state, message indicator), list columns rebalanced; history tables sorted newest first.
+- Handover report `docs/control/handovers/S9.md`.
+
+In progress:
+- Nothing.
+
+Next:
+- Review of S9 by the project owner: handover section 6 (list header "Purchase Req…", empty Detail of a seeded history entry) and section 10.
+
+Gates: verify pass, verify:ui pass
+Open: DEF-006
