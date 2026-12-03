@@ -1,14 +1,16 @@
-// Handler of the action confirmation card (ws.reuse.fragments.ActionConfirmation). A prepared
-// exception request is executed only here, after the user pressed Confirm (UI-CNV-05).
-sap.ui.define(["sap/m/MessageBox"], function (MessageBox) {
+// Action confirmation in a dialog (ws.reuse.fragments.ActionConfirmationDialog). A prepared action,
+// such as an exception request, is executed only here, after the user pressed Confirm (UI-CNV-05).
+// Cancel, Escape and closing the dialog discard the preparation: nothing is created or sent.
+sap.ui.define(["sap/ui/core/Fragment", "sap/ui/model/json/JSONModel", "sap/m/MessageBox"], function (Fragment, JSONModel, MessageBox) {
   "use strict";
 
-  /** Calls the service action confirmAction with the text that is on the card. */
+  /** Calls the unbound service action confirmAction with the text as it is in the dialog. */
   async function confirmAction(model, actionId, justification) {
     const operation = model.bindContext("/confirmAction(...)");
     operation.setParameter("action", actionId);
     operation.setParameter("justification", justification);
     await operation.invoke();
+    return operation.getBoundContext().getProperty("value");
   }
 
   async function cancelAction(model, actionId) {
@@ -17,27 +19,66 @@ sap.ui.define(["sap/m/MessageBox"], function (MessageBox) {
     await operation.invoke();
   }
 
-  /**
-   * @param {object} options
-   * @param {sap.ui.model.odata.v4.ODataModel} options.model the service model
-   * @param {sap.ui.model.json.JSONModel} options.card the model of the card ("msg")
-   * @param {function(Promise): Promise} options.run shows the working state while the promise runs
-   * @param {function(): Promise} options.done called after the action was confirmed or cancelled
-   */
-  return function ActionConfirmation(options) {
-    const action = () => options.card.getProperty("/action");
-    const fail = (error) => MessageBox.error(error.message);
-
-    this.onEdit = function () {
-      options.card.setProperty("/action/editing", true);
-    };
-
-    this.onCancel = function () {
-      options.run(cancelAction(options.model, action().id)).then(options.done, fail);
-    };
-
-    this.onConfirm = function () {
-      options.run(confirmAction(options.model, action().id, action().content)).then(options.done, fail);
-    };
+  return {
+    /**
+     * Opens the dialog in its working state, fills it with the prepared action and waits for the user.
+     * @param {object} options
+     * @param {sap.ui.core.Control} options.owner the control the dialog belongs to (models, lifetime)
+     * @param {sap.ui.model.odata.v4.ODataModel} options.model the service model
+     * @param {function(): Promise<object>} options.prepare prepares the action and returns what the dialog shows
+     * @param {function(string): void} options.done called with the result after the action was confirmed
+     */
+    open: async function (options) {
+      const card = new JSONModel({ busy: true, action: { aiGenerated: false } });
+      let finished = false;
+      let dialog;
+      const action = () => card.getProperty("/action");
+      const close = () => {
+        finished = true;
+        dialog.close();
+      };
+      const handler = {
+        onEdit: function () {
+          card.setProperty("/action/editing", true);
+        },
+        onCancel: async function () {
+          card.setProperty("/busy", true);
+          try {
+            if (action().id) await cancelAction(options.model, action().id);
+          } finally {
+            close();
+          }
+        },
+        onConfirm: async function () {
+          card.setProperty("/busy", true);
+          try {
+            const result = await confirmAction(options.model, action().id, action().content);
+            close();
+            options.done(result);
+          } catch (error) {
+            card.setProperty("/busy", false);
+            MessageBox.warning(error.message);
+          }
+        },
+        onAfterClose: function () {
+          // Closed with Escape: the preparation is discarded as with Cancel
+          if (!finished && action().id) cancelAction(options.model, action().id).catch(() => undefined);
+          dialog.destroy();
+        }
+      };
+      dialog = await Fragment.load({ id: options.owner.getId() + "-confirm", name: "ws.reuse.fragments.ActionConfirmationDialog", controller: handler });
+      dialog.setModel(card, "msg");
+      options.owner.addDependent(dialog);
+      dialog.open();
+      try {
+        const prepared = await options.prepare();
+        // Without a prepared draft the text is empty and is entered at once (architecture 5)
+        card.setProperty("/action", Object.assign({}, prepared, { editing: !prepared.content }));
+        card.setProperty("/busy", false);
+      } catch (error) {
+        close();
+        MessageBox.warning(error.message);
+      }
+    }
   };
 });

@@ -1,0 +1,206 @@
+{
+  "_version": "2.0.0",
+  "sap.app": {
+    "id": "ws.decisions",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "0.0.1"
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "resources": "resources.json",
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/decisions/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "odataVersion": "4.0"
+        }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "ExceptionRequest-decide": {
+          "semanticObject": "ExceptionRequest",
+          "action": "decide",
+          "title": "{{appTitle}}",
+          "subTitle": "{{appSubTitle}}",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://bell"
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": true,
+    "dependencies": {
+      "minUI5Version": "1.136.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.fe.templates": {},
+        "sap.f": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "ws.decisions.i18n.i18n",
+          "supportedLocales": [
+            "en",
+            "de"
+          ],
+          "fallbackLocale": "en"
+        }
+      },
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true
+        }
+      },
+      "@i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "uri": "i18n/i18n.properties",
+        "settings": {
+          "supportedLocales": [
+            "en",
+            "de"
+          ],
+          "fallbackLocale": "en"
+        }
+      }
+    },
+    "routing": {
+      "config": {
+        "flexibleColumnLayout": {
+          "defaultTwoColumnLayoutType": "MidColumnFullScreen"
+        },
+        "routerClass": "sap.f.routing.Router"
+      },
+      "routes": [
+        {
+          "pattern": ":?query:",
+          "name": "NotificationList",
+          "target": [
+            "NotificationList"
+          ]
+        },
+        {
+          "pattern": "ExceptionRequests({key}):?query:",
+          "name": "ExceptionDecision",
+          "target": [
+            "NotificationList",
+            "ExceptionDecision"
+          ]
+        }
+      ],
+      "targets": {
+        "NotificationList": {
+          "type": "Component",
+          "id": "NotificationList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "contextPath": "/ExceptionRequests",
+              "variantManagement": "Page",
+              "navigation": {},
+              "controlConfiguration": {
+                "@com.sap.vocabularies.UI.v1.PresentationVariant": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "selectionMode": "None"
+                  }
+                }
+              },
+              "initialLoad": "Enabled"
+            }
+          },
+          "controlAggregation": "beginColumnPages",
+          "contextPattern": ""
+        },
+        "ExceptionDecision": {
+          "type": "Component",
+          "id": "ExceptionDecision",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "editableHeaderContent": false,
+              "contextPath": "/ExceptionRequests",
+              "controlConfiguration": {
+                "holdings/@com.sap.vocabularies.UI.v1.LineItem#Holdings": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable"
+                  }
+                },
+                "earlier/@com.sap.vocabularies.UI.v1.LineItem#Earlier": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable"
+                  }
+                },
+                "history/@com.sap.vocabularies.UI.v1.LineItem#History": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable"
+                  }
+                }
+              },
+              "content": {
+                "body": {
+                  "sections": {
+                    "Justification": {
+                      "template": "ws.decisions.ext.fragment.Justification",
+                      "title": "{i18n>justificationTitle}",
+                      "position": {
+                        "placement": "After",
+                        "anchor": "Earlier"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "controlAggregation": "midColumnPages",
+          "contextPattern": "/ExceptionRequests({key})"
+        }
+      }
+    },
+    "rootView": {
+      "viewName": "sap.fe.templates.RootContainer.view.Fcl",
+      "type": "XML",
+      "id": "appRootView"
+    }
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
+  },
+  "sap.fe": {
+    "app": {
+      "enableLazyLoading": true
+    }
+  }
+}

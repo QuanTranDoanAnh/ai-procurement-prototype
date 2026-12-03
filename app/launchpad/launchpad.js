@@ -42,6 +42,7 @@
       "SupplierReadiness-display": application("ws.readiness", "apps/readiness"),
       "PurchaseRequisition-manage": application("ws.requisitions", "apps/requisitions"),
       "SlpSupplier-display": application("ws.slp", "apps/slp"),
+      "ExceptionRequest-decide": application("ws.decisions", "apps/decisions"),
     };
     return {
       defaultRenderer: "fiori2",
@@ -97,6 +98,16 @@
                         subtitle: t.tileSubtitle,
                         icon: "sap-icon://request",
                         targetURL: "#PurchaseRequisition-manage",
+                      },
+                    },
+                    {
+                      id: "ws_tile_decisions",
+                      tileType: "sap.ushell.ui.tile.StaticTile",
+                      properties: {
+                        title: t.decisionsTitle,
+                        subtitle: t.tileSubtitle,
+                        icon: "sap-icon://bell",
+                        targetURL: "#ExceptionRequest-decide",
                       },
                     },
                   ],

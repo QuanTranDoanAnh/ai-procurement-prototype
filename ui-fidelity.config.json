@@ -220,6 +220,83 @@
         ".sapUxAPObjectPageLayout",
         "[id*='QualificationResult']"
       ]
+    },
+    {
+      "name": "readiness-exception-request",
+      "url": "/launchpad.html#SupplierReadiness-display&/SupplierScopes('SCP-0001')/requirements(scope_ID='SCP-0001',productGroup_code='INSTALL',requirement_code='OTACC')?layout=EndColumnFullScreen",
+      "waitFor": "[id*='RequirementDetail'] .sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='RequirementDetail--fe::CustomSection::NextStep-anchor']"
+        },
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='NextStep--requestException']"
+        },
+        {
+          "wait": "[id$='requestException-confirm--actionSystem']"
+        },
+        {
+          "pause": 2500
+        }
+      ],
+      "expect": [
+        "[id$='requestException-confirm--actionConfirmation']",
+        "[id$='requestException-confirm--aiNotice']"
+      ]
+    },
+    {
+      "name": "readiness-exception-confirmed",
+      "url": "/launchpad.html#SupplierReadiness-display&/SupplierScopes('SCP-0004')/requirements(scope_ID='SCP-0004',productGroup_code='ELEC',requirement_code='HAZMAT')?layout=EndColumnFullScreen",
+      "waitFor": "[id*='RequirementDetail'] .sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='RequirementDetail--fe::FacetSection::ExceptionRequest-anchor']"
+        },
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        "[id$='RequirementDetail--fe::FacetSection::ExceptionRequest']"
+      ]
+    },
+    {
+      "name": "notifications-list",
+      "user": "jonas",
+      "url": "/launchpad.html#ExceptionRequest-decide",
+      "waitFor": ".sapUiMdcTable",
+      "steps": [
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        ".sapFDynamicPage",
+        ".sapUiMdcTable"
+      ]
+    },
+    {
+      "name": "decision-request",
+      "user": "jonas",
+      "url": "/launchpad.html#ExceptionRequest-decide&/ExceptionRequests('EXC-1007')",
+      "waitFor": "[id*='ExceptionDecision'] .sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        "[id*='ExceptionDecision'] .sapUxAPObjectPageLayout"
+      ]
     }
   ]
 }

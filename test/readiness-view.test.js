@@ -230,11 +230,18 @@ describe("A4, A5 and S7-09: SAP Ariba SLP (simulated)", () => {
     const operations = [...Object.keys(srv.operations ?? {}), ...Object.values(srv.entities).flatMap((e) => Object.keys(e.actions ?? {}))].filter(
       (o) => !o.startsWith("draft"),
     );
-    assert.deepEqual(operations.sort(), ["addProductGroup", "checkWithoutSupplier", "currentUser"].sort());
+    // S8 adds the operations of the exception register; they change no questionnaire either
+    assert.deepEqual(
+      operations.sort(),
+      ["addProductGroup", "answerQuestion", "cancelAction", "checkWithoutSupplier", "confirmAction", "currentUser", "prepareExceptionRequest", "withdrawRequest"].sort(),
+    );
     assert.equal(srv.entities.SupplierQuestionnaires["@readonly"], true);
     const before = JSON.stringify(await cds.ql.SELECT.from(`${DB}.SupplierQuestionnaires`).orderBy("supplier_supplierNumber", "requirement_code"));
     await POST(`${R}/SupplierScopes('SCP-0011')/ReadinessService.addProductGroup`, { productGroup: "LOGI" }, anna);
     await POST(`${R}/SupplierScopes/ReadinessService.checkWithoutSupplier`, { operatingCompany: "OPCO_B", productGroups: ["STEEL"] }, anna);
+    const key = "ScopeRequirements(scope_ID='SCP-0001',productGroup_code='INSTALL',requirement_code='OTACC')";
+    const { data: prepared } = await POST(`${R}/${key}/ReadinessService.prepareExceptionRequest`, {}, anna);
+    await POST(`${R}/cancelAction`, { action: prepared.id }, anna);
     const after = JSON.stringify(await cds.ql.SELECT.from(`${DB}.SupplierQuestionnaires`).orderBy("supplier_supplierNumber", "requirement_code"));
     assert.equal(after, before);
   });

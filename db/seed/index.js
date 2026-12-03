@@ -7,10 +7,12 @@
 import cds from "@sap/cds";
 import {
   ANNA,
+  BEN,
   MIRIAM,
   directory,
   exceptionRequests,
   explanations,
+  preparedJustifications,
   justifications,
   purchasingGroups,
   questionnaires,
@@ -23,6 +25,8 @@ import {
 } from "./data.js";
 
 const NS = "ws.procurement";
+/** User IDs of the mock users among the requesters (D-049); invented persons have none */
+const MOCK_USERS = { [ANNA]: "anna", [BEN]: "ben" };
 const DAY = 24 * 60 * 60 * 1000;
 
 /** Time `days` days before `start`, at the given hour and minute (local time of the service). */
@@ -168,6 +172,7 @@ export async function loadSeed(start = new Date()) {
       requirement_code: r.requirement,
       function_code: r.function,
       requestedBy: r.requestedBy,
+      requestedByUser: MOCK_USERS[r.requestedBy] ?? null,
       requestedAt: at(start, r.requestedDaysAgo, 10, 30),
       justification: r.justification,
       state_code: r.state,
@@ -262,6 +267,10 @@ export async function loadSeed(start = new Date()) {
     text: en,
     de,
   }));
+  // Prepared justifications (DATA-SPEC 3.4)
+  for (const [supplier, group, requirement, en, de] of preparedJustifications) {
+    texts.push({ ID: cds.utils.uuid(), kind: "justification", supplier_supplierNumber: supplier, productGroup_code: group, requirement_code: requirement, writtenFor_code: null, text: en, de });
+  }
   await INSERT.into(`${NS}.PreparedTexts`).entries(texts.map(({ de, ...t }) => t));
   await INSERT.into(`${NS}.PreparedTexts.texts`).entries(texts.map((t) => ({ ID: t.ID, locale: "de", text: t.de })));
 

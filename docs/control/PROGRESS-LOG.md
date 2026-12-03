@@ -315,3 +315,18 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: DEF-002, DEF-004 (status for the project owner)
+
+## 2026-12-03 S8 Exception request and decision: plan approved, build started
+
+Done:
+- Slice S8 started on branch `feature/20261203_01_s8-exception-request-decision`.
+- Plan approved by the project owner, with the data model additions (`PreparedActions`, `ExceptionRequests.requestedByUser`, the request associations of `ScopeRequirements`) and the three choices of plan section 7 (D-047 to D-049).
+
+In progress:
+- Service rules of the exception register, decision service, apps.
+
+Next:
+- Build, tests, screens, `/slice-verify`.
+
+Gates: verify not run, verify:ui not run
+Open: none

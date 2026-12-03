@@ -45,8 +45,6 @@ service ReadinessService @(path: '/odata/v4/readiness') {
         requirement.kind as kind,
         // Name of the product group, the first column of the requirement table (D-043)
         productGroup.name as productGroupName,
-        // The supplier, for the navigation to SAP Ariba SLP (simulated)
-        scope.supplier.supplierNumber as supplierNumber,
         // "HSE tab, row 214"
         virtual null as sourceText     : String(60),
         // "Not sent to this supplier", "Sent to supplier on …", "Approved, valid to …"
@@ -62,8 +60,39 @@ service ReadinessService @(path: '/odata/v4/readiness') {
         // Prepared explanation, only if written for the current state (architecture 4.1)
         virtual null as explanationText : String(2000),
         // The rule that the explanation is based on, "HSE tab, row 214, rule version 2026-12"
-        virtual null as explanationSourceText : String(200)
+        virtual null as explanationSourceText : String(200),
+        // The latest request and what it means for the requirement, in words (S8)
+        virtual null as requestText : String(1000)
+      }
+      actions {
+        /**
+         * Prepares an exception request for the action confirmation: recipient, object, acting
+         * person, the drafted justification and the effect. Creates no request (architecture 4.2).
+         * Role Purchaser
+         */
+        action prepareExceptionRequest() returns PreparedRequest;
+        /** Answers the question of a returned request and sends it to the function again. Requester only */
+        action answerQuestion(answer : String(1000) @title: '{i18n>Answer}') returns ScopeRequirements;
+        /** Withdraws a returned request. Requester only */
+        action withdrawRequest() returns ScopeRequirements;
       };
+
+  /** What the action confirmation of an exception request shows (UI-CNV-03) */
+  type PreparedRequest {
+    id          : UUID;
+    name        : String(100);
+    system      : String(200);
+    object      : String(500);
+    actor       : String(80);
+    content     : String(2000);
+    aiGenerated : Boolean;
+    effect      : String(300);
+  }
+
+  /** Creates the prepared exception request with the justification as confirmed. Only the user who prepared it */
+  action confirmAction(action : UUID, justification : String(2000)) returns String(8);
+  /** Discards a prepared exception request; nothing is created or sent */
+  action cancelAction(action : UUID);
 
   // Requisition items are changed, never created or deleted (D-041)
   @odata.draft.enabled
@@ -100,7 +129,18 @@ service ReadinessService @(path: '/odata/v4/readiness') {
   entity SupplierQuestionnaires    as projection on db.SupplierQuestionnaires;
 
   @readonly
-  entity ExceptionRequests         as projection on db.ExceptionRequests;
+  entity ExceptionRequests         as projection on db.ExceptionRequests {
+        *,
+        // Semantic state of the request state (UI standards 6.3); negative only for "Rejected"
+        case state.code
+          when 'REQUESTED' then 5
+          when 'RETURNED' then 2
+          when 'CONFIRMED' then 3
+          when 'REJECTED' then 1
+          when 'DUE_FOR_REVIEW' then 2
+          else 0
+        end as criticality : Integer
+      };
 
   @readonly
   entity Requirements              as projection on db.Requirements;

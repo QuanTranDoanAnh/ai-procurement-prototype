@@ -5,6 +5,7 @@
 // rules, the questionnaires, the register and the date.
 import cds from "@sap/cds";
 import { check, coverage } from "./check.js";
+import { closeCompleted, markDueForReview } from "./register.js";
 
 const DB = "ws.procurement";
 
@@ -67,6 +68,7 @@ async function supplierData(supplierNumber, operatingCompany) {
     requirement: r.requirement_code,
     state: r.state_code,
     reviewDate: r.reviewDate ?? null,
+    requestedAt: r.requestedAt,
   }));
   return { questionnaires, requests };
 }
@@ -97,9 +99,14 @@ export async function run({ supplier, operatingCompany, productGroups, item = nu
   });
 }
 
-/** The rows of ScopeRequirements for the result of one scope (D-043). */
-export function requirementRows(ID, result) {
+/**
+ * The rows of ScopeRequirements for the result of one scope (D-043). `context` gives the supplier,
+ * the operating company and the latest request per product group and requirement.
+ */
+export function requirementRows(ID, result, context = {}) {
   const lookup = result.lookup;
+  const latest = context.latest ?? new Map();
+  const common = { supplierNumber: context.supplier ?? null, operatingCompany_code: context.operatingCompany ?? null };
   const rows = [];
   let order = 0;
   for (const g of result.groups) {
@@ -124,6 +131,8 @@ export function requirementRows(ID, result) {
         state_code: r.state,
         criticality: r.criticality,
         request_requestNumber: r.request?.requestNumber ?? null,
+        lastRequest_requestNumber: latest.get(`${g.productGroup}/${r.requirement}`) ?? null,
+        ...common,
         nextActions: actions.join(","),
         slpActionHidden: lookup || !actions.some((a) => a === "SEND_QUESTIONNAIRE" || a === "OPEN_IN_SLP"),
       });
@@ -142,6 +151,7 @@ export function requirementRows(ID, result) {
         function_code: r.function,
         conditionType_code: r.conditionType,
         conditionValue: r.conditionValue,
+        ...common,
         nextActions: "",
         slpActionHidden: true,
       });
@@ -164,6 +174,8 @@ export async function determineScope(ID, { now = new Date(), base = null } = {})
   const scope = await SELECT.one.from(`${DB}.SupplierScopes`).where({ ID });
   if (!scope) return null;
   const groups = await SELECT.from(`${DB}.ScopeProductGroups`).where({ scope_ID: ID });
+  const supplier = scope.supplier_supplierNumber;
+  if (supplier) await markDueForReview(supplier, scope.operatingCompany_code, localDate(now));
   const result = await run({
     supplier: scope.supplier_supplierNumber,
     operatingCompany: scope.operatingCompany_code,
@@ -171,8 +183,9 @@ export async function determineScope(ID, { now = new Date(), base = null } = {})
     now,
     base,
   });
-  const lookup = !scope.supplier_supplierNumber;
+  const lookup = !supplier;
   result.lookup = lookup;
+  if (!lookup) await closeCompleted(supplier, scope.operatingCompany_code, result, now);
   const before = new Map(groups.map((g) => [g.productGroup_code, g.status_code]));
   const changed = result.groups.some((g) => before.get(g.productGroup) != null && before.get(g.productGroup) !== g.status);
   for (const g of result.groups) {
@@ -181,7 +194,15 @@ export async function determineScope(ID, { now = new Date(), base = null } = {})
       .where({ scope_ID: ID, productGroup_code: g.productGroup });
   }
   await DELETE.from(`${DB}.ScopeRequirements`).where({ scope_ID: ID });
-  const rows = requirementRows(ID, result);
+  const latest = new Map();
+  if (!lookup) {
+    const requests = await SELECT.from(`${DB}.ExceptionRequests`)
+      .columns("requestNumber", "productGroup_code", "requirement_code", "requestedAt")
+      .where({ supplier_supplierNumber: supplier, operatingCompany_code: scope.operatingCompany_code })
+      .orderBy("requestedAt");
+    for (const r of requests) latest.set(`${r.productGroup_code}/${r.requirement_code}`, r.requestNumber);
+  }
+  const rows = requirementRows(ID, result, { supplier, operatingCompany: scope.operatingCompany_code, latest });
   if (rows.length) await INSERT.into(`${DB}.ScopeRequirements`).entries(rows);
   const c = coverage(result.groups);
   await UPDATE(`${DB}.SupplierScopes`)

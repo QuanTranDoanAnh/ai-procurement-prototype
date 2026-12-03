@@ -71,7 +71,9 @@
     {
       "id": "S8",
       "title": "Exception request and decision",
-      "state": "not_started"
+      "state": "in_progress",
+      "started": "2026-12-03T01:58:16.726Z",
+      "branch": "feature/20261203_01_s8-exception-request-decision"
     },
     {
       "id": "S9",

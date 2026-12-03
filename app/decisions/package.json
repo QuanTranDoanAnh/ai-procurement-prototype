@@ -1,0 +1,6 @@
+{
+  "name": "decisions",
+  "version": "0.0.1",
+  "description": "SAP Fiori elements app Notifications (simulated): the cards of the signed-in user and the decision screen of an exception request. Built and served by the root project (srv/ui5-serving.js).",
+  "private": true
+}

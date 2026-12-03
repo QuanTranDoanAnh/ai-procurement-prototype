@@ -387,6 +387,7 @@ annotate service.ScopeRequirements with {
   ruleScopeText         @title: '{i18n>RuleScope}'  @Core.Computed;
   conditionText         @title: '{i18n>Condition}'  @Core.Computed;
   nextStepText          @title: '{i18n>NextStep}'  @Core.Computed;
+  requestText           @title: '{i18n>RequestOutcome}'  @Core.Computed;
   slpLinkText           @title: '{i18n>SlpLinkLabel}'  @Core.Computed;
   explanationText       @title: '{i18n>Explanation}'  @Core.Computed;
   explanationSourceText @title: '{i18n>ExplanationSource}'  @Core.Computed;
@@ -411,7 +412,8 @@ annotate service.ScopeRequirements with @(
     nextStepText,
     slpLinkText,
     explanationText,
-    explanationSourceText
+    explanationSourceText,
+    requestText
   ],
   Capabilities.FilterRestrictions.NonFilterableProperties: [
     sourceText,
@@ -421,7 +423,8 @@ annotate service.ScopeRequirements with @(
     nextStepText,
     slpLinkText,
     explanationText,
-    explanationSourceText
+    explanationSourceText,
+    requestText
   ],
   UI.HeaderInfo                                          : {
     TypeName      : '{i18n>Requirement}',
@@ -556,25 +559,30 @@ annotate service.ScopeRequirements with @(
       Label: '{i18n>InSlp}'
     }
   ]},
-  // The next step, fixed by the state (architecture 3.4): a rule result, no AI notice
-  // The link to SAP Ariba SLP only where a next step leads there (S7-07): a link in the form, not
-  // an emphasized action; it stays visible in the narrow third column (DEF-002)
-  UI.FieldGroup #NextStep                                : {Data: [
-    {Value: nextStepText},
+  // The latest exception request and what it means for the requirement (journey C, step 5).
+  // A returned request offers its requester the answer and the withdrawal, with equal weight
+  UI.FieldGroup #Request                                 : {Data: [
     {
-      $Type         : 'UI.DataFieldWithIntentBasedNavigation',
-      Value         : slpLinkText,
-      SemanticObject: 'SlpSupplier',
-      Action        : 'display',
-      Mapping       : [{
-        LocalProperty         : supplierNumber,
-        SemanticObjectProperty: 'supplierNumber'
-      }],
-      ![@UI.Hidden] : slpActionHidden
+      Value: requestText,
+      Label: '{i18n>RequestOutcome}'
     },
     {
-      Value        : request_requestNumber,
-      ![@UI.Hidden]: (request.requestNumber is null)
+      Value                    : lastRequest.state_code,
+      Criticality              : lastRequest.criticality,
+      CriticalityRepresentation: #WithIcon,
+      Label                    : '{i18n>RequestState}'
+    },
+    {
+      $Type        : 'UI.DataFieldForAction',
+      Action       : 'ReadinessService.answerQuestion',
+      Label        : '{i18n>AnswerQuestion}',
+      ![@UI.Hidden]: (lastRequest.state.code != 'RETURNED')
+    },
+    {
+      $Type        : 'UI.DataFieldForAction',
+      Action       : 'ReadinessService.withdrawRequest',
+      Label        : '{i18n>WithdrawRequest}',
+      ![@UI.Hidden]: (lastRequest.state.code != 'RETURNED')
     }
   ]},
   UI.Facets                                              : [
@@ -593,13 +601,127 @@ annotate service.ScopeRequirements with @(
     },
     {
       $Type        : 'UI.ReferenceFacet',
-      ID           : 'NextStep',
-      Label        : '{i18n>NextStep}',
-      Target       : '@UI.FieldGroup#NextStep',
+      ID           : 'ExceptionRequest',
+      Label        : '{i18n>ExceptionRequest}',
+      Target       : '@UI.FieldGroup#Request',
+      ![@UI.Hidden]: (lastRequest.requestNumber is null)
+    },
+    {
+      $Type        : 'UI.ReferenceFacet',
+      ID           : 'ExceptionRequests',
+      Label        : '{i18n>ExceptionRequests}',
+      Target       : 'requests/@UI.PresentationVariant#Requests',
       ![@UI.Hidden]: isLookup
     }
   ]
 );
+
+annotate service.ScopeRequirements actions {
+  answerQuestion  @(Common.SideEffects: {
+    TargetProperties: [
+      'in/requestText',
+      'in/state_code',
+      'in/criticality'
+    ],
+    TargetEntities  : [
+      in.lastRequest,
+      in.requests
+    ]
+  })(answer @UI.MultiLineText);
+  withdrawRequest @(Common.SideEffects: {
+    TargetProperties: [
+      'in/requestText',
+      'in/state_code',
+      'in/criticality'
+    ],
+    TargetEntities  : [
+      in.lastRequest,
+      in.requests
+    ]
+  });
+};
+
+// The requests of a requirement, newest first: the history of its exceptions (S8)
+annotate service.ExceptionRequests with {
+  requestNumber @title: '{i18n>ExceptionRequest}';
+  state         @title: '{i18n>RequestState}'  @Common: {
+    Text           : state.name,
+    TextArrangement: #TextOnly
+  };
+  function      @title: '{i18n>Function}'  @Common: {
+    Text           : function.name,
+    TextArrangement: #TextOnly
+  };
+  requestedBy   @title: '{i18n>RequestedBy}';
+  requestedAt   @title: '{i18n>RequestedAt}';
+  decidedBy     @title: '{i18n>DecidedBy}';
+  decidedAt     @title: '{i18n>DecidedAt}';
+  reason        @title: '{i18n>Reason}';
+  reviewDate    @title: '{i18n>ReviewDate}';
+  question      @title: '{i18n>Question}';
+  answer        @title: '{i18n>Answer}';
+  criticality   @UI.Hidden;
+};
+
+annotate service.ExceptionRequests with @(
+  UI.LineItem #Requests: [
+    {
+      Value                : requestNumber,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '7rem'}
+    },
+    {
+      Value                    : state_code,
+      Criticality              : criticality,
+      CriticalityRepresentation: #WithIcon,
+      ![@UI.Importance]        : #High,
+      ![@HTML5.CssDefaults]    : {width: '9rem'}
+    },
+    {
+      Value            : requestedBy,
+      ![@UI.Importance]: #High
+    },
+    {
+      Value            : requestedAt,
+      ![@UI.Importance]: #Medium
+    },
+    {
+      Value            : decidedBy,
+      ![@UI.Importance]: #High
+    },
+    {
+      Value            : decidedAt,
+      ![@UI.Importance]: #Medium
+    },
+    {
+      Value            : reason,
+      ![@UI.Importance]: #Medium
+    },
+    {
+      Value            : reviewDate,
+      ![@UI.Importance]: #Medium
+    },
+    {
+      Value            : question,
+      ![@UI.Importance]: #Low
+    },
+    {
+      Value            : answer,
+      ![@UI.Importance]: #Low
+    }
+  ],
+  UI.PresentationVariant #Requests: {
+    SortOrder     : [{
+      Property  : requestedAt,
+      Descending: true
+    }],
+    Visualizations: ['@UI.LineItem#Requests']
+  }
+);
+
+annotate service.ExceptionRequestStates with {
+  code @title: '{i18n>RequestState}'  @Common.Text: name  @Common.TextArrangement: #TextOnly;
+};
 
 annotate service.Functions with {
   code @title: '{i18n>Function}'  @Common.Text: name  @Common.TextArrangement: #TextOnly;

@@ -409,3 +409,14 @@ export const explanations = [
     "Registerblatt OT, Zeile 57, verlangt für Montageleistungen vor Ort den Fragebogen zum OT-Zugang. Er wurde nicht an diesen Lieferanten gesendet; eine Anfrage auf Ausnahme liegt bei der OT-Funktion.",
   ],
 ];
+
+// DATA-SPEC 3.4: prepared justifications, stand-ins for a model's draft of an exception request.
+// A draft says only what a purchaser would write; it does not assess the supplier or recommend a
+// decision. [supplier, product group, requirement, English, German]
+export const preparedJustifications = [
+  [
+    "100482", "INSTALL", "OTACC",
+    "Nordwind Metall GmbH installs mechanical replacement parts on our sites. The supplier has no access to control systems or networks, and its staff always works accompanied by our site team.",
+    "Nordwind Metall GmbH montiert an unseren Standorten mechanische Ersatzteile. Der Lieferant hat keinen Zugang zu Steuerungssystemen oder Netzwerken, und seine Mitarbeiter arbeiten immer in Begleitung unseres Standortteams.",
+  ],
+];

@@ -1,0 +1,48 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core"
+	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+	<!-- Action confirmation in a dialog (UI-CNV-03, UI-CNV-04; floorplan mapping, section 8): the action,
+	     the recipient, the object, the acting person, the exact content and its effect, the note that
+	     nothing has been sent; Confirm, Edit, Cancel. The handler that executes the action lives in a
+	     file named ...ActionConfirmation... (UI-CNV-05). While the request is prepared, the dialog is
+	     busy (PF-25). -->
+	<Dialog id="actionConfirmation" contentWidth="36rem" busy="{msg>/busy}" busyIndicatorDelay="0"
+		afterClose=".onAfterClose">
+		<customHeader>
+			<Bar>
+				<contentMiddle>
+					<Title id="actionName" text="{msg>/action/name}" level="H1" />
+				</contentMiddle>
+			</Bar>
+		</customHeader>
+		<content>
+			<VBox class="sapUiSmallMargin">
+				<Label text="{reuse>labelRecipient}" labelFor="actionSystem" />
+				<Text id="actionSystem" text="{msg>/action/system}" class="sapUiSmallMarginBottom" />
+				<Label text="{reuse>labelObject}" labelFor="actionObject" />
+				<Text id="actionObject" text="{msg>/action/object}" class="sapUiSmallMarginBottom" />
+				<Label text="{reuse>labelActor}" labelFor="actionActor" />
+				<Text id="actionActor" text="{msg>/action/actor}" class="sapUiSmallMarginBottom" />
+				<VBox id="actionChange" class="sapUiSmallMarginBottom">
+					<Label text="{reuse>labelContent}" labelFor="actionContent" required="true" />
+					<!-- The text as it will be sent; a text area while the user edits it, and at once when
+					     no draft was prepared -->
+					<Text id="actionText" text="{msg>/action/content}" visible="{= !${msg>/action/editing} }" app:aiGenerated="true" />
+					<TextArea id="actionContent" value="{msg>/action/content}" valueLiveUpdate="true" visible="{msg>/action/editing}"
+						growing="true" rows="4" width="100%" app:aiGenerated="true" />
+					<VBox visible="{msg>/action/aiGenerated}">
+						<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
+					</VBox>
+				</VBox>
+				<Label text="{reuse>labelEffect}" labelFor="actionEffect" />
+				<Text id="actionEffect" text="{msg>/action/effect}" class="sapUiSmallMarginBottom" />
+				<MessageStrip text="{reuse>nothingSent}" type="Information" showIcon="true" />
+			</VBox>
+		</content>
+		<buttons>
+			<Button id="actionConfirm" text="{reuse>buttonConfirm}" type="Emphasized" press=".onConfirm"
+				enabled="{= !${msg>/busy} &amp;&amp; !!${msg>/action/content} &amp;&amp; ${msg>/action/content}.trim().length > 0 }" />
+			<Button id="actionEdit" text="{reuse>buttonEdit}" press=".onEdit" enabled="{= !${msg>/busy} &amp;&amp; !${msg>/action/editing} }" />
+			<Button id="actionCancel" text="{reuse>buttonCancel}" press=".onCancel" />
+		</buttons>
+	</Dialog>
+</core:FragmentDefinition>

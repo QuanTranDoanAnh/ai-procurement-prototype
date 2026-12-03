@@ -238,6 +238,15 @@
                         "anchor": "Slp"
                       },
                       "visible": "{= !!%{explanationText} }"
+                    },
+                    "NextStep": {
+                      "template": "ws.readiness.ext.fragment.NextStep",
+                      "title": "{i18n>nextStepTitle}",
+                      "position": {
+                        "placement": "After",
+                        "anchor": "Explanation"
+                      },
+                      "visible": "{= !%{isLookup} }"
                     }
                   }
                 }

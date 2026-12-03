@@ -1,20 +1,11 @@
 import cds from "@sap/cds";
+import { country, day, names, slpStateText, sourceText, text, time } from "./texts.js";
 import { State } from "./readiness/check.js";
+import { REQUESTABLE, addressees, directoryEntry, historyEntry, nextRequestNumber, openRequest, personOf, setCards } from "./readiness/register.js";
 import { checkItem, determineItem, determineScope, determineScopes, ruleBase, run } from "./readiness/store.js";
 
 const DB = "ws.procurement";
-const { SELECT, INSERT, UPDATE } = cds.ql;
-// Without a language in the request, the default texts (English) are used
-const text = (key, locale, args) => cds.i18n.messages.at(key, locale ?? "", args);
-
-/** Names of the codes `codes` of a code list (or of Requirements) in the language `locale`. */
-async function names(entity, codes, locale) {
-  const wanted = [...new Set(codes.filter(Boolean))];
-  if (!wanted.length) return new Map();
-  const base = await SELECT.from(`${DB}.${entity}`).columns("code", "name").where({ code: { in: wanted } });
-  const local = locale ? await SELECT.from(`${DB}.${entity}.texts`).columns("code", "name").where({ code: { in: wanted }, locale }) : [];
-  return new Map(wanted.map((c) => [c, local.find((t) => t.code === c)?.name ?? base.find((b) => b.code === c)?.name ?? c]));
-}
+const { SELECT, INSERT, UPDATE, DELETE } = cds.ql;
 
 /** "EUR 50,000" in the language of the request. */
 function money(value, locale) {
@@ -74,42 +65,6 @@ async function reasonText(result, locale) {
   return text("NOT_CHECKED_NO_RULE", locale, [group, result.ruleVersion]);
 }
 
-/** A date (YYYY-MM-DD) in the medium format of the language of the request. */
-function day(value, locale) {
-  if (!value) return "";
-  return new Intl.DateTimeFormat(locale || "en", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
-}
-
-/** A country code in the language of the request ("Germany", "Deutschland"). */
-function country(code, locale) {
-  return code ? new Intl.DisplayNames([locale || "en"], { type: "region" }).of(code) : "";
-}
-
-/** "HSE tab, row 214" */
-async function sourceText(tab, row, locale) {
-  const tabName = (await names("WorkbookTabs", [tab], locale)).get(tab);
-  return text("SOURCE", locale, [tabName, row]);
-}
-
-/** What SAP Ariba SLP holds for a requirement, in words (architecture 3.2). */
-function slpStateText(row, locale) {
-  if (row.isLookup) return text("SLP_NONE", locale);
-  switch (row.questionnaireState_code) {
-    case "SENT":
-      return text("SLP_SENT", locale, [day(row.stateSince, locale)]);
-    case "IN_APPROVAL":
-      return text("SLP_IN_APPROVAL", locale, [day(row.stateSince, locale)]);
-    case "REGISTERED":
-      return text("SLP_REGISTERED", locale, [day(row.stateSince, locale)]);
-    case "APPROVED":
-      return row.state_code === "EXPIRED"
-        ? text("SLP_EXPIRED", locale, [day(row.validTo, locale)])
-        : text("SLP_APPROVED", locale, [day(row.validTo, locale)]);
-    default:
-      return text("SLP_NOT_SENT", locale);
-  }
-}
-
 /** The condition of a rule in words. */
 function conditionText(type, value, locale) {
   switch (type) {
@@ -125,8 +80,9 @@ function conditionText(type, value, locale) {
 }
 
 /** The next step, fixed by the state (architecture 3.4). Not AI content. */
-function nextStepText(actions, locale) {
+function nextStepText(actions, locale, state = null) {
   const list = String(actions ?? "").split(",").filter(Boolean);
+  if (state === "EXCEPTION_PENDING" && !list.length) return text("NEXT_PENDING", locale);
   if (list.includes("SEND_QUESTIONNAIRE")) return text("NEXT_SEND", locale);
   if (list.includes("WAIT")) return text("NEXT_WAIT", locale);
   if (list.includes("OPEN_IN_SLP")) return text("NEXT_EXPIRED", locale);
@@ -195,7 +151,34 @@ const REQUIREMENT_TEXTS = [
   "slpLinkText",
   "explanationText",
   "explanationSourceText",
+  "requestText",
 ];
+
+/** The latest request of a requirement and what it means, in words (journey C, step 5) */
+async function requestText(row, locale) {
+  if (!row.lastRequest_requestNumber) return null;
+  const r = await SELECT.one.from(`${DB}.ExceptionRequests`).where({ requestNumber: row.lastRequest_requestNumber });
+  if (!r) return null;
+  const fn = (await names("Functions", [r.function_code], locale)).get(r.function_code);
+  switch (r.state_code) {
+    case "REQUESTED":
+      return text("REQUEST_PENDING", locale, [r.requestNumber, r.requestedBy, time(r.requestedAt, locale), fn]);
+    case "RETURNED":
+      return text("REQUEST_RETURNED", locale, [r.requestNumber, r.decidedBy, fn, r.question]);
+    case "CONFIRMED":
+      return text("REQUEST_CONFIRMED", locale, [r.requestNumber, fn, r.decidedBy, day(r.decidedAt?.slice(0, 10), locale), r.reason, day(r.reviewDate, locale)]);
+    case "REJECTED":
+      return text("REQUEST_REJECTED", locale, [r.requestNumber, fn, r.decidedBy, day(r.decidedAt?.slice(0, 10), locale), r.reason]);
+    case "DUE_FOR_REVIEW":
+      return text("REQUEST_DUE", locale, [r.requestNumber, fn, day(r.reviewDate, locale)]);
+    case "WITHDRAWN":
+      return text("REQUEST_WITHDRAWN", locale, [r.requestNumber]);
+    case "CLOSED":
+      return text("REQUEST_CLOSED", locale, [r.requestNumber]);
+    default:
+      return text("REQUEST_SUPERSEDED", locale, [r.requestNumber]);
+  }
+}
 
 /**
  * Source, state in SAP Ariba SLP, rule and next step in words; the explanation only if one was
@@ -213,10 +196,11 @@ async function requirementTexts(r, locale) {
   r.slpStateText = row.conditional ? null : slpStateText(row, locale);
   r.ruleScopeText = await ruleScopeText(row, locale);
   r.conditionText = conditionText(row.conditionType_code, row.conditionValue, locale);
-  r.nextStepText = row.conditional || row.isLookup ? null : nextStepText(row.nextActions, locale);
+  r.nextStepText = row.conditional || row.isLookup ? null : nextStepText(row.nextActions, locale, row.state_code);
   r.slpLinkText = row.slpActionHidden ? null : text("SLP_LINK", locale);
   r.explanationText = await explanation(row, locale);
   r.explanationSourceText = r.explanationText ? text("EXPLANATION_SOURCE", locale, [source, row.ruleVersion]) : null;
+  r.requestText = await requestText(row, locale);
   return r;
 }
 
@@ -396,6 +380,188 @@ export default class ReadinessService extends cds.ApplicationService {
       await INSERT.into(`${DB}.ScopeProductGroups`).entries(groups.map((g) => ({ scope_ID: ID, productGroup_code: g })));
       await determineScope(ID, { now });
       return SELECT.one.from(SupplierScopes).where({ ID });
+    });
+
+    // ---- Exception register (architecture 4.2) ----------------------------------------------
+
+    /** The stored requirement row addressed by a bound action */
+    const requirementOf = async (req) => {
+      const first = req.params?.[0] ?? {};
+      const last = req.params?.at(-1) ?? {};
+      const key = {
+        scope_ID: last.scope_ID ?? first.ID ?? first,
+        productGroup_code: last.productGroup_code,
+        requirement_code: last.requirement_code,
+      };
+      const scope = await SELECT.one.from(`${DB}.SupplierScopes`).where({ ID: key.scope_ID });
+      if (scope) await determineScope(scope.ID);
+      const row = await SELECT.one.from(`${DB}.ScopeRequirements`).where(key);
+      return { key, scope, row };
+    };
+
+    /** Refuses a request for this requirement unless one can be created (architecture 4.2) */
+    const requestable = async (req, scope, row) => {
+      const locale = req.locale;
+      if (!scope?.supplier_supplierNumber || !row || row.conditional || row.isLookup) return req.reject(400, text("REQUEST_NO_SUPPLIER", locale));
+      const combination = {
+        supplier: scope.supplier_supplierNumber,
+        productGroup: row.productGroup_code,
+        operatingCompany: scope.operatingCompany_code,
+        requirement: row.requirement_code,
+      };
+      const open = await openRequest(combination);
+      if (open) return req.reject(409, text("REQUEST_ALREADY_OPEN", locale, [open.requestNumber, open.requestedBy, time(open.requestedAt, locale)]));
+      if (!REQUESTABLE.includes(row.state_code)) {
+        const state = (await names("RequirementStates", [row.state_code], locale)).get(row.state_code);
+        return req.reject(409, text("REQUEST_COVERED", locale, [state]));
+      }
+      const entry = await directoryEntry(row.function_code, scope.operatingCompany_code);
+      if (!addressees(entry).length) {
+        const fn = (await names("Functions", [row.function_code], locale)).get(row.function_code);
+        const opco = (await names("OperatingCompanies", [scope.operatingCompany_code], locale)).get(scope.operatingCompany_code);
+        return req.reject(409, text("REQUEST_NO_DIRECTORY", locale, [fn, opco]));
+      }
+      return { combination, entry };
+    };
+
+    // Prepare: what the action confirmation shows. Creates no request. The drafted justification
+    // is a prepared text, returned after a wait so that the working state is visible (PF-25)
+    this.on("prepareExceptionRequest", ScopeRequirements, async (req) => {
+      if (!req.user.is("Purchaser")) return req.reject(403, text("REQUEST_ONLY_PURCHASER", req.locale));
+      const { scope, row } = await requirementOf(req);
+      const ok = await requestable(req, scope, row);
+      if (!ok?.combination) return;
+      const locale = req.locale;
+      const prepared = await SELECT.one.from(`${DB}.PreparedTexts`).where({
+        kind: "justification",
+        supplier_supplierNumber: scope.supplier_supplierNumber,
+        productGroup_code: row.productGroup_code,
+        requirement_code: row.requirement_code,
+      });
+      const local = prepared && locale ? await SELECT.one.from(`${DB}.PreparedTexts.texts`).where({ ID: prepared.ID, locale }) : null;
+      const draft = prepared ? (local?.text ?? prepared.text) : "";
+      await new Promise((resolve) => setTimeout(resolve, 800));
+
+      const ID = cds.utils.uuid();
+      await INSERT.into(`${DB}.PreparedActions`).entries({
+        ID,
+        preparedBy: req.user.id,
+        preparedAt: new Date().toISOString(),
+        scope_ID: scope.ID,
+        supplier_supplierNumber: scope.supplier_supplierNumber,
+        productGroup_code: row.productGroup_code,
+        operatingCompany_code: scope.operatingCompany_code,
+        requirement_code: row.requirement_code,
+        function_code: row.function_code,
+        draft,
+        aiGenerated: !!prepared,
+      });
+      const fn = (await names("Functions", [row.function_code], locale)).get(row.function_code);
+      const opco = (await names("OperatingCompanies", [scope.operatingCompany_code], locale)).get(scope.operatingCompany_code);
+      const supplier = await SELECT.one.from(`${DB}.Suppliers`).columns("name").where({ supplierNumber: scope.supplier_supplierNumber });
+      const group = (await names("ProductGroups", [row.productGroup_code], locale)).get(row.productGroup_code);
+      const requirement = (await names("Requirements", [row.requirement_code], locale)).get(row.requirement_code);
+      return {
+        id: ID,
+        name: text("REQUEST_ACTION", locale),
+        system: text("REQUEST_RECIPIENT", locale, [fn, opco, addressees(ok.entry).map((a) => a.name).join(", ")]),
+        object: text("REQUEST_OBJECT", locale, [supplier?.name, group, requirement, await sourceText(row.tab_code, row.workbookRow, locale)]),
+        actor: personOf(req.user),
+        content: draft,
+        aiGenerated: !!prepared,
+        effect: text("REQUEST_EFFECT", locale, [fn]),
+      };
+    });
+
+    // Confirm: the only operation that creates a request, called by the user who prepared it, with
+    // the justification as it is at Confirm (architecture 4.2, UI-CNV-05)
+    this.on("confirmAction", async (req) => {
+      const locale = req.locale;
+      const action = req.data.action && (await SELECT.one.from(`${DB}.PreparedActions`).where({ ID: req.data.action }));
+      if (!action) return req.reject(404, text("REQUEST_NOT_PREPARED", locale));
+      if (action.preparedBy !== req.user.id) return req.reject(403, text("REQUEST_OTHER_USER", locale));
+      const justification = String(req.data.justification ?? "").trim();
+      if (!justification) return req.reject(400, text("REQUEST_NO_JUSTIFICATION", locale), "justification");
+      const key = { scope_ID: action.scope_ID, productGroup_code: action.productGroup_code, requirement_code: action.requirement_code };
+      await determineScope(action.scope_ID);
+      const scope = await SELECT.one.from(`${DB}.SupplierScopes`).where({ ID: action.scope_ID });
+      const row = await SELECT.one.from(`${DB}.ScopeRequirements`).where(key);
+      const ok = await requestable(req, scope, row);
+      if (!ok?.combination) return;
+
+      const now = new Date().toISOString();
+      const requestNumber = await nextRequestNumber();
+      await INSERT.into(`${DB}.ExceptionRequests`).entries({
+        requestNumber,
+        supplier_supplierNumber: scope.supplier_supplierNumber,
+        productGroup_code: row.productGroup_code,
+        operatingCompany_code: scope.operatingCompany_code,
+        requirement_code: row.requirement_code,
+        function_code: row.function_code,
+        requestedBy: personOf(req.user),
+        requestedByUser: req.user.id,
+        requestedAt: now,
+        justification,
+        state_code: "REQUESTED",
+        ruleVersion: row.ruleVersion,
+      });
+      // One card per addressee of the directory; the requester cannot choose (architecture 4.2)
+      await INSERT.into(`${DB}.DecisionCards`).entries(
+        addressees(ok.entry).map((a) => ({
+          request_requestNumber: requestNumber,
+          recipient: a.name,
+          recipientUser: a.user,
+          sentAt: now,
+          delivered: true,
+          state_code: "OPEN",
+        })),
+      );
+      await INSERT.into(`${DB}.HistoryEntries`).entries(historyEntry(requestNumber, now, personOf(req.user), "REQUESTED"));
+      await DELETE.from(`${DB}.PreparedActions`).where({ ID: action.ID });
+      await determineScope(action.scope_ID);
+      return requestNumber;
+    });
+
+    // Cancel discards the preparation; nothing was created or sent
+    this.on("cancelAction", async (req) => {
+      const action = req.data.action && (await SELECT.one.from(`${DB}.PreparedActions`).where({ ID: req.data.action }));
+      if (!action) return;
+      if (action.preparedBy !== req.user.id) return req.reject(403, text("REQUEST_OTHER_USER", req.locale));
+      await DELETE.from(`${DB}.PreparedActions`).where({ ID: action.ID });
+    });
+
+    /** The returned request of the requirement, for its requester only */
+    const returnedRequest = async (req) => {
+      const { scope, row } = await requirementOf(req);
+      const r = row?.lastRequest_requestNumber && (await SELECT.one.from(`${DB}.ExceptionRequests`).where({ requestNumber: row.lastRequest_requestNumber }));
+      if (!r || r.state_code !== "RETURNED") return req.reject(409, text("REQUEST_NOT_RETURNED", req.locale));
+      if (r.requestedByUser !== req.user.id) return req.reject(403, text("REQUEST_ONLY_REQUESTER", req.locale, [r.requestedBy]));
+      return { scope, row, request: r };
+    };
+
+    // Returned (architecture 4.2): the requester answers and sends the request again, or withdraws it
+    this.on("answerQuestion", ScopeRequirements, async (req) => {
+      const found = await returnedRequest(req);
+      if (!found?.request) return;
+      const answer = String(req.data.answer ?? "").trim();
+      if (!answer) return req.reject(400, text("REQUEST_NO_ANSWER", req.locale), "answer");
+      const now = new Date().toISOString();
+      await UPDATE(`${DB}.ExceptionRequests`).set({ answer, state_code: "REQUESTED", decidedBy: null, decidedAt: null }).where({ requestNumber: found.request.requestNumber });
+      await setCards(found.request.requestNumber, "OPEN");
+      await INSERT.into(`${DB}.HistoryEntries`).entries(historyEntry(found.request.requestNumber, now, personOf(req.user), "ANSWERED", answer));
+      await determineScope(found.scope.ID);
+      return SELECT.one.from(ScopeRequirements).where({ scope_ID: found.row.scope_ID, productGroup_code: found.row.productGroup_code, requirement_code: found.row.requirement_code });
+    });
+
+    this.on("withdrawRequest", ScopeRequirements, async (req) => {
+      const found = await returnedRequest(req);
+      if (!found?.request) return;
+      const now = new Date().toISOString();
+      await UPDATE(`${DB}.ExceptionRequests`).set({ state_code: "WITHDRAWN" }).where({ requestNumber: found.request.requestNumber });
+      await setCards(found.request.requestNumber, "DECIDED");
+      await INSERT.into(`${DB}.HistoryEntries`).entries(historyEntry(found.request.requestNumber, now, personOf(req.user), "WITHDRAWN"));
+      await determineScope(found.scope.ID);
+      return SELECT.one.from(ScopeRequirements).where({ scope_ID: found.row.scope_ID, productGroup_code: found.row.productGroup_code, requirement_code: found.row.requirement_code });
     });
 
     // Warning and reason of a requisition item, from a check of its current data

@@ -1,0 +1,12 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core"
+	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+	<!-- The requester's justification as a quotation (UI-AI-07, D-047): text the person deciding did
+	     not write, shown as plain text in quotation marks, with the requester; the time is in the
+	     section Request. Never HTML. -->
+	<VBox id="justification" class="sapUiSmallMargin">
+		<Label text="{i18n>writtenBy}" labelFor="justificationBy" />
+		<Text id="justificationBy" text="{requestedBy}" />
+		<Text id="justificationText" class="sapUiSmallMarginTop" app:supplierContent="true"
+			text="{= ${justification} ? ${i18n>quoteOpen} + ${justification} + ${i18n>quoteClose} : '' }" />
+	</VBox>
+</core:FragmentDefinition>

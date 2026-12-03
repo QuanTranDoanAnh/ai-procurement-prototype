@@ -261,6 +261,16 @@ entity ScopeRequirements {
       state              : Association to RequirementStates;
       criticality        : Integer;
       request            : Association to ExceptionRequests;
+      /** The latest request for this supplier, product group, operating company and requirement, in any state */
+      lastRequest        : Association to ExceptionRequests;
+      supplierNumber     : String(6);
+      operatingCompany   : Association to OperatingCompanies;
+      /** Every request for this supplier, product group, operating company and requirement */
+      requests           : Association to many ExceptionRequests
+                             on  requests.supplier.supplierNumber = supplierNumber
+                             and requests.productGroup            = productGroup
+                             and requests.operatingCompany        = operatingCompany
+                             and requests.requirement             = requirement;
       /** The next actions of section 3.4, comma-separated codes */
       nextActions        : String(100);
       /** No next action leads to SAP Ariba SLP (S7-07) */
@@ -285,6 +295,8 @@ entity ExceptionRequests {
       requirement      : Association to Requirements;
       function         : Association to Functions;
       requestedBy      : String(80);
+      /** User ID of the requester (D-049), so that "not the requester" is checked on the user */
+      requestedByUser  : String(20);
       requestedAt      : Timestamp;
       justification    : String(1000);
       state            : Association to ExceptionRequestStates;
@@ -295,6 +307,30 @@ entity ExceptionRequests {
       reason           : String(500);
       reviewDate       : Date;
       ruleVersion      : String(7);
+      cards            : Composition of many DecisionCards
+                           on cards.request = $self;
+      history          : Association to many HistoryEntries
+                           on  history.objectKey  = requestNumber
+                           and history.objectType = 'ExceptionRequest';
+}
+
+/**
+ * An exception request that a user has prepared and not yet confirmed (D-049). It is not a request:
+ * only confirmAction by the user who prepared it creates one; cancelAction deletes it.
+ */
+entity PreparedActions {
+  key ID               : UUID;
+      preparedBy       : String(20);
+      preparedAt       : Timestamp;
+      scope            : Association to SupplierScopes;
+      supplier         : Association to Suppliers;
+      productGroup     : Association to ProductGroups;
+      operatingCompany : Association to OperatingCompanies;
+      requirement      : Association to Requirements;
+      function         : Association to Functions;
+      /** The drafted justification as prepared; the stored one is the text at Confirm */
+      draft            : String(2000);
+      aiGenerated      : Boolean;
 }
 
 /** Who decides for a function and an operating company */

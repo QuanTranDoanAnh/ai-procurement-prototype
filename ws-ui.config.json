@@ -30,6 +30,13 @@
       },
       "flexibleColumnLayout": true
     },
+    "ws.decisions": {
+      "feTemplates": {
+        "NotificationList": "sap.fe.templates.ListReport",
+        "ExceptionDecision": "sap.fe.templates.ObjectPage"
+      },
+      "flexibleColumnLayout": true
+    },
     "ws.requisitions": {
       "feTemplates": {
         "RequisitionList": "sap.fe.templates.ListReport",

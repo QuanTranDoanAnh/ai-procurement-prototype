@@ -1,0 +1,18 @@
+# SAPUI5 is built from this pinned framework version into gen/ui5 and served by the service
+# (decisions D-012 and D-021). Nothing is loaded from another host at run time; there is no
+# proxy and no CDN fallback.
+specVersion: "4.0"
+metadata:
+  name: ws.decisions
+type: application
+framework:
+  name: SAPUI5
+  version: "1.136.24"
+  libraries:
+    - name: sap.m
+    - name: sap.ui.core
+    - name: sap.f
+    - name: sap.fe.templates
+    - name: sap.ushell
+    - name: sap.insights
+    - name: themelib_sap_horizon
