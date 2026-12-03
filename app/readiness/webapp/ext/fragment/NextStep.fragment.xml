@@ -4,7 +4,7 @@
 	     AI notice. Where the person chooses between SAP Ariba SLP and an exception, both ways have equal
 	     weight and none is emphasized (PF-24, D-049). "Request Exception" opens the action confirmation with a drafted
 	     justification, so it is marked as an AI action (UI-AI-04): the AI icon, not emphasized. -->
-	<VBox id="nextStep" class="sapUiSmallMargin" core:require="{ handler: 'ws/readiness/ext/fragment/NextStep' }">
+	<VBox id="nextStep" class="sapUiSmallMarginTopBottom sapUiSmallMarginBegin" core:require="{ handler: 'ws/readiness/ext/fragment/NextStep' }">
 		<Text id="nextStepText" text="{nextStepText}" />
 		<HBox id="nextStepActions" wrap="Wrap" class="sapUiSmallMarginTop"
 			visible="{= !%{slpActionHidden} || (%{nextActions} || '').indexOf('REQUEST_EXCEPTION') >= 0 }">

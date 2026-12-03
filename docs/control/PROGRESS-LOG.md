@@ -330,3 +330,23 @@ Next:
 
 Gates: verify not run, verify:ui not run
 Open: none
+
+## 2026-12-03 S8 Exception request and decision: verified and handed over
+
+Done:
+- Exception register in the service (architecture 4.2): prepare, `confirmAction` and `cancelAction`, answer and withdraw, due for review, closing when a questionnaire becomes complete; decision service with confirm, reject, return (D-047 to D-049).
+- Requirement detail: section "Next Step" with two buttons, the action confirmation dialog, section "Exception Requests" with the latest request and all requests.
+- App `app/decisions` ("Notifications (simulated)"): card list and decision screen.
+- 32 tests in `test/exceptions.test.js`; five screens added to the UI check.
+- Visual review in three rounds; open points in handover section 6. DEF-002 got the result of S8.
+- With the owner's consent, removed the line `"async": true` that had appeared in `app/readiness/webapp/manifest.json` outside this session.
+- Handover report `docs/control/handovers/S8.md`.
+
+In progress:
+- Nothing.
+
+Next:
+- Review of S8 by the project owner: handover section 6 (open review points) and section 10.
+
+Gates: verify pass, verify:ui pass
+Open: DEF-002 (status for the project owner)

@@ -114,7 +114,8 @@ annotate service.ExceptionRequests with @(
     }],
     Visualizations: ['@UI.LineItem']
   },
-  // A card: the request in the fixed order, one link and no decision (UI-CNV-10)
+  // A card: the request in the fixed order, one link and no decision (UI-CNV-10). The function is
+  // a filter; the card names supplier, product group, operating company, requirement and requester (D1)
   UI.LineItem                                            : [
     {
       Value                : requirement_code,
@@ -129,12 +130,7 @@ annotate service.ExceptionRequests with @(
     {
       Value                : requestedAt,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '11.5rem'}
-    },
-    {
-      Value                : function_code,
-      ![@UI.Importance]    : #Medium,
-      ![@HTML5.CssDefaults]: {width: '5rem'}
+      ![@HTML5.CssDefaults]: {width: '10.5rem'}
     },
     {
       Value                : operatingCompany_code,
@@ -144,12 +140,12 @@ annotate service.ExceptionRequests with @(
     {
       Value                : supplierName,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '11rem'}
+      ![@HTML5.CssDefaults]: {width: '10rem'}
     },
     {
       Value                : productGroup_code,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '10rem'}
+      ![@HTML5.CssDefaults]: {width: '9rem'}
     },
     {
       $Type                : 'UI.DataFieldWithIntentBasedNavigation',
