@@ -161,7 +161,7 @@
                     "type": "ResponsiveTable"
                   }
                 },
-                "history/@com.sap.vocabularies.UI.v1.LineItem#History": {
+                "history/@com.sap.vocabularies.UI.v1.PresentationVariant#History": {
                   "tableSettings": {
                     "type": "ResponsiveTable"
                   }

@@ -271,7 +271,7 @@ annotate service.ExceptionRequests with @(
       $Type : 'UI.ReferenceFacet',
       ID    : 'History',
       Label : '{i18n>History}',
-      Target: 'history/@UI.LineItem#History'
+      Target: 'history/@UI.PresentationVariant#History'
     }
   ],
   // Earlier requests for this supplier and requirement
@@ -352,7 +352,13 @@ annotate service.HistoryEntries with {
   detail @title: '{i18n>Detail}';
 };
 
-annotate service.HistoryEntries with @(UI.LineItem #History: [
+annotate service.HistoryEntries with @(UI.PresentationVariant #History: {
+  SortOrder     : [{
+    Property  : time,
+    Descending: true
+  }],
+  Visualizations: ['@UI.LineItem#History']
+}, UI.LineItem #History: [
   {
     Value            : time,
     ![@UI.Importance]: #High

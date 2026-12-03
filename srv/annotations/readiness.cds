@@ -265,7 +265,7 @@ annotate service.SupplierScopes with @(
       $Type        : 'UI.ReferenceFacet',
       ID           : 'History',
       Label        : '{i18n>History}',
-      Target       : 'history/@UI.LineItem',
+      Target       : 'history/@UI.PresentationVariant',
       ![@UI.Hidden]: isLookup
     }
   ]

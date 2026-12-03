@@ -296,7 +296,7 @@ annotate service.PurchaseRequisitionItems with @(
       $Type : 'UI.ReferenceFacet',
       ID    : 'History',
       Label : '{i18n>History}',
-      Target: 'history/@UI.LineItem'
+      Target: 'history/@UI.PresentationVariant'
     }
   ],
   UI.FieldGroup #Item  : {Data: [
