@@ -684,9 +684,22 @@ export default class ReadinessService extends cds.ApplicationService {
       const p = req.params?.at(-1) ?? {};
       return { requisitionNumber: p.requisitionNumber ?? req.data.requisitionNumber, itemNumber: Number(p.itemNumber ?? req.data.itemNumber) };
     };
-    this.after("EDIT", Items, async (result) => {
-      if (result?.requisitionNumber) await determineItem(result, { draft: true });
+    // The draft that Edit and draftPrepare return is shown without a further read: it carries the
+    // warning and the other texts of the item, or the warning above the content would be emptied
+    // (S9 visual review)
+    const fillDraft = async (result, req) => {
+      if (!result?.requisitionNumber) return;
+      const draft = await SELECT.one.from(Items.drafts).where({ requisitionNumber: result.requisitionNumber, itemNumber: result.itemNumber });
+      if (!draft) return;
+      Object.assign(result, { status_code: draft.status_code, criticality: draft.criticality, checkedAt: draft.checkedAt, exceptionTarget: draft.exceptionTarget, readinessScope: draft.readinessScope });
+      await addItemTexts(result, req);
+    };
+    this.after("EDIT", Items, async (result, req) => {
+      if (!result?.requisitionNumber) return;
+      await determineItem(result, { draft: true });
+      await fillDraft(result, req);
     });
+    this.after("draftPrepare", Items.drafts, fillDraft);
     this.after("UPDATE", Items.drafts, async (_, req) => {
       const key = keyOf(req);
       if (key.requisitionNumber) await determineItem(key, { draft: true });

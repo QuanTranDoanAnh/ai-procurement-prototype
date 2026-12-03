@@ -181,7 +181,7 @@ annotate service.PurchaseRequisitionItems with @(
     {
       Value                : shortText,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '9.5rem'}
+      ![@HTML5.CssDefaults]: {width: '9rem'}
     },
     {
       Value                : supplier_supplierNumber,
@@ -209,7 +209,7 @@ annotate service.PurchaseRequisitionItems with @(
       Value                : supplier.qualificationStatus_code,
       Label                : '{i18n>ExistingStatusList}',
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '9rem'}
+      ![@HTML5.CssDefaults]: {width: '13.5rem'}
     }
   ],
   UI.FieldGroup #HeaderSupplier: {Data: [

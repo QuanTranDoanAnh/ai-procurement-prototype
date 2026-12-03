@@ -19,8 +19,23 @@ sap.ui.define([
           this.bindWarning(context);
         }
       },
+      // When the draft opens after Edit, SAP Fiori elements clears the messages of the page after
+      // binding it; the warning is shown again once the page is ready (S9 visual review)
+      onPageReady: function () {
+        this.showWarning();
+      },
       onExit: function () {
         this.releaseWarning();
+      }
+    },
+
+    showWarning: function () {
+      const extensionAPI = this.base.getExtensionAPI();
+      const text = this.warningBinding?.getValue();
+      if (text) {
+        extensionAPI.showMessages([new Message({ message: text, type: MessageType.Warning })]);
+      } else {
+        extensionAPI.hideMessage();
       }
     },
 
@@ -79,16 +94,9 @@ sap.ui.define([
         return;
       }
       const binding = context.getModel().bindProperty("warningText", context);
-      binding.attachChange(function () {
-        const text = binding.getValue();
-        if (text) {
-          extensionAPI.showMessages([new Message({ message: text, type: MessageType.Warning })]);
-        } else {
-          extensionAPI.hideMessage();
-        }
-      });
-      binding.initialize();
       this.warningBinding = binding;
+      binding.attachChange(this.showWarning.bind(this));
+      binding.initialize();
     }
   });
 });

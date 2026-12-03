@@ -248,12 +248,22 @@
           "wait": ".sapMMessageBox"
         },
         {
+          "press": "Escape"
+        },
+        {
           "pause": 1000
+        },
+        {
+          "click": "[id$='RequisitionPage--fe::FacetSection::Qualification-anchor']"
+        },
+        {
+          "pause": 1500
         }
       ],
       "expect": [
         ".sapUxAPObjectPageLayout",
-        ".sapMMessageBox"
+        ".sapUxAPObjectPageLayout .sapMMsgStripWarning",
+        "[id*='RequisitionPage'] textarea"
       ]
     },
     {
