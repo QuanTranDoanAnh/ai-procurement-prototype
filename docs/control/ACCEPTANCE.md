@@ -13,3 +13,4 @@ Written by `npm run accept -- <slice>` and `npm run reject -- <slice> "reason"`.
 | S6 | accepted | 2026-12-02 | c8c663a | - |
 | S7 | accepted | 2026-12-03 | d0434f6 | - |
 | S8 | accepted | 2026-12-03 | 33c9ea4 | - |
+| S9 | accepted | 2026-12-03 | 24a785d | - |

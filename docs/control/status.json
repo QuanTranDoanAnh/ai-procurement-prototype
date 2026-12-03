@@ -79,7 +79,7 @@
     {
       "id": "S9",
       "title": "Purchase requisition: second control",
-      "state": "ready_for_review",
+      "state": "accepted",
       "started": "2026-12-03T08:23:28.068Z",
       "branch": "feature/20261203_02_s9-requisition-second-control",
       "readyAt": "2026-12-03T18:51:47.136Z"
