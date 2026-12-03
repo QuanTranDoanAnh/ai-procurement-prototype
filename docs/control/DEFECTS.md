@@ -14,7 +14,7 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 | DEF-004 | Readiness table of the order: with four columns of high importance (requirement, state in SAP Ariba SLP, result, exception), SAP Fiori elements hides the columns Type and Function (medium importance) in the two-column view as well, although step A3 lists them; they are reachable through the "Show Details" toggle of the table | S2 | ui-reviewer | deferred | 2026-12-01 |
 | DEF-005 | Console messages "[FUTURE FATAL] PropertyInfo validation is disabled" for the filter bars and tables that SAP Fiori elements generates, on every screen (PF-C12, warning) | S6 | ui-reviewer | rejected | 2026-12-02 |
 | DEF-006 | The line `"async": true` is written into `sap.ui5.rootView` of `app/readiness/webapp/manifest.json` from outside the repository; the UI5 linter rejects it for manifest version 2 (`no-removed-manifest-property`) and `npm run verify` fails | S8 | Claude Code | open | 2026-12-03 |
-| DEF-007 | UI check screen `requisition-justification` (S9-12) fails on the tablet viewport: the desktop run of the same screen leaves the draft of 10004512 open (the state the screen shows), so on the tablet run the steps that open and save the draft do not find their buttons | S9 | Claude Code | open | 2026-12-03 |
+| DEF-007 | UI check screen `requisition-justification` (S9-12) fails on the tablet viewport: the desktop run of the same screen leaves the draft of 10004512 open (the state the screen shows), so on the tablet run the steps that open and save the draft do not find their buttons | S9 | Claude Code | fixed | 2026-12-03 |
 
 ## DEF-001
 
@@ -127,3 +127,5 @@ Attempts (three, then stopped as the workflow requires):
 3. Start from the list, where an own draft replaces the saved row: the item opens in the second column beside the list (no footer), and the comma selector with `:visible` matched no button; both viewports failed.
 
 The configuration is back at attempt 1. Question Q-006 asks the project owner how to proceed.
+
+Status change of 3 December 2026 (DEF-007): fixed. The project owner answered Q-006 with option 1 and extended the UI check (ws-ui-lint 1.4.1, `discardDrafts`). The screen `requisition-justification` names the draft of item 10 of 10004512, which its own steps leave open. Two runs of `npm run ui:check` in a row on the same service (no restart in between): 0 errors on desktop and tablet in both. The service answered the deletes with 404 where no draft existed and deleted the open draft after each screenshot without an error.

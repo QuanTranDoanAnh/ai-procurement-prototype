@@ -224,6 +224,9 @@
     {
       "name": "requisition-justification",
       "url": "/launchpad.html#PurchaseRequisition-manage&/PurchaseRequisitionItems(requisitionNumber='10004512',itemNumber=10,IsActiveEntity=true)",
+      "discardDrafts": [
+        "/odata/v4/readiness/PurchaseRequisitionItems(requisitionNumber='10004512',itemNumber=10,IsActiveEntity=false)"
+      ],
       "waitFor": ".sapUxAPObjectPageLayout .sapMMsgStripWarning:visible",
       "steps": [
         {
