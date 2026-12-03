@@ -151,10 +151,12 @@ describe("D1 to D5, D9, D10: deciding an exception (S8-04, S8-05, S8-06)", () =>
   });
 
   it("D2: the decision screen names the signed-in person, the rule and the state today", async () => {
-    const { data } = await GET(`${D}/ExceptionRequests('EXC-1012')?$select=requestNumber,signedInText,ruleText,stateTodayText,justification,decidable`, jonas);
-    assert.equal(data.signedInText, "Signed in as Jonas Weber, representative of OT for Operating Company A. You can decide this request.");
+    const { data } = await GET(`${D}/ExceptionRequests('EXC-1012')?$select=requestNumber,signedInText,ruleText,stateTodayText,stateTodayCriticality,slpTodayText,justification,decidable`, jonas);
+    assert.equal(data.signedInText, "Jonas Weber, representative of OT for Operating Company A. You can decide this request.");
     assert.equal(data.ruleText, "OT tab, row 57, rule version 2026-12");
-    assert.equal(data.stateTodayText, "Exception pending. In SAP Ariba SLP (simulated): Not sent to this supplier");
+    assert.equal(data.stateTodayText, "Exception pending");
+    assert.equal(data.stateTodayCriticality, 2, "critical, as in the readiness view");
+    assert.equal(data.slpTodayText, "Not sent to this supplier");
     assert.equal(data.decidable, true);
     const { data: holdings } = await GET(`${D}/ExceptionRequests('EXC-1012')/holdings?$select=requirement_code,state_code`, jonas);
     assert.ok(holdings.value.some((q) => q.requirement_code === "QUALQ" && q.state_code === "APPROVED"));

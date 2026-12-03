@@ -43,7 +43,11 @@ service DecisionService @(path: '/odata/v4/decisions') {
         // "OT tab, row 57, rule version 2026-12"
         virtual null              as ruleText      : String(200),
         // The state of the requirement today, from the check, and what SAP Ariba SLP holds
-        virtual null              as stateTodayText : String(300)
+        virtual null              as stateTodayText : String(60),
+        // Its semantic state (UI standards 6.2)
+        virtual null              as stateTodayCriticality : Integer,
+        // What SAP Ariba SLP (simulated) holds for the requirement
+        virtual null              as slpTodayText : String(300)
       }
       actions {
         /** Confirms the exception. Needs a reason and a review date in the future */

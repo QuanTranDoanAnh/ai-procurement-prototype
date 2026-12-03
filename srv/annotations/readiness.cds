@@ -563,6 +563,11 @@ annotate service.ScopeRequirements with @(
   // A returned request offers its requester the answer and the withdrawal, with equal weight
   UI.FieldGroup #Request                                 : {Data: [
     {
+      Value                    : state_code,
+      Criticality              : criticality,
+      CriticalityRepresentation: #WithIcon
+    },
+    {
       Value: requestText,
       Label: '{i18n>RequestOutcome}'
     },
@@ -599,19 +604,28 @@ annotate service.ScopeRequirements with @(
       Target       : '@UI.FieldGroup#Slp',
       ![@UI.Hidden]: isLookup
     },
+    // One section for the exceptions of the requirement: the latest request and what it means,
+    // then every request (the history of its exceptions)
     {
-      $Type        : 'UI.ReferenceFacet',
-      ID           : 'ExceptionRequest',
-      Label        : '{i18n>ExceptionRequest}',
-      Target       : '@UI.FieldGroup#Request',
-      ![@UI.Hidden]: (lastRequest.requestNumber is null)
-    },
-    {
-      $Type        : 'UI.ReferenceFacet',
+      $Type        : 'UI.CollectionFacet',
       ID           : 'ExceptionRequests',
       Label        : '{i18n>ExceptionRequests}',
-      Target       : 'requests/@UI.PresentationVariant#Requests',
-      ![@UI.Hidden]: isLookup
+      ![@UI.Hidden]: isLookup,
+      Facets       : [
+        {
+          $Type        : 'UI.ReferenceFacet',
+          ID           : 'ExceptionRequest',
+          Label        : '{i18n>RequestOutcome}',
+          Target       : '@UI.FieldGroup#Request',
+          ![@UI.Hidden]: (lastRequest.requestNumber is null)
+        },
+        {
+          $Type : 'UI.ReferenceFacet',
+          ID    : 'RequestList',
+          Label : '{i18n>AllRequests}',
+          Target: 'requests/@UI.PresentationVariant#Requests'
+        }
+      ]
     }
   ]
 );
@@ -667,8 +681,9 @@ annotate service.ExceptionRequests with @(
   UI.LineItem #Requests: [
     {
       Value                : requestNumber,
+      Label                : '{i18n>Request}',
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '7rem'}
+      ![@HTML5.CssDefaults]: {width: '6rem'}
     },
     {
       Value                    : state_code,
@@ -683,7 +698,7 @@ annotate service.ExceptionRequests with @(
     },
     {
       Value            : requestedAt,
-      ![@UI.Importance]: #Medium
+      ![@UI.Importance]: #High
     },
     {
       Value            : decidedBy,
@@ -691,7 +706,7 @@ annotate service.ExceptionRequests with @(
     },
     {
       Value            : decidedAt,
-      ![@UI.Importance]: #Medium
+      ![@UI.Importance]: #High
     },
     {
       Value            : reason,

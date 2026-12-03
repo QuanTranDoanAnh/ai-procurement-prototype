@@ -45,6 +45,8 @@ annotate service.ExceptionRequests with {
   cardStateText    @title: '{i18n>CardState}'  @Core.Computed;
   ruleText         @title: '{i18n>RuleAndSource}'  @Core.Computed;
   stateTodayText   @title: '{i18n>StateToday}'  @Core.Computed;
+  slpTodayText     @title: '{i18n>InSlp}'  @Core.Computed;
+  stateTodayCriticality @UI.Hidden;
   criticality      @UI.Hidden;
   decidable        @UI.Hidden;
   requestedByUser  @UI.Hidden;
@@ -80,14 +82,16 @@ annotate service.ExceptionRequests with @(
     openText,
     cardStateText,
     ruleText,
-    stateTodayText
+    stateTodayText,
+    slpTodayText
   ],
   Capabilities.FilterRestrictions.NonFilterableProperties: [
     signedInText,
     openText,
     cardStateText,
     ruleText,
-    stateTodayText
+    stateTodayText,
+    slpTodayText
   ],
   UI.HeaderInfo                                          : {
     TypeName      : '{i18n>ExceptionRequest}',
@@ -97,7 +101,10 @@ annotate service.ExceptionRequests with @(
   },
   UI.SelectionFields                                     : [
     state_code,
-    supplierName
+    requirement_code,
+    supplierName,
+    productGroup_code,
+    function_code
   ],
   // Newest first (D1)
   UI.PresentationVariant                                 : {
@@ -112,7 +119,7 @@ annotate service.ExceptionRequests with @(
     {
       Value                : requirement_code,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '12rem'}
+      ![@HTML5.CssDefaults]: {width: '11rem'}
     },
     {
       Value                : requestedBy,
@@ -122,27 +129,27 @@ annotate service.ExceptionRequests with @(
     {
       Value                : requestedAt,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '10rem'}
+      ![@HTML5.CssDefaults]: {width: '11.5rem'}
     },
     {
       Value                : function_code,
-      ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '6rem'}
+      ![@UI.Importance]    : #Medium,
+      ![@HTML5.CssDefaults]: {width: '5rem'}
     },
     {
       Value                : operatingCompany_code,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '10rem'}
+      ![@HTML5.CssDefaults]: {width: '9rem'}
     },
     {
       Value                : supplierName,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '12rem'}
+      ![@HTML5.CssDefaults]: {width: '11rem'}
     },
     {
       Value                : productGroup_code,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '11rem'}
+      ![@HTML5.CssDefaults]: {width: '10rem'}
     },
     {
       $Type                : 'UI.DataFieldWithIntentBasedNavigation',
@@ -154,12 +161,12 @@ annotate service.ExceptionRequests with @(
         SemanticObjectProperty: 'requestNumber'
       }],
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '8rem'}
+      ![@HTML5.CssDefaults]: {width: '7rem'}
     },
     {
       Value                : cardStateText,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '6rem'}
+      ![@HTML5.CssDefaults]: {width: '5rem'}
     },
     {
       Value                    : state_code,
@@ -169,22 +176,25 @@ annotate service.ExceptionRequests with @(
       ![@HTML5.CssDefaults]    : {width: '9rem'}
     }
   ],
-  // The three decisions with equal weight (PF-24): none is emphasized
+  // The three decisions in the footer bar (PF-09) with equal weight (PF-24): none is emphasized
   UI.Identification                                      : [
     {
-      $Type : 'UI.DataFieldForAction',
-      Action: 'DecisionService.returnWithQuestion',
-      Label : '{i18n>ReturnWithQuestion}'
+      $Type      : 'UI.DataFieldForAction',
+      Action     : 'DecisionService.returnWithQuestion',
+      Determining: true,
+      Label      : '{i18n>ReturnWithQuestion}'
     },
     {
-      $Type : 'UI.DataFieldForAction',
-      Action: 'DecisionService.rejectException',
-      Label : '{i18n>RejectException}'
+      $Type      : 'UI.DataFieldForAction',
+      Action     : 'DecisionService.rejectException',
+      Determining: true,
+      Label      : '{i18n>RejectException}'
     },
     {
-      $Type : 'UI.DataFieldForAction',
-      Action: 'DecisionService.confirmException',
-      Label : '{i18n>ConfirmException}'
+      $Type      : 'UI.DataFieldForAction',
+      Action     : 'DecisionService.confirmException',
+      Determining: true,
+      Label      : '{i18n>ConfirmException}'
     }
   ],
   UI.HeaderFacets                                        : [
@@ -215,7 +225,12 @@ annotate service.ExceptionRequests with @(
     {Value: supplier_supplierNumber},
     {Value: productGroup_code},
     {Value: ruleText},
-    {Value: stateTodayText}
+    {
+      Value                    : stateTodayText,
+      Criticality              : stateTodayCriticality,
+      CriticalityRepresentation: #WithIcon
+    },
+    {Value: slpTodayText}
   ]},
   UI.FieldGroup #Decision                                : {Data: [
     {Value: reason},
@@ -318,7 +333,15 @@ annotate service.SupplierQuestionnaires with @(UI.LineItem #Holdings: [
     ![@UI.Importance]: #High
   },
   {
-    Value            : slpStateText,
+    Value            : state_code,
+    ![@UI.Importance]: #High
+  },
+  {
+    Value            : stateSince,
+    ![@UI.Importance]: #High
+  },
+  {
+    Value            : validTo,
     ![@UI.Importance]: #High
   }
 ]);

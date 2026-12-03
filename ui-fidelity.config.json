@@ -259,14 +259,14 @@
           "pause": 1500
         },
         {
-          "click": "[id$='RequirementDetail--fe::FacetSection::ExceptionRequest-anchor']"
+          "click": "[id$='RequirementDetail--fe::FacetSection::ExceptionRequests-anchor']"
         },
         {
           "pause": 1500
         }
       ],
       "expect": [
-        "[id$='RequirementDetail--fe::FacetSection::ExceptionRequest']"
+        "[id$='RequirementDetail--fe::FacetSection::ExceptionRequests']"
       ]
     },
     {

@@ -41,7 +41,7 @@ export default class DecisionService extends cds.ApplicationService {
 
     this.after("READ", ExceptionRequests, async (rows, req) => {
       const locale = req.locale;
-      const fields = ["signedInText", "openText", "cardStateText", "ruleText", "stateTodayText"].filter((n) => wanted(req, n));
+      const fields = ["signedInText", "openText", "cardStateText", "ruleText", "stateTodayText", "stateTodayCriticality", "slpTodayText"].filter((n) => wanted(req, n));
       if (!fields.length) return;
       for (const r of [rows].flat().filter(Boolean)) {
         const request = await SELECT.one.from(`${DB}.ExceptionRequests`).where({ requestNumber: r.requestNumber });
@@ -58,7 +58,7 @@ export default class DecisionService extends cds.ApplicationService {
           const keyOf = { representative: "SIGNED_IN_REPRESENTATIVE", deputy: "SIGNED_IN_DEPUTY", requester: "SIGNED_IN_REQUESTER", none: "SIGNED_IN_NOT_NAMED" };
           r.signedInText = text(keyOf[standing(req.user, request, entry)], locale, [personOf(req.user), fn, opco]);
         }
-        if (fields.includes("ruleText") || fields.includes("stateTodayText")) {
+        if (fields.some((f) => ["ruleText", "stateTodayText", "stateTodayCriticality", "slpTodayText"].includes(f))) {
           const scope = await SELECT.one.from(`${DB}.SupplierScopes`).where({
             supplier_supplierNumber: request.supplier_supplierNumber,
             operatingCompany_code: request.operatingCompany_code,
@@ -72,11 +72,14 @@ export default class DecisionService extends cds.ApplicationService {
             : null;
           if (row) {
             r.ruleText = text("RULE_TEXT", locale, [await sourceText(row.tab_code, row.workbookRow, locale), row.ruleVersion]);
-            const state = (await names("RequirementStates", [row.state_code], locale)).get(row.state_code);
-            r.stateTodayText = text("STATE_TODAY", locale, [state, slpStateText(row, locale)]);
+            r.stateTodayText = (await names("RequirementStates", [row.state_code], locale)).get(row.state_code);
+            r.stateTodayCriticality = row.criticality;
+            r.slpTodayText = slpStateText(row, locale);
           } else {
             r.ruleText = text("RULE_TEXT_VERSION", locale, [request.ruleVersion]);
             r.stateTodayText = text("STATE_TODAY_NONE", locale);
+            r.stateTodayCriticality = 0;
+            r.slpTodayText = null;
           }
         }
       }

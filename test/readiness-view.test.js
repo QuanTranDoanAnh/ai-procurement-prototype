@@ -84,7 +84,8 @@ describe("A3 requirement detail of the HSE questionnaire (S7-06, S7-07)", () => 
     assert.equal(r.sourceText, "HSE tab, row 214");
     assert.equal(r.ruleScopeText, "Operating companies in Germany");
     assert.equal(r.conditionText, "None");
-    assert.equal(r.nextStepText, "Send the questionnaire to the supplier in SAP Ariba SLP.");
+    // S8: the next step names both ways with equal weight (PF-24)
+    assert.equal(r.nextStepText, "Two ways: send the questionnaire to the supplier in SAP Ariba SLP, or request an exception from the function that owns the requirement.");
     assert.match(r.explanationText, /never requested/);
     assert.equal(r.explanationSourceText, "Based on the rule HSE tab, row 214 of rule version 2026-12 and the state of the requirement.");
     assert.equal(r.slpActionHidden, false, "the link to SAP Ariba SLP leads to the next step");
@@ -202,7 +203,7 @@ describe("A4, A5 and S7-09: SAP Ariba SLP (simulated)", () => {
     const r = await requirement("SCP-0001", "INSTALL", "HSEQ");
     assert.equal(r.state_code, "IN_PROGRESS");
     assert.match(r.slpStateText, /^Sent to supplier on /);
-    assert.equal(r.nextStepText, "Wait until the supplier has answered and the questionnaire is approved in SAP Ariba SLP.");
+    assert.equal(r.nextStepText, "Two ways: wait until the supplier has answered and the questionnaire is approved in SAP Ariba SLP, or request an exception from the function that owns the requirement.");
     assert.match(r.explanationText, /not approved yet/, "the explanation written for In progress");
     assert.equal(r.slpActionHidden, true);
     const s = await scope("SCP-0001");
