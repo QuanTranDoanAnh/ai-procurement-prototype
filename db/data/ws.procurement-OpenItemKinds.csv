@@ -1,0 +1,5 @@
+code;name
+REQUEST_WAITING;Request waiting for a decision
+CARD_NOT_DELIVERED;Card not delivered
+NO_RULE;Product group without a rule
+NO_REPRESENTATIVE;No representative in the directory

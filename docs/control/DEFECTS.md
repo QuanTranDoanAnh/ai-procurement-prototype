@@ -15,6 +15,7 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 | DEF-005 | Console messages "[FUTURE FATAL] PropertyInfo validation is disabled" for the filter bars and tables that SAP Fiori elements generates, on every screen (PF-C12, warning) | S6 | ui-reviewer | rejected | 2026-12-02 |
 | DEF-006 | The line `"async": true` is written into `sap.ui5.rootView` of `app/readiness/webapp/manifest.json` from outside the repository; the UI5 linter rejects it for manifest version 2 (`no-removed-manifest-property`) and `npm run verify` fails | S8 | Claude Code | open | 2026-12-03 |
 | DEF-007 | UI check screen `requisition-justification` (S9-12) fails on the tablet viewport: the desktop run of the same screen leaves the draft of 10004512 open (the state the screen shows), so on the tablet run the steps that open and save the draft do not find their buttons | S9 | Claude Code | fixed | 2026-12-03 |
+| DEF-008 | Table settings in `controlConfiguration` keyed by the `UI.PresentationVariant` path of a section (for example `history/@com.sap.vocabularies.UI.v1.PresentationVariant#History`) are not applied by SAP Fiori elements 1.136.24; the key must be the `UI.LineItem` path. Since S9 the setting of the history table in `app/decisions` was ignored; in S10 the grid table of the rules table was ignored and its "More" trigger failed PF-C06 | S9 | Project owner (`npm run verify:ui`), Claude Code | fixed | 2026-12-04 |
 
 ## DEF-001
 
@@ -113,6 +114,8 @@ Options: (1) the project owner notes which editor action precedes the change, so
 
 Observation of 3 December 2026 (DEF-006, entered by Claude Code during S9): the same line appeared in `app/requisitions/webapp/manifest.json` (mtime 21:39:02 local time), in the uncommitted change in which Claude Code had added the header actions "Open Readiness View" and "Request Exception" to that manifest. In all four cases the flag appeared in a manifest shortly after the file had been changed (by Claude Code's edits or by the merge of S8). This fits a tool that reacts to a changed manifest, such as SAP Fiori tools in the editor; still not verified. Claude Code removed the line from its own change of the requisitions manifest and told the project owner.
 
+Observation of 4 December 2026 (entered by Claude Code before S10 was opened): after the merge of S9 into `main` (05:48:19 local time), two manifests changed without Git, 9 and 13 seconds later: `app/requisitions/webapp/manifest.json` (05:48:28) received the `"async": true` line, and `app/decisions/webapp/manifest.json` (05:48:32) received the same line and, new, a `controlConfiguration` entry `history/@com.sap.vocabularies.UI.v1.LineItem#History` with `tableSettings.type` ResponsiveTable. S9 had moved the configuration of that table to the key `history/@com.sap.vocabularies.UI.v1.PresentationVariant#History`; the tool put the old key back beside it. Again a tool reacting to a changed manifest, now also rewriting the page configuration, which fits SAP Fiori tools (Page Map or Application Modeler) in the editor. Not verified. Both changes were discarded on `main` with the project owner's consent, before the S10 branch was opened.
+
 ## DEF-007
 
 Found by: `npm run ui:check` (PF-C05, error), screen `requisition-justification`, viewport tablet. The desktop viewport passes and shows the intended state (screenshot `requisition-justification-desktop.png`: the message box "Warning" asking for the justification, the item kept in draft).
@@ -129,3 +132,16 @@ Attempts (three, then stopped as the workflow requires):
 The configuration is back at attempt 1. Question Q-006 asks the project owner how to proceed.
 
 Status change of 3 December 2026 (DEF-007): fixed. The project owner answered Q-006 with option 1 and extended the UI check (ws-ui-lint 1.4.1, `discardDrafts`). The screen `requisition-justification` names the draft of item 10 of 10004512, which its own steps leave open. Two runs of `npm run ui:check` in a row on the same service (no restart in between): 0 errors on desktop and tablet in both. The service answered the deletes with 404 where no draft existed and deleted the open draft after each screenshot without an error.
+
+Observation of 4 December 2026, 07:33 (entered by Claude Code during S10): the `git restore` of the two manifests (about 05:51:10 local time) was followed by the same line `"async": true` in both again, at 05:51:12 (`app/requisitions`) and 05:51:14 (`app/decisions`); the `controlConfiguration` entry did not come back. A restore is a change of the file without an editor action, so the writer reacts to any change of a manifest within seconds, as a file watcher does. `app/readiness` and `app/slp`, not changed since 3 December, were not touched. Not discarded this time; left uncommitted for the project owner's decision.
+
+Discard of 4 December 2026, 07:59 (S10, with the project owner's consent for this slice): the line in `app/requisitions` and `app/decisions` removed with `git restore`. The owner allowed Claude Code to remove the line whenever it appears during S10, with a note here each time.
+
+## DEF-008
+
+Found by: the project owner's `npm run verify:ui` of S10 (4 December 2026, 09:52): PF-C06 "sap.ui.core.HTML renders hand-written HTML" at `div.sapMGrowingListTrigger`, screens `rules-version` and `rules-proposal`, desktop and tablet. The same error was in Claude Code's own run at 08:20.
+
+Steps: open `#QualificationRule-review&/RuleVersions('2027-01')`. The rules table (47 rows) shows "More [ 10 / 47 ]" although the manifest sets `tableSettings.type` GridTable for it.
+
+Cause, verified in the browser: the manifest keyed the table settings with the target of the section facet, `rules/@com.sap.vocabularies.UI.v1.PresentationVariant#Rules`. SAP Fiori elements did not apply them; keyed with `rules/@com.sap.vocabularies.UI.v1.LineItem#Rules`, the table is a grid table and the trigger is gone. The history of 2027-01 has 11 entries, so its table showed "More [ 10 / 11 ]" as well; it is a grid table now too. S9 had changed the key of the history table in `app/decisions` to the `PresentationVariant` path (D-053 work, commit 185f734); its setting (ResponsiveTable, the default) was therefore ignored without a visible effect. Restored to `LineItem#History`. This also explains the `LineItem#History` entry that the tool of DEF-006 wrote into that manifest on 4 December. `app/readiness` keys `requirements/@…PresentationVariant#LookUp` (accepted slice); not changed in S10, named in the handover.
+

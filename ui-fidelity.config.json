@@ -402,6 +402,73 @@
       "expect": [
         "[id*='ExceptionDecision'] .sapUxAPObjectPageLayout"
       ]
+    },
+    {
+      "name": "rules-versions",
+      "user": "katrin",
+      "url": "/launchpad.html#QualificationRule-review",
+      "waitFor": ".sapUiMdcTable .sapMListTblRow",
+      "steps": [
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        ".sapFDynamicPage",
+        ".sapUiMdcTable"
+      ]
+    },
+    {
+      "name": "rules-version",
+      "user": "katrin",
+      "url": "/launchpad.html#QualificationRule-review&/RuleVersions('2027-01')",
+      "waitFor": "[id*='RuleVersionDetail'] .sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 2000
+        }
+      ],
+      "expect": [
+        ".sapFFCL",
+        "[id*='RuleVersionDetail'] .sapUxAPObjectPageLayout"
+      ]
+    },
+    {
+      "name": "rules-proposal",
+      "user": "katrin",
+      "url": "/launchpad.html#QualificationRule-review&/RuleVersions('2027-01')/proposals(ruleVersion_version='2027-01',tab_code='HSE',workbookRow=302)",
+      "waitFor": "[id*='RuleProposalDetail'] .sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 2000
+        },
+        {
+          "click": "[id$='RuleVersionDetail--fe::FacetSection::Proposals-anchor']"
+        },
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        ".sapFFCL",
+        "[id*='RuleProposalDetail'] .sapUxAPObjectPageLayout",
+        "[id$='proposedText']"
+      ]
+    },
+    {
+      "name": "open-items-list",
+      "user": "miriam",
+      "url": "/launchpad.html#OpenItem-display",
+      "waitFor": ".sapUiMdcTable .sapMListTblRow",
+      "steps": [
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        ".sapFDynamicPage",
+        ".sapUiMdcTable"
+      ]
     }
   ]
 }

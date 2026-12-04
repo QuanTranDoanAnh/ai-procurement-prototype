@@ -14,6 +14,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-004 | With three columns on desktop (list, order, requirement detail), either the order column or the detail column is too narrow to look right. Which trade-off does the demo accept? | S1 | Visual review of order-requirement (S1-06 is met) | answered | 2026-11-30 |
 | Q-005 | The supplier list shows "Status per Product Group" as one text cell ("On-site installation services: Gap, Steel components: Ready") without semantic state. Keep it, drop it, or move the per-group status into slice S7? | S6 | Visual review of readiness-list (S6-03 is met) | answered | 2026-12-02 |
 | Q-006 | The screen `requisition-justification` shows a draft that is kept on purpose; the UI check runs it once per viewport on the same data, so the tablet run starts with the draft of the desktop run and fails (DEF-007). How should the screen be made repeatable? | S9 | S9-12 (`npm run verify:ui` fails on one screen and viewport) | answered | 2026-12-03 |
+| Q-007 | Fidelity rule PF-08 asks every list report for row navigation; S10-08 says the open item list "offers no action", and the open item list has no detail page (architecture 6: one routing target `OpenItemList`). Does the open item list need row navigation? | S10 | Visual review of open-items-list (S10-08 is met) | open | 2026-12-04 |
 
 ## Q-001
 
@@ -115,3 +116,14 @@ Do this:
 Not options 2 or 3. Use discardDrafts only for a draft that the steps of that same screen leave open. Set Q-006 to answered with this text.
 
 Status change of 3 December 2026 (Q-006): answered.
+
+## Q-007
+
+Context: the visual review of S10 (ui-reviewer, 4 December 2026) answered PF-08 with "no" for `open-items-list`, because its rows have no navigation chevron, and named the conflict with S10-08 for the project owner to settle. Architecture section 6 gives the open items one target, `OpenItemList` (list report, read-only, custom parts: none); S10-08 says "The list offers no action".
+
+Options: (1) no row navigation, as built: the list is read-only and every row says what it is about in its subject; PF-08 is read as applying to list reports with a detail page. (2) Navigation from a request row to the decision screen of that request (`ExceptionRequest-decide&/ExceptionRequests('…')`), and no navigation for the other kinds. The decision screen itself only allows a person of the directory to decide, so the list would still offer no action of its own. (3) A detail page for every open item; architecture section 6 names none.
+
+Recommendation: (1) for S10, as the specification for the slice is the narrower document. (2) is a candidate for the demo hardening in S12 if Miriam should follow a waiting request from the list.
+
+Blocked until the answer: nothing; the visual review of `open-items-list` lists PF-08 as open.
+

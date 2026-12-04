@@ -87,7 +87,9 @@
     {
       "id": "S10",
       "title": "Rule review and open items",
-      "state": "not_started"
+      "state": "in_progress",
+      "started": "2026-12-03T22:50:55.535Z",
+      "branch": "feature/20261204_01_s10-rule-review-open-items"
     },
     {
       "id": "S11",

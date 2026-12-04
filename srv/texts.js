@@ -57,3 +57,24 @@ export function time(value, locale) {
   if (!value) return "";
   return new Intl.DateTimeFormat(locale || "en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 }
+
+/** "EUR 50,000" in the language of the request. */
+export function money(value, locale) {
+  return new Intl.NumberFormat(locale || "en", { style: "currency", currency: "EUR", currencyDisplay: "code", maximumFractionDigits: 0 })
+    .format(Number(value))
+    .replace(/ /g, " ");
+}
+
+/** The condition of a rule in words. */
+export function conditionText(type, value, locale) {
+  switch (type) {
+    case "valueAtLeast":
+      return text("COND_VALUE", locale, [money(value, locale)]);
+    case "serviceOnSite":
+      return text("COND_ON_SITE", locale);
+    case "countryIs":
+      return text("COND_COUNTRY", locale, [country(value, locale)]);
+    default:
+      return text("COND_NONE", locale);
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "rules",
+  "version": "0.0.1",
+  "description": "SAP Fiori elements app Qualification Rules: rule versions, the tabs of the workbook with their review state, the proposals and the rules of a version. Built and served by the root project (srv/ui5-serving.js).",
+  "private": true
+}

@@ -15,10 +15,12 @@ export function localDate(time) {
   return d.toISOString().slice(0, 10);
 }
 
-/** The rule base of the active version, in the shape the check takes. */
-export async function ruleBase() {
+/** The rule base of the active version, or of the version named, in the shape the check takes. */
+export async function ruleBase(named = null) {
   const { SELECT } = cds.ql;
-  const active = await SELECT.one.from(`${DB}.RuleVersions`).where({ state_code: "ACTIVE" });
+  const active = named
+    ? await SELECT.one.from(`${DB}.RuleVersions`).where({ version: named })
+    : await SELECT.one.from(`${DB}.RuleVersions`).where({ state_code: "ACTIVE" });
   const workbookGroups = (await SELECT.from(`${DB}.ProductGroups`).where({ inWorkbook: true })).map((g) => g.code);
   if (!active) return { ruleVersion: null, rules: [], tabs: [], workbookGroups };
   const version = active.version;

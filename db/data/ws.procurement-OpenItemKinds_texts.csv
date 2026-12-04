@@ -1,0 +1,5 @@
+locale;code;name
+de;REQUEST_WAITING;Anfrage wartet auf Entscheidung
+de;CARD_NOT_DELIVERED;Karte nicht zugestellt
+de;NO_RULE;Warengruppe ohne Regel
+de;NO_REPRESENTATIVE;Kein Vertreter im Verzeichnis

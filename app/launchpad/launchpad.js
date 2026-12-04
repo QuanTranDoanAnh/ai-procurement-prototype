@@ -43,6 +43,8 @@
       "PurchaseRequisition-manage": application("ws.requisitions", "apps/requisitions"),
       "SlpSupplier-display": application("ws.slp", "apps/slp"),
       "ExceptionRequest-decide": application("ws.decisions", "apps/decisions"),
+      "QualificationRule-review": application("ws.rules", "apps/rules"),
+      "OpenItem-display": application("ws.openitems", "apps/openitems"),
     };
     return {
       defaultRenderer: "fiori2",
@@ -108,6 +110,26 @@
                         subtitle: t.tileSubtitle,
                         icon: "sap-icon://bell",
                         targetURL: "#ExceptionRequest-decide",
+                      },
+                    },
+                    {
+                      id: "ws_tile_rules",
+                      tileType: "sap.ushell.ui.tile.StaticTile",
+                      properties: {
+                        title: t.rulesTitle,
+                        subtitle: t.tileSubtitle,
+                        icon: "sap-icon://course-book",
+                        targetURL: "#QualificationRule-review",
+                      },
+                    },
+                    {
+                      id: "ws_tile_openitems",
+                      tileType: "sap.ushell.ui.tile.StaticTile",
+                      properties: {
+                        title: t.openItemsTitle,
+                        subtitle: t.tileSubtitle,
+                        icon: "sap-icon://activity-items",
+                        targetURL: "#OpenItem-display",
                       },
                     },
                   ],

@@ -83,6 +83,11 @@ entity DecisionCardStates : CodeList {
   key code : String(10);
 }
 
+/** Kind of an open item (S10, D-055) */
+entity OpenItemKinds : CodeList {
+  key code : String(20);
+}
+
 entity HistoryEvents : CodeList {
   key code : String(30);
 }
@@ -426,4 +431,29 @@ entity RequisitionJustifications {
       status            : Association to QualificationStatuses;
       ruleVersion       : String(7);
       stillApplies      : Boolean default true;
+}
+
+// ---------------------------------------------------------------------------
+// Open items (architecture 4.4, journeys 14.1; S10, D-055)
+// ---------------------------------------------------------------------------
+
+/**
+ * What waits for someone: requests in state requested or returned, cards not delivered, product
+ * groups in use that no rule covers, functions without a representative for an operating company.
+ * Rebuilt by the rule service from the register, the cards, the directory and the rules before
+ * each read; nothing else writes it.
+ */
+entity OpenItems {
+  key ID               : String(40);
+      kind             : Association to OpenItemKinds;
+      subject          : String(300);
+      function         : Association to Functions;
+      operatingCompany : Association to OperatingCompanies;
+      /** Since when the item waits; empty where no date applies */
+      since            : Date;
+      ageDays          : Integer;
+      request          : Association to ExceptionRequests;
+      requestState     : Association to ExceptionRequestStates;
+      /** Semantic state of the request state (UI standards 6.3); empty for other kinds */
+      criticality      : Integer;
 }

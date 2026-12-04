@@ -67,7 +67,8 @@ export const ruleProposals = [
     row: 302,
     comment: "Yes for UK (CDM)",
     proposed: ["countryIs", "GB"],
-    text: ["Applies when the operating company is in the United Kingdom.", "Gilt, wenn die Gesellschaft im Vereinigten Königreich liegt."],
+    // Wording of demo step E4 (D-056)
+    text: ["Required if the country of the operating company is the United Kingdom.", "Erforderlich, wenn die Gesellschaft ihren Sitz im Vereinigten Königreich hat."],
     state: "OPEN",
   },
   {

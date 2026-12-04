@@ -1,0 +1,9 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core"
+	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+	<!-- Column "Proposed Condition" of the proposals table: the prepared text that stands in for a
+	     model's proposal, with the local AI notice in the same cell (UI-AI-01, PF-12). Plain text. -->
+	<VBox>
+		<Text text="{proposedText}" app:aiGenerated="true" />
+		<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
+	</VBox>
+</core:FragmentDefinition>
