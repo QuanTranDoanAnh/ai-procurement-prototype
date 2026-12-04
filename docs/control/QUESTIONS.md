@@ -14,7 +14,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-004 | With three columns on desktop (list, order, requirement detail), either the order column or the detail column is too narrow to look right. Which trade-off does the demo accept? | S1 | Visual review of order-requirement (S1-06 is met) | answered | 2026-11-30 |
 | Q-005 | The supplier list shows "Status per Product Group" as one text cell ("On-site installation services: Gap, Steel components: Ready") without semantic state. Keep it, drop it, or move the per-group status into slice S7? | S6 | Visual review of readiness-list (S6-03 is met) | answered | 2026-12-02 |
 | Q-006 | The screen `requisition-justification` shows a draft that is kept on purpose; the UI check runs it once per viewport on the same data, so the tablet run starts with the draft of the desktop run and fails (DEF-007). How should the screen be made repeatable? | S9 | S9-12 (`npm run verify:ui` fails on one screen and viewport) | answered | 2026-12-03 |
-| Q-007 | Fidelity rule PF-08 asks every list report for row navigation; S10-08 says the open item list "offers no action", and the open item list has no detail page (architecture 6: one routing target `OpenItemList`). Does the open item list need row navigation? | S10 | Visual review of open-items-list (S10-08 is met) | open | 2026-12-04 |
+| Q-007 | Fidelity rule PF-08 asks every list report for row navigation; S10-08 says the open item list "offers no action", and the open item list has no detail page (architecture 6: one routing target `OpenItemList`). Does the open item list need row navigation? | S10 | Visual review of open-items-list (S10-08 is met) | answered | 2026-12-04 |
 
 ## Q-001
 
@@ -126,4 +126,14 @@ Options: (1) no row navigation, as built: the list is read-only and every row sa
 Recommendation: (1) for S10, as the specification for the slice is the narrower document. (2) is a candidate for the demo hardening in S12 if Miriam should follow a waiting request from the list.
 
 Blocked until the answer: nothing; the visual review of `open-items-list` lists PF-08 as open.
+
+Answer of 5 December 2026 (project owner): option 1, and this is final, not deferred to S12.
+
+The open item list stays read-only without row navigation, as S10 and architecture section 6 say. PF-08 was imprecise: row navigation is required where a list has a detail page. The project owner has changed the rule text in `tools/ws-ui-lint/prototype/UI-FIDELITY-RULES.md` accordingly.
+
+Condition: because a row cannot be opened, each row must name its object so that it can be found in its own app. A request row shows the request number, the supplier, the product group and the requirement; a card row the request number and the addressee; a product group row the product group; a directory row the function and the operating company. If the subject does not carry this today, add it.
+
+Option 2 is not planned for S12: S12 adds no screens or flows. If navigation from this list is wanted later, it comes as a decision of the project owner.
+
+Follow-up by Claude Code: the subjects already carried every part of the condition (request: `EXC-1007 · supplier, product group, requirement`; card: addressee and request number; product group: its name, with the operating company in its column; directory: function and operating company). No change to the subjects was needed. A test in `test/open-items.test.js` now checks the condition for every row.
 

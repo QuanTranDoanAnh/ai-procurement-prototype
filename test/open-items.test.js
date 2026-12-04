@@ -32,6 +32,23 @@ describe("E9: the open items of the seed data (S10-08)", () => {
     assert.ok(!byNumber["EXC-1005"] && !byNumber["EXC-1003"], "decided requests are not listed");
   });
 
+  it("each row names its object, as no row can be opened (Q-007)", async () => {
+    for (const i of await items()) {
+      if (i.kind_code === "REQUEST_WAITING") {
+        // request number · supplier, product group, requirement
+        assert.match(i.subject, /^EXC-\d{4} · [^,]+, [^,]+, .+$/, i.ID);
+        assert.ok(i.subject.startsWith(i.ID.slice(4)), i.ID);
+      } else if (i.kind_code === "CARD_NOT_DELIVERED") {
+        assert.match(i.subject, /^The card for .+ on request EXC-\d{4} was not delivered$/, i.ID);
+      } else if (i.kind_code === "NO_RULE") {
+        assert.match(i.subject, /^[^:]+: no signed-off rule/, i.ID);
+      } else {
+        assert.match(i.subject, /^[^,]+, [^:]+: nobody is named/, i.ID);
+        assert.ok(i.function_code && i.operatingCompany_code, i.ID);
+      }
+    }
+  });
+
   it("the card that was not delivered", async () => {
     const cards = (await items()).filter((i) => i.kind_code === "CARD_NOT_DELIVERED");
     assert.equal(cards.length, 1);
