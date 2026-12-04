@@ -63,7 +63,10 @@ describe("E1 to E3: versions, tabs and proposals", () => {
     const state = Object.fromEntries(data.value.map((t) => [t.tab_code, t.state_code]));
     assert.deepEqual(state, { GEN: "SIGNED_OFF", QUAL: "SIGNED_OFF", HR: "SIGNED_OFF", OT: "SIGNED_OFF", HSE: "IN_REVIEW", CYB: "NOT_IN_SCOPE", DP: "NOT_IN_SCOPE" });
     assert.equal(data.value.find((t) => t.tab_code === "HSE").stateText, "In review, 6 of 8 comments decided");
-    assert.match(data.value.find((t) => t.tab_code === "OT").stateText, /^Signed off by Ralf Neumann on /);
+    const ot = data.value.find((t) => t.tab_code === "OT");
+    assert.equal(ot.stateText, "Signed off");
+    const { data: otNote } = await GET(`${RS}/${tabKey("OT")}?$select=signOffNote`, katrin);
+    assert.match(otNote.signOffNote, /^By Ralf Neumann on /);
   });
 
   it("E3: one proposal per comment; the comment as written; row 245 needs a manual rule", async () => {
@@ -192,10 +195,11 @@ describe("E4 to E6: Katrin decides and signs off (S10-02, S10-06)", () => {
     const { data } = await GET(`${RS}/${tabKey("HSE")}?$select=signable,signOffNote`, katrin);
     assert.equal(data.signable, true);
     await signOff("HSE", katrin);
-    const { data: tab } = await GET(`${RS}/${tabKey("HSE")}?$select=state_code,stateText,signedOffBy,signedOffAt`, katrin);
+    const { data: tab } = await GET(`${RS}/${tabKey("HSE")}?$select=state_code,stateText,signOffNote,signedOffBy,signedOffAt`, katrin);
     assert.equal(tab.state_code, "SIGNED_OFF");
     assert.equal(tab.signedOffBy, "Katrin Vogel");
-    assert.match(tab.stateText, /^Signed off by Katrin Vogel on /);
+    assert.equal(tab.stateText, "Signed off");
+    assert.match(tab.signOffNote, /^By Katrin Vogel on /);
   });
 
   it("S10-06: a signed-off tab cannot be changed", async () => {

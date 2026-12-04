@@ -197,8 +197,11 @@ annotate service.RuleVersions with @(
       CriticalityRepresentation: #WithIcon
     },
     {Value: proposalsText},
-    // What activating does, or why it is not possible yet
-    {Value: activationNote}
+    // What activating does, or why it is not possible yet; a short label, so that it does not break on tablet
+    {
+      Value: activationNote,
+      Label: '{i18n>Note}'
+    }
   ]},
   UI.FieldGroup #Import                                  : {Data: [
     {Value: importedAt},
@@ -286,17 +289,16 @@ annotate service.TabReviews with @(
       Criticality              : criticality,
       CriticalityRepresentation: #WithIcon,
       ![@UI.Importance]        : #High,
-      ![@HTML5.CssDefaults]    : {width: '21rem'}
+      ![@HTML5.CssDefaults]    : {width: '11rem'}
     },
     {
       Value: owner,
-      ![@UI.Importance]: #Medium,
+      ![@UI.Importance]: #Low,
       ![@HTML5.CssDefaults]: {width: '10rem'}
     },
     {
       Value: signOffNote,
-      ![@UI.Importance]: #High,
-      ![@HTML5.CssDefaults]: {width: '20rem'}
+      ![@UI.Importance]: #High
     },
     // An action of the selected tab (D-056); available when its owner can sign it off
     {
@@ -738,7 +740,7 @@ annotate service.OpenItems with @(
       Value                    : requestState_code,
       Criticality              : criticality,
       CriticalityRepresentation: #WithIcon,
-      ![@UI.Importance]        : #Low,
+      ![@UI.Importance]        : #High,
       ![@HTML5.CssDefaults]    : {width: '9rem'}
     }
   ]

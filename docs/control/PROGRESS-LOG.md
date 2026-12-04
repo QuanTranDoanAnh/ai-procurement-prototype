@@ -469,3 +469,17 @@ Next:
 
 Gates: verify pass, verify:ui pass (26 screens x 2 viewports, 0 errors)
 Open: DEF-006, Q-007
+
+## 2026-12-04 S10 Rule review and open items: round 4 of the visual review
+
+Done:
+- At the project owner's request, the tablet points of round 3 worked on: status word and sign-off person and time in their own columns, short label "Note" for the activation note, the focus frame of `rules-proposal` removed, Request State and Operating Company always shown in the open items. Round 4: `rules-version` passes on desktop, `rules-proposal` on tablet. Open points in the handover, section 6.
+
+In progress:
+- Nothing.
+
+Next:
+- Review of S10 by the project owner: the header label on tablet (options in the handover), Q-007.
+
+Gates: verify pass, verify:ui see the final run of the slice
+Open: DEF-006, Q-007

@@ -447,6 +447,12 @@
         },
         {
           "pause": 1500
+        },
+        {
+          "click": "[id*='RuleVersionDetail--fe::table::proposals'] .sapMSFI"
+        },
+        {
+          "pause": 800
         }
       ],
       "expect": [

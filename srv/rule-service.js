@@ -127,9 +127,9 @@ export default class RuleService extends cds.ApplicationService {
         r.signable = review.state_code === "IN_REVIEW" && open === 0 && owns;
         switch (review.state_code) {
           case "SIGNED_OFF":
-            r.stateText = text("TAB_STATE_SIGNED_OFF", locale, [review.signedOffBy, time(review.signedOffAt, locale)]);
-            // The state already says it: no note that repeats it
-            r.signOffNote = null;
+            // The state is the word; who signed off and when stand in the column Sign-Off (E6)
+            r.stateText = (await names("TabReviewStates", ["SIGNED_OFF"], locale)).get("SIGNED_OFF");
+            r.signOffNote = text("SIGN_OFF_BY", locale, [review.signedOffBy, time(review.signedOffAt, locale)]);
             break;
           case "NOT_IN_SCOPE":
             r.stateText = (await names("TabReviewStates", ["NOT_IN_SCOPE"], locale)).get("NOT_IN_SCOPE");
