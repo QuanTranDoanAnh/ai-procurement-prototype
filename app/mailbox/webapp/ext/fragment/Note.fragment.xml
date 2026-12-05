@@ -30,18 +30,18 @@
 			<VBox id="phrases" items="{path: 'phrases', templateShareable: false}" visible="{= ${isInquiry} === true }">
 				<Text text="{leadsToText}: {i18n>quoteOpen}{phrase}{i18n>quoteClose}" app:supplierContent="true" />
 			</VBox>
-			<Label text="{i18n>noAnswerLabel}" labelFor="noAnswer" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${noAnswerText} }" />
-			<Text id="noAnswer" text="{noAnswerText}" app:aiGenerated="true" visible="{= !!${noAnswerText} }" />
-			<Label text="{i18n>summaryLabel}" labelFor="summary" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${summaryText} }" />
-			<Text id="summary" text="{summaryText}" app:aiGenerated="true" visible="{= !!${summaryText} }" />
-			<Label text="{i18n>routingLabel}" labelFor="routing" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${summaryText} }" />
-			<Text id="routing" text="{routingText}" app:aiGenerated="true" visible="{= !!${summaryText} }" />
-			<Label text="{i18n>chainLabel}" labelFor="chain" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${summaryText} }" />
-			<Text id="chain" text="{chainText}" visible="{= !!${summaryText} }" />
+			<Label text="{i18n>noAnswerLabel}" labelFor="noAnswer" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${path: 'noAnswerText', targetType: 'any'} }" />
+			<Text id="noAnswer" text="{noAnswerText}" app:aiGenerated="true" visible="{= !!${path: 'noAnswerText', targetType: 'any'} }" />
+			<Label text="{i18n>summaryLabel}" labelFor="summary" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
+			<Text id="summary" text="{summaryText}" app:aiGenerated="true" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
+			<Label text="{i18n>routingLabel}" labelFor="routing" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
+			<Text id="routing" text="{routingText}" app:aiGenerated="true" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
+			<Label text="{i18n>chainLabel}" labelFor="chain" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
+			<Text id="chain" text="{chainText}" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
 			<Text id="noteBasis" text="{i18n>noteBasisText}" class="sapUiSmallMarginTop" visible="{= ${isInquiry} === true }" />
 			<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
 		</VBox>
-		<VBox id="routedResult" visible="{= !!${routedText} }" class="sapUiMediumMarginTop">
+		<VBox id="routedResult" visible="{= !!${path: 'routedText', targetType: 'any'} }" class="sapUiMediumMarginTop">
 			<Label text="{i18n>routedLabel}" labelFor="routed" showColon="true" />
 			<ObjectStatus id="routed" text="{routedText}" state="Success" icon="sap-icon://sys-enter-2" />
 		</VBox>

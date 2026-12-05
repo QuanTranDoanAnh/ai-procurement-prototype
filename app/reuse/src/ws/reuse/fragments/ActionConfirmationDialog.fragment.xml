@@ -23,7 +23,9 @@
 				<Label text="{reuse>labelActor}" labelFor="actionActor" />
 				<Text id="actionActor" text="{msg>/action/actor}" class="sapUiSmallMarginBottom" />
 				<VBox id="actionChange" class="sapUiSmallMarginBottom">
-					<Label text="{reuse>labelContent}" labelFor="actionContent" required="{msg>/action/editing}" />
+					<!-- The caller may name the content (a text for the supplier, a summary); by default the
+					     justification of an exception request -->
+					<Label text="{= ${msg>/action/contentLabel} || ${reuse>labelContent} }" labelFor="actionContent" required="{msg>/action/editing}" />
 					<!-- The text as it will be sent; a text area while the user edits it, and at once when
 					     no draft was prepared -->
 					<Text id="actionText" text="{msg>/action/content}" visible="{= !${msg>/action/editing} }" app:aiGenerated="true" />

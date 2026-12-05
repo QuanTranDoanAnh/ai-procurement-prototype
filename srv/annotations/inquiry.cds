@@ -236,6 +236,7 @@ annotate service.InquiryMessages with @(
       $Type : 'UI.DataFieldForAction',
       Action: 'InquiryService.editDraft',
       Determining: true,
+      ![@UI.Hidden]: {$edmJson: {$Not: {$Path: 'editable'}}},
       Label : '{i18n>EditDraft}',
       ![@UI.Importance]: #High
     },
@@ -243,6 +244,7 @@ annotate service.InquiryMessages with @(
       $Type : 'UI.DataFieldForAction',
       Action: 'InquiryService.switchLanguage',
       Determining: true,
+      ![@UI.Hidden]: {$edmJson: {$Not: {$Path: 'editable'}}},
       Label : '{i18n>SwitchLanguage}',
       ![@UI.Importance]: #High
     }

@@ -50,6 +50,8 @@ async function describePhrase(p, locale) {
   if (stored) p.leadsToText = text(stored.leadsTo === "Responsibility" ? "MAIL_LEADS_RESPONSIBILITY" : "MAIL_LEADS_TOPIC", locale);
 }
 
+const VIRTUAL = ["attachmentText", "attachmentCount", "noAttachmentsText", "recognisedAs", "attachmentsRead", "noAnswerText", "summaryText", "routingText", "chainText", "routedText", "draftTitle", "draftLanguage", "draftText", "draftStateText", "draftCriticality", "hasDraft", "editable", "sendable", "routable"];
+
 /** The texts of the page of a message: the agent's note, the draft and the routing */
 async function describe(row, req) {
   const locale = req.locale;
@@ -59,6 +61,8 @@ async function describe(row, req) {
   const attachments = await SELECT.from(`${DB}.Attachments`).where({ message_messageId: id });
   const drafts = await mailbox.draftsOf(id);
   const routing = await SELECT.one.from(`${DB}.RoutingProposals`).where({ message_messageId: id });
+  // Every text is in the response, empty where it does not apply
+  for (const name of VIRTUAL) row[name] = null;
 
   if (wanted(req, "attachmentText")) {
     const parts = [];
@@ -202,6 +206,7 @@ export default class InquiryService extends cds.ApplicationService {
         object: text("MAIL_OBJECT", locale, [msg.messageId, msg.subject]),
         actor: personOf(req.user),
         content: draft.currentText,
+        contentLabel: text("MAIL_CONTENT_TEXT", locale),
         aiGenerated: true,
         effect: text(draft.kind_code === "REPLY" ? "MAIL_SEND_EFFECT_REPLY" : "MAIL_SEND_EFFECT_HOLDING", locale, [language]),
       };
@@ -217,6 +222,7 @@ export default class InquiryService extends cds.ApplicationService {
         object: text("MAIL_OBJECT", locale, [msg.messageId, msg.subject]),
         actor: personOf(req.user),
         content: lang(locale) === "de" ? routing.summaryDe : routing.summaryEn,
+        contentLabel: text("MAIL_CONTENT_SUMMARY", locale),
         aiGenerated: true,
         effect: text("MAIL_ROUTE_EFFECT", locale),
       };

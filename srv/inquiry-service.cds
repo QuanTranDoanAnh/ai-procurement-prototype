@@ -155,6 +155,8 @@ service InquiryService @(path: '/odata/v4/inquiry') {
     object      : String(500);
     actor       : String(80);
     content     : String(3000);
+    /** What the content is: the text for the supplier, or the summary */
+    contentLabel : String(100);
     aiGenerated : Boolean;
     effect      : String(400);
   }

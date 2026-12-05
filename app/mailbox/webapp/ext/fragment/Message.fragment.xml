@@ -8,11 +8,11 @@
 		<Label text="{i18n>messageLabel}" labelFor="messageBody" showColon="true" />
 		<Text id="messageBody" text="{body}" renderWhitespace="true" app:supplierContent="true" />
 		<Label text="{i18n>attachmentsLabel}" labelFor="attachments" showColon="true" class="sapUiSmallMarginTop" />
-		<Text id="attachmentsNone" text="{noAttachmentsText}" visible="{= !!${noAttachmentsText} }" />
+		<Text id="attachmentsNone" text="{noAttachmentsText}" visible="{= !!${path: 'noAttachmentsText', targetType: 'any'} }" />
 		<VBox id="attachments" items="{path: 'attachments', templateShareable: false}">
 			<VBox class="sapUiTinyMarginBottom">
 				<Text text="{fileName} · {type/name} · {unitsText} · {readText}" />
-				<VBox visible="{= !!${passage} }" class="sapUiTinyMarginTop">
+				<VBox visible="{= !!${path: 'passage', targetType: 'any'} }" class="sapUiTinyMarginTop">
 					<Text text="{= ${passage} ? ${i18n>quoteOpen} + ${passage} + ${i18n>quoteClose} : '' }" app:supplierContent="true" />
 				</VBox>
 			</VBox>
