@@ -121,10 +121,11 @@
               "variantManagement": "Page",
               "navigation": {},
               "controlConfiguration": {
-                "@com.sap.vocabularies.UI.v1.PresentationVariant": {
+                "@com.sap.vocabularies.UI.v1.LineItem": {
                   "tableSettings": {
                     "type": "ResponsiveTable",
-                    "selectionMode": "None"
+                    "selectionMode": "None",
+                    "disableCopyToClipboard": true
                   }
                 }
               },

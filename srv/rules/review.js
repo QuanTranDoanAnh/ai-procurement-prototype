@@ -188,7 +188,7 @@ export async function openItems(locale, now = new Date()) {
     items.push({
       ID: `RULE-${group}-${opco}`,
       kind_code: "NO_RULE",
-      subject: text("OPEN_ITEM_NO_RULE", locale, [groupName, base.ruleVersion]),
+      subject: text("OPEN_ITEM_NO_RULE", locale, [groupName]),
       function_code: null,
       operatingCompany_code: opco,
       since,

@@ -39,7 +39,7 @@ describe("E9: the open items of the seed data (S10-08)", () => {
         assert.match(i.subject, /^EXC-\d{4} · [^,]+, [^,]+, .+$/, i.ID);
         assert.ok(i.subject.startsWith(i.ID.slice(4)), i.ID);
       } else if (i.kind_code === "CARD_NOT_DELIVERED") {
-        assert.match(i.subject, /^The card for .+ on request EXC-\d{4} was not delivered$/, i.ID);
+        assert.match(i.subject, /^EXC-\d{4} · The card for .+ was not delivered \(simulated\): .+$/, i.ID);
       } else if (i.kind_code === "NO_RULE") {
         assert.match(i.subject, /^[^:]+: no signed-off rule/, i.ID);
       } else {
@@ -52,14 +52,14 @@ describe("E9: the open items of the seed data (S10-08)", () => {
   it("the card that was not delivered", async () => {
     const cards = (await items()).filter((i) => i.kind_code === "CARD_NOT_DELIVERED");
     assert.equal(cards.length, 1);
-    assert.equal(cards[0].subject, "The card for Stefan Roth on request EXC-1009 was not delivered");
+    assert.equal(cards[0].subject, "EXC-1009 · The card for Stefan Roth was not delivered (simulated): the channel did not confirm the delivery");
     assert.equal(cards[0].function_code, "HSE");
   });
 
   it("the product group in use that no rule covers", async () => {
     const groups = (await items()).filter((i) => i.kind_code === "NO_RULE");
     assert.deepEqual(groups.map((g) => g.ID), ["RULE-DRONE-OPCO_A"]);
-    assert.match(groups[0].subject, /^Drone inspection services: no signed-off rule of rule version 2026-12/);
+    assert.match(groups[0].subject, /^Drone inspection services: no signed-off rule of the active rule version covers this product group$/);
   });
 
   it("the missing directory entry: Human Rights for Operating Company B", async () => {
@@ -77,7 +77,7 @@ describe("E9: the open items of the seed data (S10-08)", () => {
 
   it("texts in German", async () => {
     const card = (await items(as("miriam", "de"))).find((i) => i.kind_code === "CARD_NOT_DELIVERED");
-    assert.equal(card.subject, "Die Karte für Stefan Roth zur Anfrage EXC-1009 wurde nicht zugestellt");
+    assert.equal(card.subject, "EXC-1009 · Die Karte für Stefan Roth wurde nicht zugestellt (simuliert): der Kanal hat die Zustellung nicht bestätigt");
   });
 
   it("the list offers no action: it cannot be changed through the service", async () => {

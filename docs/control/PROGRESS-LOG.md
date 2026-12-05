@@ -483,3 +483,19 @@ Next:
 
 Gates: verify pass, verify:ui see the final run of the slice
 Open: DEF-006, Q-007
+
+## 2026-12-05 S10 Q-007 answered, open item list reviewed again (round 5)
+
+Done:
+- Q-007 set to answered with the project owner's text: no row navigation for the open item list, final; PF-08 changed by the owner (commit 975c5b7). The subjects already named their objects; a test now checks it for every row.
+- Visual review round 5 of `open-items-list`, five passes; both viewports pass. Fixed on the way: table settings keyed by `LineItem` (DEF-008) with the copy button disabled; column widths so that no column pops in on tablet; sort by age only; the card row begins with its request number and says "(simulated)" and what the channel reported; the product group row names "the active rule version" instead of the number.
+- Handover S10 section 6 (round 5), section 5 and section 8 updated.
+
+In progress:
+- none
+
+Next:
+- The project owner reviews S10. The rules-version tablet points of round 4 stay open.
+
+Gates: verify pass, verify:ui pass
+Open: none new (Q-007 answered)

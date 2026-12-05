@@ -701,35 +701,32 @@ annotate service.OpenItems with @(
   ],
   // Oldest first: what waits longest comes first
   UI.PresentationVariant: {
-    SortOrder     : [
-      {Property: kind_code},
-      {
-        Property  : ageDays,
-        Descending: true
-      }
-    ],
+    SortOrder     : [{
+      Property  : ageDays,
+      Descending: true
+    }],
     Visualizations: ['@UI.LineItem']
   },
   UI.LineItem           : [
     {
       Value                : kind_code,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '15rem'}
+      ![@HTML5.CssDefaults]: {width: '17%'}
     },
     {
       Value                : subject,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '25rem'}
+      ![@HTML5.CssDefaults]: {width: 'auto'}
     },
     {
       Value                : function_code,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '8rem'}
+      ![@HTML5.CssDefaults]: {width: '7.5rem'}
     },
     {
       Value                : operatingCompany_code,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '11rem'}
+      ![@HTML5.CssDefaults]: {width: '10.5rem'}
     },
     {
       Value                : ageDays,
@@ -741,7 +738,7 @@ annotate service.OpenItems with @(
       Criticality              : criticality,
       CriticalityRepresentation: #WithIcon,
       ![@UI.Importance]        : #High,
-      ![@HTML5.CssDefaults]    : {width: '9rem'}
+      ![@HTML5.CssDefaults]    : {width: '8.5rem'}
     }
   ]
 );
