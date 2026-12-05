@@ -16,7 +16,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-006 | The screen `requisition-justification` shows a draft that is kept on purpose; the UI check runs it once per viewport on the same data, so the tablet run starts with the draft of the desktop run and fails (DEF-007). How should the screen be made repeatable? | S9 | S9-12 (`npm run verify:ui` fails on one screen and viewport) | answered | 2026-12-03 |
 | Q-007 | Fidelity rule PF-08 asks every list report for row navigation; S10-08 says the open item list "offers no action", and the open item list has no detail page (architecture 6: one routing target `OpenItemList`). Does the open item list need row navigation? | S10 | Visual review of open-items-list (S10-08 is met) | answered | 2026-12-04 |
 | Q-008 | The message list shows the classification (topic, responsibility) in columns. UI-AI-01 and table 9.4 ask for the AI notice wherever a classification is shown; a generated list report has no place for the notice on a column or the table. How should the list carry it? The same applies to the history detail "Classified: Supplier inquiry: Invoice submission" | S11 | Visual review of mailbox-list, round 2 (V11) | open | 2026-12-05 |
-| Q-009 | Where do "Approve and Send" and "Route" belong on the message page of the mailbox (DEF-009)? | S11 | Visual review of mailbox-message, mailbox-draft and mailbox-routing, rounds 1 to 3 | open | 2026-12-05 |
+| Q-009 | Where do "Approve and Send" and "Route" belong on the message page of the mailbox (DEF-009)? | S11 | Visual review of mailbox-message, mailbox-draft and mailbox-routing, rounds 1 to 3 | answered | 2026-12-05 |
 
 ## Q-001
 
@@ -164,4 +164,6 @@ Options:
 Recommendation: 1 for the demo, as it follows an accepted pattern and puts each action beside what it acts on; 3 for later, once it can be verified.
 
 Blocked until the answer: nothing; the actions work (F3, F6, F9).
+
+Answer of 5 December 2026 (project owner, in chat): option 1. "Approve and Send" stays under the draft and "Route" beside the routing proposal, inside the sections. DEF-009 is deferred.
 

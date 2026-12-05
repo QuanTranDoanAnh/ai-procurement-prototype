@@ -16,7 +16,7 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 | DEF-006 | The line `"async": true` is written into `sap.ui5.rootView` of `app/readiness/webapp/manifest.json` from outside the repository; the UI5 linter rejects it for manifest version 2 (`no-removed-manifest-property`) and `npm run verify` fails | S8 | Claude Code | open | 2026-12-03 |
 | DEF-007 | UI check screen `requisition-justification` (S9-12) fails on the tablet viewport: the desktop run of the same screen leaves the draft of 10004512 open (the state the screen shows), so on the tablet run the steps that open and save the draft do not find their buttons | S9 | Claude Code | fixed | 2026-12-03 |
 | DEF-008 | Table settings in `controlConfiguration` keyed by the `UI.PresentationVariant` path of a section (for example `history/@com.sap.vocabularies.UI.v1.PresentationVariant#History`) are not applied by SAP Fiori elements 1.136.24; the key must be the `UI.LineItem` path. Since S9 the setting of the history table in `app/decisions` was ignored; in S10 the grid table of the rules table was ignored and its "More" trigger failed PF-C06 | S9 | Project owner (`npm run verify:ui`), Claude Code | fixed | 2026-12-04 |
-| DEF-009 | Message page of the mailbox (S11): no place for "Approve and Send" and "Route" passes the visual review. Footer custom actions render transparent and cannot be emphasized; buttons inside the custom sections read as a web form | S11 | ui-reviewer, rounds 1 to 3 | open | 2026-12-05 |
+| DEF-009 | Message page of the mailbox (S11): no place for "Approve and Send" and "Route" passes the visual review. Footer custom actions render transparent and cannot be emphasized; buttons inside the custom sections read as a web form | S11 | ui-reviewer, rounds 1 to 3 | deferred | 2026-12-05 |
 
 ## DEF-001
 
@@ -159,3 +159,4 @@ Three attempts, each answered "no":
 
 Not tried, because each needs a decision: an annotated action with the standard confirmation of SAP Fiori elements in place of the action confirmation (breaks UI-CNV-03 to UI-CNV-05 and D-058); a toolbar of the custom section (not offered for a custom section by the manifest of SAP Fiori elements 1.136, not verified with the Fiori MCP server, which was not available). Question Q-009.
 
+Status of DEF-009 changed to deferred on 5 December 2026 by the project owner (answer in chat): the buttons stay inside the sections, as answered in Q-009 (option 1).
