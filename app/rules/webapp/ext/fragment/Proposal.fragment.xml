@@ -1,0 +1,22 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core"
+	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+	<!-- The proposal beside its comment (UI-AI-10, S10-07). The comment of the workbook is text the
+	     tab owner did not write: plain text in quotation marks, never HTML (UI-AI-07). The proposed
+	     condition stands in for model output: it carries the local AI notice in the same container
+	     (UI-AI-01) and names what it is based on, the comment with tab and row (UI-AI-02). It is
+	     not a rule until the tab owner has decided it. Labels with a colon, as in the generated
+	     sections of the page. -->
+	<VBox id="proposal">
+		<Label text="{i18n>commentLabel}" labelFor="commentText" showColon="true" />
+		<Text id="commentText" app:supplierContent="true"
+			text="{= ${comment} ? ${i18n>quoteOpen} + ${comment} + ${i18n>quoteClose} : '' }" />
+		<Label text="{i18n>sourceLabel}" labelFor="commentSource" showColon="true" class="sapUiSmallMarginTop" />
+		<Text id="commentSource" text="{titleText}" />
+		<Label text="{i18n>proposedLabel}" labelFor="proposedText" showColon="true" class="sapUiSmallMarginTop" />
+		<VBox id="proposedCondition">
+			<Text id="proposedText" text="{proposedText}" app:aiGenerated="true" />
+			<Text id="proposedBasis" text="{i18n>proposedBasis}" class="sapUiTinyMarginTop" />
+			<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
+		</VBox>
+	</VBox>
+</core:FragmentDefinition>

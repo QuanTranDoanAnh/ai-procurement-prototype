@@ -46,10 +46,17 @@
     },
     "ws.rules": {
       "feTemplates": {
-        "QualificationRuleList": "sap.fe.templates.ListReport",
-        "QualificationRulePage": "sap.fe.templates.ObjectPage"
+        "RuleVersionList": "sap.fe.templates.ListReport",
+        "RuleVersionDetail": "sap.fe.templates.ObjectPage",
+        "RuleProposalDetail": "sap.fe.templates.ObjectPage"
       },
-      "flexibleColumnLayout": false
+      "flexibleColumnLayout": true
+    },
+    "ws.openitems": {
+      "feTemplates": {
+        "OpenItemList": "sap.fe.templates.ListReport"
+      },
+      "flexibleColumnLayout": true
     },
     "ws.mailbox": {
       "feTemplates": {

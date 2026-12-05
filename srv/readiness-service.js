@@ -1,18 +1,11 @@
 import cds from "@sap/cds";
-import { country, day, names, slpStateText, sourceText, text, time } from "./texts.js";
+import { conditionText, country, day, money, names, slpStateText, sourceText, text, time } from "./texts.js";
 import { State } from "./readiness/check.js";
 import { REQUESTABLE, addressees, directoryEntry, historyEntry, nextRequestNumber, openRequest, personOf, setCards } from "./readiness/register.js";
 import { checkItem, determineItem, determineScope, determineScopes, exceptionTargetOf, ruleBase, run } from "./readiness/store.js";
 
 const DB = "ws.procurement";
 const { SELECT, INSERT, UPDATE, DELETE } = cds.ql;
-
-/** "EUR 50,000" in the language of the request. */
-function money(value, locale) {
-  return new Intl.NumberFormat(locale || "en", { style: "currency", currency: "EUR", currencyDisplay: "code", maximumFractionDigits: 0 })
-    .format(Number(value))
-    .replace(/ /g, " ");
-}
 
 /** Why a requirement that needs purchase data applies, for example "the value of the item is at least EUR 50,000". */
 function because(req, locale) {
@@ -85,20 +78,6 @@ async function reasonText(result, locale, checkedAt = null) {
   // A check that did not answer says so and gives the time of the last result (UI-STA-05)
   if (result.reason === "CHECK_FAILED") return text("NOT_CHECKED_FAILED", locale, [group, time(checkedAt, locale) || "-"]);
   return text("NOT_CHECKED_NO_RULE", locale, [group, result.ruleVersion]);
-}
-
-/** The condition of a rule in words. */
-function conditionText(type, value, locale) {
-  switch (type) {
-    case "valueAtLeast":
-      return text("COND_VALUE", locale, [money(value, locale)]);
-    case "serviceOnSite":
-      return text("COND_ON_SITE", locale);
-    case "countryIs":
-      return text("COND_COUNTRY", locale, [country(value, locale)]);
-    default:
-      return text("COND_NONE", locale);
-  }
 }
 
 /** The next step, fixed by the state (architecture 3.4). Not AI content. */

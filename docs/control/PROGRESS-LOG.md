@@ -404,3 +404,98 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: DEF-006
+
+## 2026-12-03 S10 Rule review and open items: started, plan presented
+
+Date in UTC as the stop hook counts it; local time was 4 December 2026, about 06:00.
+
+Done:
+- S9 accepted and merged by the project owner. Before the S10 branch was opened, two manifest changes on `main` (the `"async": true` line in the requisitions and decisions manifests, and a `controlConfiguration` entry `LineItem#History` in the decisions manifest) were discarded with the owner's consent and recorded in DEF-006.
+- Branch `feature/20261204_01_s10-rule-review-open-items` opened; S10 started.
+- Specification, Flow E, architecture 2.2, 4.2, 4.4 and 6, DATA-SPEC 2.2 to 2.4, journeys 9 and 14.1, UI standards 8 and 9.4, fidelity rules PF-08, PF-09, PF-12 and PF-24 read. Plan presented.
+
+In progress:
+- Waiting for the project owner to approve the plan (questions: OpenItems as a stored table, status column of the open items, open items app of its own, layout of the rule review, wording of row 302).
+
+Next:
+- After approval: rule service and actions, activation with superseding, apps `ws.rules` and `ws.openitems`, tests, UI check screens.
+
+Gates: verify not run, verify:ui not run
+Open: DEF-006
+
+## 2026-12-04 S10 Rule review and open items: plan approved, build started
+
+Done:
+- Plan approved by the project owner with the recommendations of its section 5: OpenItems as a stored table rebuilt before each read (D-055), request state as the status column of the open items, open items as an app of its own (D-054), rule review layout (D-056), wording of row 302 as in E4.
+
+In progress:
+- Rule service, activation, apps `ws.rules` and `ws.openitems`, tests.
+
+Next:
+- `/slice-verify` when the acceptance criteria are met.
+
+Gates: verify not run, verify:ui not run
+Open: DEF-006
+
+## 2026-12-04 S10 Rule review and open items: UI check errors fixed
+
+Done:
+- Rule service with Accept, Correct, Reject, Sign Off Tab and Activate; activation supersedes requests whose requirement the new version no longer demands and checks every scope and item again; open items rebuilt before each read (D-055). 35 new service tests (`test/rules.test.js`, `test/open-items.test.js`).
+- Apps `ws.rules` (three columns) and `ws.openitems`, tiles "Qualification Rules" and "Open Items"; screens `rules-versions`, `rules-version`, `rules-proposal`, `open-items-list` registered.
+- The project owner's `npm run verify:ui` (09:52) reported 4 errors PF-C06 (growing trigger) on `rules-version` and `rules-proposal`. Cause: table settings keyed by the `PresentationVariant` path are not applied; keyed by the `LineItem` path, the rules and the history of the version are grid tables. The same wrong key in `app/decisions` since S9 restored (DEF-008).
+- "Who Decides" moved from the header of the proposal page to the section Decision; widths for the open item columns.
+
+In progress:
+- Browser run of E1 to E12: E1 to E3, E10 to E12 run; E4 to E9 not yet run in the browser (covered by service tests).
+
+Next:
+- Browser run of E4 to E9, then `/slice-handover` when the project owner asks for it.
+
+Gates: verify pass, verify:ui pass (26 screens x 2 viewports, 0 errors)
+Open: DEF-006
+
+## 2026-12-04 S10 Rule review and open items: handed over
+
+Done:
+- Visual review in three rounds; fixed: one Sign Off Tab action for the selected tab, the proposed condition as a column with the AI notice, a Tab column, "In the Check" in the rules of the version, grid tables for rules and history (DEF-008), column widths, the comment section in the style of the page. Open points of round 3 in the handover, section 6.
+- The proposal actions renamed to `acceptProposal`, `correctProposal`, `rejectProposal` (conflict of `reject` with the CAP service class). Q-007 asked (row navigation of the open items).
+- Browser run of E1 to E12. Handover report `docs/control/handovers/S10.md`.
+
+In progress:
+- Nothing.
+
+Next:
+- Review of S10 by the project owner: handover sections 6 and 10, Q-007.
+
+Gates: verify pass, verify:ui pass (26 screens x 2 viewports, 0 errors)
+Open: DEF-006, Q-007
+
+## 2026-12-04 S10 Rule review and open items: round 4 of the visual review
+
+Done:
+- At the project owner's request, the tablet points of round 3 worked on: status word and sign-off person and time in their own columns, short label "Note" for the activation note, the focus frame of `rules-proposal` removed, Request State and Operating Company always shown in the open items. Round 4: `rules-version` passes on desktop, `rules-proposal` on tablet. Open points in the handover, section 6.
+
+In progress:
+- Nothing.
+
+Next:
+- Review of S10 by the project owner: the header label on tablet (options in the handover), Q-007.
+
+Gates: verify pass, verify:ui see the final run of the slice
+Open: DEF-006, Q-007
+
+## 2026-12-05 S10 Q-007 answered, open item list reviewed again (round 5)
+
+Done:
+- Q-007 set to answered with the project owner's text: no row navigation for the open item list, final; PF-08 changed by the owner (commit 975c5b7). The subjects already named their objects; a test now checks it for every row.
+- Visual review round 5 of `open-items-list`, five passes; both viewports pass. Fixed on the way: table settings keyed by `LineItem` (DEF-008) with the copy button disabled; column widths so that no column pops in on tablet; sort by age only; the card row begins with its request number and says "(simulated)" and what the channel reported; the product group row names "the active rule version" instead of the number.
+- Handover S10 section 6 (round 5), section 5 and section 8 updated.
+
+In progress:
+- none
+
+Next:
+- The project owner reviews S10. The rules-version tablet points of round 4 stay open.
+
+Gates: verify pass, verify:ui pass
+Open: none new (Q-007 answered)

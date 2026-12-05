@@ -1,0 +1,6 @@
+{
+  "name": "openitems",
+  "version": "0.0.1",
+  "description": "SAP Fiori elements app Open Items: a read-only list of what waits for someone in the exception register, the directory and the rules. Built and served by the root project (srv/ui5-serving.js).",
+  "private": true
+}
