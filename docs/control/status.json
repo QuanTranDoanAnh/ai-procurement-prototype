@@ -87,7 +87,7 @@
     {
       "id": "S10",
       "title": "Rule review and open items",
-      "state": "ready_for_review",
+      "state": "accepted",
       "started": "2026-12-03T22:50:55.535Z",
       "branch": "feature/20261204_01_s10-rule-review-open-items",
       "readyAt": "2026-12-04T16:19:10.715Z"
