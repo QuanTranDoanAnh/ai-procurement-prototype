@@ -298,7 +298,11 @@ async function loadInquiries(start, history) {
   const HOUR = 60 * 60 * 1000;
   const minutes = (time, n) => new Date(new Date(time).getTime() + n * 60000).toISOString();
   for (const m of messages(start)) {
-    const receivedAt = new Date(start.getTime() - m.hoursAgo * HOUR).toISOString();
+    // A received time with its own minute, before the start of the service
+    const received = new Date(start.getTime() - m.hoursAgo * HOUR);
+    received.setMinutes(m.minute, 0, 0);
+    if (received > start) received.setTime(received.getTime() - HOUR);
+    const receivedAt = received.toISOString();
     const message = m.messageId;
     await INSERT.into(`${NS}.InquiryMessages`).entries({
       messageId: message,

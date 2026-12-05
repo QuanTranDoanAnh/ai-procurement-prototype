@@ -203,11 +203,7 @@
                     "route": {
                       "press": "ws.mailbox.ext.controller.MailActionConfirmation.onRoute",
                       "text": "{i18n>actionRoute}",
-                      "visible": "{= ${routable} === true }",
-                      "position": {
-                        "placement": "After",
-                        "anchor": "DataFieldForAction::InquiryService.switchLanguage"
-                      }
+                      "visible": "{= ${routable} === true }"
                     },
                     "approveAndSend": {
                       "press": "ws.mailbox.ext.controller.MailActionConfirmation.onApproveAndSend",

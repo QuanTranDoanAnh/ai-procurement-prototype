@@ -1,10 +1,10 @@
 locale;articleId;title;location
-de;KA-01;Rechnungen über SAP Business Network einreichen;Lieferanteninformation › Rechnungsstellung › Lieferantenleitfaden, Abschnitt 2
-de;KA-02;Bestellnummer auf Rechnungen;Lieferanten-FAQ, Frage 14
-de;KA-03;Lieferantenfragebogen ausfüllen: Pflichtfelder;Lieferantenhandbuch, Kapitel 4.2
-de;KA-04;Gesperrtes Konto in SAP Business Network entsperren;Lieferanteninformation › SAP Business Network › Zugang
-de;KA-05;Benutzerrollen im Lieferantenkonto in SAP Business Network;Lieferanten-FAQ, Frage 22
-de;KA-06;Lieferscheine und Wareneingang;Lieferantenhandbuch, Kapitel 6.1
-de;KA-07;Bankverbindung ändern;Lieferanten-FAQ, Frage 9
-de;KA-08;Zahlungsbedingungen und Zahlläufe;Lieferanteninformation › Zahlung › Bedingungen
-de;KA-09;Registrierung als neuer Lieferant;Lieferantenhandbuch, Kapitel 2
+de;KA-01;Rechnungen über SAP Business Network einreichen;Rechnungsstellung › Lieferantenleitfaden, Abschnitt 2
+de;KA-02;Bestellnummer auf Rechnungen;Frage 14
+de;KA-03;Lieferantenfragebogen ausfüllen: Pflichtfelder;Kapitel 4.2
+de;KA-04;Gesperrtes Konto in SAP Business Network entsperren;SAP Business Network › Zugang
+de;KA-05;Benutzerrollen im Lieferantenkonto in SAP Business Network;Frage 22
+de;KA-06;Lieferscheine und Wareneingang;Kapitel 6.1
+de;KA-07;Bankverbindung ändern;Frage 9
+de;KA-08;Zahlungsbedingungen und Zahlläufe;Zahlung › Bedingungen
+de;KA-09;Registrierung als neuer Lieferant;Kapitel 2

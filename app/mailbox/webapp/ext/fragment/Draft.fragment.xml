@@ -14,10 +14,10 @@
 			state="{= ${draftCriticality} === 3 ? 'Success' : 'Information' }"
 			icon="{= ${draftCriticality} === 3 ? 'sap-icon://sys-enter-2' : 'sap-icon://information' }" />
 		<VBox id="draftContent" class="sapUiSmallMarginTop">
-			<Label text="{i18n>draftTextLabel}" labelFor="draftText" showColon="true" />
+			<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
+			<Label text="{i18n>draftTextLabel}" labelFor="draftText" showColon="true" class="sapUiSmallMarginTop" />
 			<Text id="draftText" text="{draftText}" renderWhitespace="true" app:aiGenerated="true" />
 			<Text id="draftBasis" text="{i18n>basisText}" class="sapUiSmallMarginTop" />
-			<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
 		</VBox>
 	</VBox>
 </core:FragmentDefinition>

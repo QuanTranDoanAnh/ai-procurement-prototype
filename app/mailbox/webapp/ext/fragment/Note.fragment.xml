@@ -5,12 +5,14 @@
 	     language, attachments read, sources used; then the phrases that led to the topic. For a
 	     message without an approved answer it says why, summarises the request and proposes the
 	     routing with the escalation chain. The classification and the summary stand in for model
-	     output: they carry the local AI notice in the same container. The sources are approved
+	     output: they carry the local AI notice in the same container, placed first. The sources are approved
 	     knowledge and the quoted phrases are the supplier's text. The result of a routing is a
 	     record, not AI content, and stands outside that container. -->
 	<VBox id="note">
 		<VBox id="noteContent">
-			<Label text="{i18n>recognisedAsLabel}" labelFor="recognisedAs" showColon="true" />
+			<!-- The notice comes first, so that it stands beside the AI text however far the section is scrolled -->
+			<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
+			<Label text="{i18n>recognisedAsLabel}" labelFor="recognisedAs" showColon="true" class="sapUiSmallMarginTop" />
 			<Text id="recognisedAs" text="{recognisedAs}" app:aiGenerated="true" />
 			<Label text="{i18n>topicLabel}" labelFor="topic" showColon="true" class="sapUiSmallMarginTop" visible="{= ${isInquiry} === true }" />
 			<Text id="topic" text="{topic/name}" app:aiGenerated="true" visible="{= ${isInquiry} === true }" />
@@ -24,7 +26,7 @@
 				visible="{= ${isInquiry} === true &amp;&amp; ${approvedAnswerFound} === true }" />
 			<VBox id="sources" items="{path: 'sources', templateShareable: false}"
 				visible="{= ${isInquiry} === true &amp;&amp; ${approvedAnswerFound} === true }">
-				<Text text="{title} · {sourceName} · {location}" />
+				<Text text="{title} · {sourceName}, {location}" />
 			</VBox>
 			<Label text="{i18n>phrasesLabel}" labelFor="phrases" showColon="true" class="sapUiSmallMarginTop" visible="{= ${isInquiry} === true }" />
 			<VBox id="phrases" items="{path: 'phrases', templateShareable: false}" visible="{= ${isInquiry} === true }">
@@ -38,8 +40,8 @@
 			<Text id="routing" text="{routingText}" app:aiGenerated="true" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
 			<Label text="{i18n>chainLabel}" labelFor="chain" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
 			<Text id="chain" text="{chainText}" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
-			<Text id="noteBasis" text="{i18n>noteBasisText}" class="sapUiSmallMarginTop" visible="{= ${isInquiry} === true }" />
-			<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
+			<Text id="noteBasis" class="sapUiSmallMarginTop" visible="{= ${isInquiry} === true }"
+				text="{= ${path: 'attachmentCount', targetType: 'any'} > 0 ? ${i18n>noteBasisAttachments} : ${i18n>noteBasisText} }" />
 		</VBox>
 		<VBox id="routedResult" visible="{= !!${path: 'routedText', targetType: 'any'} }" class="sapUiMediumMarginTop">
 			<Label text="{i18n>routedLabel}" labelFor="routed" showColon="true" />

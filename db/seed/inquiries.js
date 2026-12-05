@@ -41,6 +41,7 @@ export function messages(start) {
     {
       messageId: "M1",
       hoursAgo: 3,
+      minute: 42,
       senderName: "Jana Petersen, Accounts Receivable, Hansekontor Elektronik GmbH",
       senderAddress: "j.petersen@hansekontor-elektronik.example",
       subject: "Where to send invoices for purchase orders",
@@ -84,6 +85,7 @@ export function messages(start) {
     {
       messageId: "M2",
       hoursAgo: 5,
+      minute: 17,
       senderName: "Henrik Jansen, Vertriebsinnendienst, Nordwind Metall GmbH",
       senderAddress: "h.jansen@nordwind-metall.example",
       subject: "Qualifizierungsfragebogen lässt sich nicht absenden",
@@ -136,6 +138,7 @@ export function messages(start) {
     {
       messageId: "M3",
       hoursAgo: 7,
+      minute: 5,
       senderName: "Martin Gasser, Dispatch, Rheintal Logistik AG",
       senderAddress: "m.gasser@rheintal-logistik.example",
       subject: "Account on SAP Business Network is locked",
@@ -183,6 +186,7 @@ export function messages(start) {
     {
       messageId: "M4",
       hoursAgo: 9,
+      minute: 48,
       senderName: "Thomas Rieder, Vertrieb, Alpenblick Verpackung KG",
       senderAddress: "t.rieder@alpenblick-verpackung.example",
       subject: "Anpassung der Preise im Rahmenvertrag",
@@ -247,6 +251,7 @@ export function messages(start) {
     {
       messageId: "M5",
       hoursAgo: 20,
+      minute: 26,
       senderName: "Katja Lehmann",
       senderAddress: "katja.lehmann@postfach-mail.example",
       subject: "Who in our company administers our network account",
@@ -299,6 +304,7 @@ export function messages(start) {
     {
       messageId: "M6",
       hoursAgo: 26,
+      minute: 53,
       senderName: "Clara Neumann, Visitor Services, Messebüro Nordhafen GmbH",
       senderAddress: "c.neumann@messebuero-nordhafen.example",
       subject: "Invitation to a trade fair",
@@ -322,6 +328,7 @@ export function messages(start) {
     {
       messageId: "M7",
       hoursAgo: 30,
+      minute: 11,
       senderName: "Peter Moser, Quality Manager, Inntal Elektrotechnik GmbH",
       senderAddress: "p.moser@inntal-elektrotechnik.example",
       subject: "Where does our qualification stand",

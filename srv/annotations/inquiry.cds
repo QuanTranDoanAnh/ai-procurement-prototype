@@ -159,47 +159,49 @@ annotate service.InquiryMessages with @(
     }],
     Visualizations: ['@UI.LineItem']
   },
+  // Fixed widths for short values, the rest share the width; the list fits on a tablet without pop-ins
   UI.LineItem           : [
     {
       Value                : receivedAt,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '10rem'}
+      ![@HTML5.CssDefaults]: {width: '12.5rem'}
     },
     {
       Value                : senderName,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '16rem'}
+      ![@HTML5.CssDefaults]: {width: '18%'}
     },
     {
       Value                : subject,
-      ![@UI.Importance]    : #High
-    },
-    {
-      Value                : topic_code,
-      ![@UI.Importance]    : #Medium,
-      ![@HTML5.CssDefaults]: {width: '12rem'}
-    },
-    {
-      Value                : responsibility_code,
-      ![@UI.Importance]    : #Medium,
-      ![@HTML5.CssDefaults]: {width: '10rem'}
-    },
-    {
-      Value                : language_code,
-      ![@UI.Importance]    : #Low,
-      ![@HTML5.CssDefaults]: {width: '6rem'}
-    },
-    {
-      Value                : attachmentText,
-      ![@UI.Importance]    : #Low,
-      ![@HTML5.CssDefaults]: {width: '8rem'}
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: 'auto'}
     },
     {
       Value                    : state_code,
       Criticality              : stateCriticality,
       CriticalityRepresentation: #WithIcon,
       ![@UI.Importance]        : #High,
-      ![@HTML5.CssDefaults]    : {width: '9rem'}
+      ![@HTML5.CssDefaults]    : {width: '9.5rem'}
+    },
+    {
+      Value                : topic_code,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '13%'}
+    },
+    {
+      Value                : responsibility_code,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '11%'}
+    },
+    {
+      Value                : language_code,
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '6rem'}
+    },
+    {
+      Value                : attachmentText,
+      ![@UI.Importance]    : #Medium,
+      ![@HTML5.CssDefaults]: {width: '8rem'}
     }
   ],
   // Header: who wrote, when, and the state of the message
@@ -210,19 +212,19 @@ annotate service.InquiryMessages with @(
   }, {
     $Type : 'UI.ReferenceFacet',
     ID    : 'State',
-    Target: '@UI.DataPoint#State'
+    Target: '@UI.FieldGroup#State'
   }],
   UI.FieldGroup #Received: {Data: [
     {Value: senderAddress},
     {Value: receivedAt},
     {Value: supplierName}
   ]},
-  UI.DataPoint #State   : {
+  // The state as a status with its word, not as a key figure
+  UI.FieldGroup #State   : {Data: [{
     Value                    : state_code,
-    Title                    : '{i18n>MessageState}',
     Criticality              : stateCriticality,
     CriticalityRepresentation: #WithIcon
-  },
+  }]},
   // The message, the agent's note and the draft are custom sections (D-057); the history follows
   UI.Facets             : [{
     $Type : 'UI.ReferenceFacet',
@@ -230,12 +232,12 @@ annotate service.InquiryMessages with @(
     Label : '{i18n>History}',
     Target: 'history/@UI.PresentationVariant#History'
   }],
-  // Footer: edit and switch the draft; sending and routing are custom actions with the confirmation
+  // Header: edit and switch the draft. The footer holds sending and routing, custom actions with the
+  // action confirmation (D-058)
   UI.Identification     : [
     {
       $Type : 'UI.DataFieldForAction',
       Action: 'InquiryService.editDraft',
-      Determining: true,
       ![@UI.Hidden]: {$edmJson: {$Not: {$Path: 'editable'}}},
       Label : '{i18n>EditDraft}',
       ![@UI.Importance]: #High
@@ -243,7 +245,6 @@ annotate service.InquiryMessages with @(
     {
       $Type : 'UI.DataFieldForAction',
       Action: 'InquiryService.switchLanguage',
-      Determining: true,
       ![@UI.Hidden]: {$edmJson: {$Not: {$Path: 'editable'}}},
       Label : '{i18n>SwitchLanguage}',
       ![@UI.Importance]: #High
@@ -290,8 +291,9 @@ annotate service.HistoryEntries with @(
       ![@HTML5.CssDefaults]: {width: '10rem'}
     },
     {
-      Value            : detailText,
-      ![@UI.Importance]: #Medium
+      Value                : detailText,
+      ![@UI.Importance]    : #Medium,
+      ![@HTML5.CssDefaults]: {width: 'auto'}
     }
   ]
 );
