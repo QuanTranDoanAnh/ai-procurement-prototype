@@ -29,6 +29,8 @@ service InquiryService @(path: '/odata/v4/inquiry') {
         virtual null                 as attachmentCount  : Integer,
         // "None" for a message without attachments, else empty
         virtual null                 as noAttachmentsText : String(40),
+        // "None" for a message without sources used, else empty
+        virtual null                 as noSourcesText    : String(40),
         // Agent's note: "Supplier inquiry" or "Not a supplier inquiry"
         virtual null                 as recognisedAs     : String(100),
         // Agent's note: the attachments read, with what was read

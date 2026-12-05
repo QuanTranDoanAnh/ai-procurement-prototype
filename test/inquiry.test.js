@@ -150,7 +150,7 @@ describe("F3: Anna changes one sentence and approves and sends", () => {
 describe("F4 and F5: message M2 in German", () => {
   it("states the attachment read with file name and page count, and quotes the passage", async () => {
     const m = await message("M2");
-    assert.equal(m.attachmentsRead, "Fehlermeldung_Fragebogen.pdf, 2 pages");
+    assert.match(m.attachmentsRead, /^Fehlermeldung_Fragebogen\.pdf · PDF · 2 pages · Read\nPassage used: “Fehler: Pflichtfeld/);
     const { data } = await GET(`${IS}/InquiryMessages('M2')/attachments`, anna);
     assert.match(data.value[0].passage, /Pflichtfeld/);
     assert.equal(m.draftLanguage, "German");
@@ -256,7 +256,7 @@ describe("F10: message M6 is not an inquiry", () => {
     const m = await message("M6");
     assert.equal(m.noAnswerText, "Not recognised as a supplier inquiry. Nothing was prepared.");
     assert.equal(m.hasDraft, false);
-    assert.equal(m.attachmentsRead, "Programm_Fachmesse.pptx, 8 slides: not read");
+    assert.equal(m.attachmentsRead, "Programm_Fachmesse.pptx · PowerPoint · 8 slides · Not read");
     assert.equal(m.editable || m.sendable || m.routable, false);
     assert.equal((await drafts("M6")).length, 0);
     assert.equal((await cds.ql.SELECT.from(`${DB}.RoutingProposals`).where({ message_messageId: "M6" })).length, 0);

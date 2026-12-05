@@ -109,6 +109,7 @@ annotate service.InquiryMessages with {
   attachmentText      @title: '{i18n>Attachment}'  @Core.Computed;
   attachmentCount     @UI.Hidden;
   noAttachmentsText   @Core.Computed;
+  noSourcesText       @Core.Computed;
   recognisedAs        @title: '{i18n>RecognisedAs}'  @Core.Computed;
   attachmentsRead     @title: '{i18n>AttachmentsRead}'  @Core.Computed;
   noAnswerText        @Core.Computed;

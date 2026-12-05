@@ -50,7 +50,7 @@ async function describePhrase(p, locale) {
   if (stored) p.leadsToText = text(stored.leadsTo === "Responsibility" ? "MAIL_LEADS_RESPONSIBILITY" : "MAIL_LEADS_TOPIC", locale);
 }
 
-const VIRTUAL = ["attachmentText", "attachmentCount", "noAttachmentsText", "recognisedAs", "attachmentsRead", "noAnswerText", "summaryText", "routingText", "chainText", "routedText", "draftTitle", "draftLanguage", "draftText", "draftStateText", "draftCriticality", "hasDraft", "editable", "sendable", "routable"];
+const VIRTUAL = ["attachmentText", "attachmentCount", "noAttachmentsText", "noSourcesText", "recognisedAs", "attachmentsRead", "noAnswerText", "summaryText", "routingText", "chainText", "routedText", "draftTitle", "draftLanguage", "draftText", "draftStateText", "draftCriticality", "hasDraft", "editable", "sendable", "routable"];
 
 /** The texts of the page of a message: the agent's note, the draft and the routing */
 async function describe(row, req) {
@@ -72,9 +72,16 @@ async function describe(row, req) {
   row.attachmentCount = attachments.length;
   row.noAttachmentsText = attachments.length ? null : text("MAIL_ATTACHMENTS_NONE", locale);
   row.recognisedAs = text(stored.isInquiry ? "MAIL_RECOGNISED_INQUIRY" : "MAIL_RECOGNISED_NOT", locale);
-  row.attachmentsRead = attachments.length
-    ? attachments.map((a) => text(a.read ? "MAIL_ATTACHMENT_READ" : "MAIL_ATTACHMENT_NOT_READ", locale, [a.fileName, unitsText(a, locale)])).join("\n")
-    : text("MAIL_ATTACHMENTS_NONE", locale);
+  // As in the message section: "file · type · size · read or not read"
+  const lines = [];
+  for (const a of attachments) {
+    lines.push([a.fileName, await nameOf("AttachmentTypes", a.type_code, locale), unitsText(a, locale), text(a.read ? "MAIL_READ" : "MAIL_NOT_READ", locale)].join(" · "));
+    // The passage that was used, quoted as the supplier wrote it
+    if (a.read && a.passage) lines.push(text("MAIL_PASSAGE_USED", locale, [a.passage]));
+  }
+  row.attachmentsRead = lines.length ? lines.join("\n") : text("MAIL_ATTACHMENTS_NONE", locale);
+  const sourceCount = (await SELECT.from(`${DB}.MessageSources`).columns("article_articleId").where({ message_messageId: id })).length;
+  row.noSourcesText = sourceCount ? null : text("MAIL_ATTACHMENTS_NONE", locale);
   row.noAnswerText = !stored.isInquiry
     ? text("MAIL_NOTHING_PREPARED", locale)
     : stored.noAnswerReason_code

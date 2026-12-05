@@ -1,4 +1,4 @@
-<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:f="sap.ui.layout.form"
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core"
 	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
 	<!-- The agent's note (UI-CNV-09, UI-AI-01, UI-AI-02, D-057), apart from the text that goes to the
 	     supplier. Its fields follow the order of UI standards 9.5: recognised as, topic, responsible,
@@ -11,33 +11,35 @@
 	<VBox id="note" core:require="{ handler: 'ws/mailbox/ext/controller/MailActionConfirmation' }">
 		<VBox id="noteContent" app:aiGenerated="true">
 			<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
-			<f:SimpleForm id="noteFields" editable="false" layout="ColumnLayout" columnsM="2" columnsL="2" columnsXL="2"
-				class="sapUiSmallMarginTop">
-				<f:content>
-					<Label text="{i18n>recognisedAsLabel}" labelFor="recognisedAs" />
+			<!-- The fields of UI standards 9.5 in two columns, labels above the values as in the rest of the note -->
+			<HBox id="noteFields" class="sapUiSmallMarginTop" wrap="Wrap">
+				<VBox width="50%">
+					<Label text="{i18n>recognisedAsLabel}" labelFor="recognisedAs" showColon="true" />
 					<Text id="recognisedAs" text="{recognisedAs}" />
-					<Label text="{i18n>topicLabel}" labelFor="topic" visible="{= ${isInquiry} === true }" />
-					<Text id="topic" text="{topic/name}" visible="{= ${isInquiry} === true }" />
-					<Label text="{i18n>responsibleLabel}" labelFor="responsible" visible="{= ${isInquiry} === true }" />
-					<Text id="responsible" text="{responsibility/name}" visible="{= ${isInquiry} === true }" />
-					<Label text="{i18n>languageLabel}" labelFor="language" visible="{= ${isInquiry} === true }" />
-					<Text id="language" text="{language/name}" visible="{= ${isInquiry} === true }" />
-					<Label text="{i18n>attachmentsReadLabel}" labelFor="attachmentsRead" />
+					<Label text="{i18n>topicLabel}" labelFor="topic" showColon="true" class="sapUiSmallMarginTop" />
+					<Text id="topic" text="{= ${path: 'topic/name', targetType: 'any'} || ${i18n>empty} }" />
+					<Label text="{i18n>responsibleLabel}" labelFor="responsible" showColon="true" class="sapUiSmallMarginTop" />
+					<Text id="responsible" text="{= ${path: 'responsibility/name', targetType: 'any'} || ${i18n>empty} }" />
+				</VBox>
+				<VBox width="50%">
+					<Label text="{i18n>languageLabel}" labelFor="language" showColon="true" />
+					<Text id="language" text="{language/name}" />
+					<Label text="{i18n>attachmentsReadLabel}" labelFor="attachmentsRead" showColon="true" class="sapUiSmallMarginTop" />
 					<Text id="attachmentsRead" text="{attachmentsRead}" renderWhitespace="true" />
-				</f:content>
-			</f:SimpleForm>
-			<Label text="{i18n>sourcesLabel}" labelFor="sources" showColon="true" class="sapUiSmallMarginTop"
-				visible="{= ${isInquiry} === true &amp;&amp; ${approvedAnswerFound} === true }" />
-			<VBox id="sources" items="{path: 'sources', templateShareable: false}"
-				visible="{= ${isInquiry} === true &amp;&amp; ${approvedAnswerFound} === true }">
+				</VBox>
+			</HBox>
+			<Label text="{i18n>sourcesLabel}" labelFor="sources" showColon="true" class="sapUiSmallMarginTop" />
+			<Text id="sourcesNone" text="{noSourcesText}" visible="{= !!${path: 'noSourcesText', targetType: 'any'} }" />
+			<VBox id="sources" items="{path: 'sources', templateShareable: false}">
 				<Text text="{title} · {sourceName}, {location}" />
 			</VBox>
 			<Label text="{i18n>phrasesLabel}" labelFor="phrases" showColon="true" class="sapUiSmallMarginTop" visible="{= ${isInquiry} === true }" />
 			<VBox id="phrases" items="{path: 'phrases', templateShareable: false}" visible="{= ${isInquiry} === true }">
 				<Text text="{leadsToText}: {i18n>quoteOpen}{phrase}{i18n>quoteClose}" app:supplierContent="true" />
 			</VBox>
-			<Label text="{i18n>noAnswerLabel}" labelFor="noAnswer" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${path: 'noAnswerText', targetType: 'any'} }" />
-			<Text id="noAnswer" text="{noAnswerText}" visible="{= !!${path: 'noAnswerText', targetType: 'any'} }" />
+			<!-- Why no answer is drafted, or that nothing was prepared: information, as a message strip (PF-11) -->
+			<MessageStrip id="noAnswer" text="{noAnswerText}" type="Information" showIcon="true" class="sapUiSmallMarginTop"
+				visible="{= !!${path: 'noAnswerText', targetType: 'any'} }" />
 			<Label text="{i18n>summaryLabel}" labelFor="summary" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
 			<Text id="summary" text="{summaryText}" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
 			<Label text="{i18n>routingLabel}" labelFor="routing" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
