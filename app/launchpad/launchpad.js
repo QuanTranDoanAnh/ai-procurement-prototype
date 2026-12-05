@@ -45,6 +45,7 @@
       "ExceptionRequest-decide": application("ws.decisions", "apps/decisions"),
       "QualificationRule-review": application("ws.rules", "apps/rules"),
       "OpenItem-display": application("ws.openitems", "apps/openitems"),
+      "SupplierInquiry-answer": application("ws.mailbox", "apps/mailbox"),
     };
     return {
       defaultRenderer: "fiori2",
@@ -130,6 +131,16 @@
                         subtitle: t.tileSubtitle,
                         icon: "sap-icon://activity-items",
                         targetURL: "#OpenItem-display",
+                      },
+                    },
+                    {
+                      id: "ws_tile_mailbox",
+                      tileType: "sap.ushell.ui.tile.StaticTile",
+                      properties: {
+                        title: t.mailboxTitle,
+                        subtitle: t.tileSubtitle,
+                        icon: "sap-icon://email",
+                        targetURL: "#SupplierInquiry-answer",
                       },
                     },
                   ],

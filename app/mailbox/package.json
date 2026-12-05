@@ -1,0 +1,6 @@
+{
+  "name": "mailbox",
+  "version": "0.0.1",
+  "description": "SAP Fiori elements app Supplier Mailbox (simulated): supplier inquiries with the agent's note, drafted replies and routing. Built and served by the root project (srv/ui5-serving.js).",
+  "private": true
+}

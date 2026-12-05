@@ -1,0 +1,21 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core"
+	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+	<!-- The message as received (S11-06, UI-AI-07, D-057). The e-mail and the text read from its
+	     attachments are text the buyer did not write: plain text, marked as the supplier's content,
+	     never HTML; text that looks like markup is shown as text. Attachments are listed with what
+	     was read; an attachment that was not read says so. -->
+	<VBox id="message">
+		<Label text="{i18n>messageLabel}" labelFor="messageBody" showColon="true" />
+		<Text id="messageBody" text="{body}" renderWhitespace="true" app:supplierContent="true" />
+		<Label text="{i18n>attachmentsLabel}" labelFor="attachments" showColon="true" class="sapUiSmallMarginTop" />
+		<Text id="attachmentsNone" text="{noAttachmentsText}" visible="{= !!${noAttachmentsText} }" />
+		<VBox id="attachments" items="{path: 'attachments', templateShareable: false}">
+			<VBox class="sapUiTinyMarginBottom">
+				<Text text="{fileName} · {type/name} · {unitsText} · {readText}" />
+				<VBox visible="{= !!${passage} }" class="sapUiTinyMarginTop">
+					<Text text="{= ${passage} ? ${i18n>quoteOpen} + ${passage} + ${i18n>quoteClose} : '' }" app:supplierContent="true" />
+				</VBox>
+			</VBox>
+		</VBox>
+	</VBox>
+</core:FragmentDefinition>

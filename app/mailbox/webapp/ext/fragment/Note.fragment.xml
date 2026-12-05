@@ -1,0 +1,49 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core"
+	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+	<!-- The agent's note (UI-CNV-09, UI-AI-01, UI-AI-02, D-057), apart from the text that goes to the
+	     supplier. Its fields follow the order of UI standards 9.5: recognised as, topic, responsible,
+	     language, attachments read, sources used; then the phrases that led to the topic. For a
+	     message without an approved answer it says why, summarises the request and proposes the
+	     routing with the escalation chain. The classification and the summary stand in for model
+	     output: they carry the local AI notice in the same container. The sources are approved
+	     knowledge and the quoted phrases are the supplier's text. The result of a routing is a
+	     record, not AI content, and stands outside that container. -->
+	<VBox id="note">
+		<VBox id="noteContent">
+			<Label text="{i18n>recognisedAsLabel}" labelFor="recognisedAs" showColon="true" />
+			<Text id="recognisedAs" text="{recognisedAs}" app:aiGenerated="true" />
+			<Label text="{i18n>topicLabel}" labelFor="topic" showColon="true" class="sapUiSmallMarginTop" visible="{= ${isInquiry} === true }" />
+			<Text id="topic" text="{topic/name}" app:aiGenerated="true" visible="{= ${isInquiry} === true }" />
+			<Label text="{i18n>responsibleLabel}" labelFor="responsible" showColon="true" class="sapUiSmallMarginTop" visible="{= ${isInquiry} === true }" />
+			<Text id="responsible" text="{responsibility/name}" app:aiGenerated="true" visible="{= ${isInquiry} === true }" />
+			<Label text="{i18n>languageLabel}" labelFor="language" showColon="true" class="sapUiSmallMarginTop" visible="{= ${isInquiry} === true }" />
+			<Text id="language" text="{language/name}" app:aiGenerated="true" visible="{= ${isInquiry} === true }" />
+			<Label text="{i18n>attachmentsReadLabel}" labelFor="attachmentsRead" showColon="true" class="sapUiSmallMarginTop" />
+			<Text id="attachmentsRead" text="{attachmentsRead}" renderWhitespace="true" app:aiGenerated="true" />
+			<Label text="{i18n>sourcesLabel}" labelFor="sources" showColon="true" class="sapUiSmallMarginTop"
+				visible="{= ${isInquiry} === true &amp;&amp; ${approvedAnswerFound} === true }" />
+			<VBox id="sources" items="{path: 'sources', templateShareable: false}"
+				visible="{= ${isInquiry} === true &amp;&amp; ${approvedAnswerFound} === true }">
+				<Text text="{title} · {sourceName} · {location}" />
+			</VBox>
+			<Label text="{i18n>phrasesLabel}" labelFor="phrases" showColon="true" class="sapUiSmallMarginTop" visible="{= ${isInquiry} === true }" />
+			<VBox id="phrases" items="{path: 'phrases', templateShareable: false}" visible="{= ${isInquiry} === true }">
+				<Text text="{leadsToText}: {i18n>quoteOpen}{phrase}{i18n>quoteClose}" app:supplierContent="true" />
+			</VBox>
+			<Label text="{i18n>noAnswerLabel}" labelFor="noAnswer" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${noAnswerText} }" />
+			<Text id="noAnswer" text="{noAnswerText}" app:aiGenerated="true" visible="{= !!${noAnswerText} }" />
+			<Label text="{i18n>summaryLabel}" labelFor="summary" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${summaryText} }" />
+			<Text id="summary" text="{summaryText}" app:aiGenerated="true" visible="{= !!${summaryText} }" />
+			<Label text="{i18n>routingLabel}" labelFor="routing" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${summaryText} }" />
+			<Text id="routing" text="{routingText}" app:aiGenerated="true" visible="{= !!${summaryText} }" />
+			<Label text="{i18n>chainLabel}" labelFor="chain" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${summaryText} }" />
+			<Text id="chain" text="{chainText}" visible="{= !!${summaryText} }" />
+			<Text id="noteBasis" text="{i18n>noteBasisText}" class="sapUiSmallMarginTop" visible="{= ${isInquiry} === true }" />
+			<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
+		</VBox>
+		<VBox id="routedResult" visible="{= !!${routedText} }" class="sapUiMediumMarginTop">
+			<Label text="{i18n>routedLabel}" labelFor="routed" showColon="true" />
+			<ObjectStatus id="routed" text="{routedText}" state="Success" icon="sap-icon://sys-enter-2" />
+		</VBox>
+	</VBox>
+</core:FragmentDefinition>

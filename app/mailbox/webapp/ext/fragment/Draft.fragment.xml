@@ -1,0 +1,23 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core"
+	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+	<!-- The text that goes to the supplier (UI-CNV-09, UI-AI-06, D-057): the drafted reply or the
+	     holding reply, in the reply language, apart from the agent's note. It is marked as a draft
+	     that has not been sent until approveAndSend has sent it; then it shows the sent text with
+	     approver and time, "(simulated)". The draft stands in for model output and carries the
+	     local AI notice in the same container. Editing, switching the language, sending and routing
+	     are actions in the footer; sending and routing open the action confirmation (D-058). -->
+	<VBox id="draft">
+		<Label text="{i18n>draftKindLabel}" labelFor="draftKind" showColon="true" />
+		<Text id="draftKind" text="{draftTitle} · {draftLanguage}" />
+		<Label text="{i18n>draftStateLabel}" labelFor="draftState" showColon="true" class="sapUiSmallMarginTop" />
+		<ObjectStatus id="draftState" text="{draftStateText}"
+			state="{= ${draftCriticality} === 3 ? 'Success' : 'Information' }"
+			icon="{= ${draftCriticality} === 3 ? 'sap-icon://sys-enter-2' : 'sap-icon://information' }" />
+		<VBox id="draftContent" class="sapUiSmallMarginTop">
+			<Label text="{i18n>draftTextLabel}" labelFor="draftText" showColon="true" />
+			<Text id="draftText" text="{draftText}" renderWhitespace="true" app:aiGenerated="true" />
+			<Text id="draftBasis" text="{i18n>basisText}" class="sapUiSmallMarginTop" />
+			<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
+		</VBox>
+	</VBox>
+</core:FragmentDefinition>

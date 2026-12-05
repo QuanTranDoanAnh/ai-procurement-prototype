@@ -1,0 +1,10 @@
+locale;code;name
+de;INVOICE_SUBMISSION;Rechnungseinreichung
+de;SUPPLIER_QUESTIONNAIRE;Lieferantenfragebogen
+de;NETWORK_ACCESS;Zugang zu SAP Business Network
+de;COMMERCIAL_TERMS;Kaufmännische Bedingungen
+de;ACCOUNT_ROLES;Rollen im Lieferantenkonto
+de;QUALIFICATION_STATUS;Stand der Qualifizierung
+de;DELIVERY;Lieferung und Wareneingang
+de;MASTER_DATA;Lieferantenstammdaten
+de;PAYMENT;Zahlung

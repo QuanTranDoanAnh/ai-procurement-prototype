@@ -457,3 +457,171 @@ entity OpenItems {
       /** Semantic state of the request state (UI standards 6.3); empty for other kinds */
       criticality      : Integer;
 }
+
+// ---------------------------------------------------------------------------
+// 2.5 Supplier inquiry (architecture 2.5 and 4.5; S11)
+// ---------------------------------------------------------------------------
+
+/** State of a message (D-059): Draft ready → Answered; Needs routing → Routed; Not an inquiry stays */
+entity MessageStates : CodeList {
+  key code : String(20);
+}
+
+/** Language of a message and of a draft */
+entity MessageLanguages : CodeList {
+  key code : String(2);
+}
+
+/** Topics of supplier inquiries */
+entity Topics : CodeList {
+  key code : String(30);
+}
+
+/** Who can answer an inquiry: the customer, SAP Business Network, or the supplier's own organisation */
+entity Responsibilities : CodeList {
+  key code : String(20);
+}
+
+entity AttachmentTypes : CodeList {
+  key code : String(20);
+}
+
+/** Reply or holding reply */
+entity DraftKinds : CodeList {
+  key code : String(10);
+}
+
+entity DraftStates : CodeList {
+  key code : String(10);
+}
+
+/** Why a message of a supplier inquiry has no drafted answer */
+entity NoAnswerReasons : CodeList {
+  key code : String(20);
+}
+
+/** The customer's chain: buyer, key user of the operating company, central administration, ticket */
+entity EscalationLevels : CodeList {
+  key code     : String(20);
+      sequence : Integer;
+}
+
+/** An e-mail in the mailbox (simulated). Body and attachment text are data, stored as plain text */
+entity InquiryMessages {
+  key messageId           : String(4);
+      receivedAt          : Timestamp;
+      senderName          : String(120);
+      senderAddress       : String(120);
+      subject             : String(200);
+      body                : String(3000);
+      language            : Association to MessageLanguages;
+      /** The supplier recognised from the sender or the content; empty if none */
+      supplier            : Association to Suppliers;
+      isInquiry           : Boolean;
+      topic               : Association to Topics;
+      responsibility      : Association to Responsibilities;
+      approvedAnswerFound : Boolean;
+      /** Why no answer is drafted, for an inquiry without an approved answer */
+      noAnswerReason      : Association to NoAnswerReasons;
+      state               : Association to MessageStates;
+      /** The language of the draft the buyer has in front of them (position C10) */
+      replyLanguage       : Association to MessageLanguages;
+      attachments         : Composition of many Attachments
+                              on attachments.message = $self;
+      phrases             : Composition of many ClassificationPhrases
+                              on phrases.message = $self;
+      sources             : Composition of many MessageSources
+                              on sources.message = $self;
+      drafts              : Composition of many Drafts
+                              on drafts.message = $self;
+      routing             : Composition of one RoutingProposals
+                              on routing.message = $self;
+      history             : Association to many HistoryEntries
+                              on  history.objectKey  = messageId
+                              and history.objectType = 'InquiryMessage';
+}
+
+/** Files of a message; read or not, with the passage that was used */
+entity Attachments {
+  key message  : Association to InquiryMessages;
+  key fileName : String(120);
+      type     : Association to AttachmentTypes;
+      sizeKb   : Integer;
+      /** Pages, sheets or slides, by type */
+      units    : Integer;
+      read     : Boolean;
+      passage  : String(1000);
+}
+
+/** The phrases of the message that led to topic and responsibility */
+entity ClassificationPhrases {
+  key message  : Association to InquiryMessages;
+  key position : Integer;
+      phrase   : String(300);
+      leadsTo  : String(20) enum {
+        Topic;
+        Responsibility;
+      };
+}
+
+/** Approved knowledge (simulated sources) */
+entity KnowledgeArticles {
+  key articleId   : String(10);
+      title       : localized String(200);
+      sourceName  : String(80);
+      location    : localized String(200);
+      topic       : Association to Topics;
+      lastChanged : Date;
+}
+
+/** The articles used for a message */
+entity MessageSources {
+  key message : Association to InquiryMessages;
+  key article : Association to KnowledgeArticles;
+}
+
+/** Drafted reply or holding reply, one per message, kind and language; each language keeps its own text */
+entity Drafts {
+  key message      : Association to InquiryMessages;
+  key kind         : Association to DraftKinds;
+  key language     : Association to MessageLanguages;
+      preparedText : String(3000);
+      currentText  : String(3000);
+      editedBy     : String(80);
+      editedAt     : Timestamp;
+      state        : Association to DraftStates;
+      approvedBy   : String(80);
+      sentAt       : Timestamp;
+      /** The text as sent: the text the buyer confirmed */
+      sentText     : String(3000);
+}
+
+/** Where a message without a drafted answer should go, with a summary in English and German */
+entity RoutingProposals {
+  key message   : Association to InquiryMessages;
+      level     : Association to EscalationLevels;
+      recipient : String(120);
+      summaryEn : String(1000);
+      summaryDe : String(1000);
+      routedBy      : String(80);
+      routedAt      : Timestamp;
+      /** The summary as it was confirmed and forwarded */
+      routedSummary : String(1000);
+}
+
+/**
+ * A send or a routing that a buyer has prepared and not yet confirmed (D-058). Only approveAndSend
+ * or route with its ID, by the user who prepared it, executes it; cancelAction deletes it.
+ */
+entity PreparedMailActions {
+  key ID         : UUID;
+      preparedBy : String(20);
+      preparedAt : Timestamp;
+      message    : Association to InquiryMessages;
+      kind       : String(10) enum {
+        Send;
+        Route;
+      };
+      draftKind  : Association to DraftKinds;
+      language   : Association to MessageLanguages;
+}

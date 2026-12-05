@@ -499,3 +499,18 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: none new (Q-007 answered)
+
+## 2026-12-05 S11 Supplier mailbox: plan approved, build started
+
+Done:
+- Slice S11 started on branch `feature/20261205_01_s11-supplier-mailbox`.
+- Plan approved by the project owner with decisions D-057 to D-061 (custom sections of the message page, sending and routing through the action confirmation, state words of a message, invented routing recipients, no flexible column layout).
+
+In progress:
+- Data model, seed data, `InquiryService`, `app/mailbox`.
+
+Next:
+- Tests for S11-02 to S11-08 and S11-11; screens in `ui-fidelity.config.json`; `/slice-verify`.
+
+Gates: verify not run, verify:ui not run
+Open: none

@@ -95,7 +95,9 @@
     {
       "id": "S11",
       "title": "Supplier mailbox",
-      "state": "not_started"
+      "state": "in_progress",
+      "started": "2026-12-05T02:02:22.458Z",
+      "branch": "feature/20261205_01_s11-supplier-mailbox"
     },
     {
       "id": "S12",
