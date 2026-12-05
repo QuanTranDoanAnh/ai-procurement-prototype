@@ -23,6 +23,7 @@ import {
   tabReviews,
   undeliveredCards,
 } from "./data.js";
+import { articleChanges, messages } from "./inquiries.js";
 
 const NS = "ws.procurement";
 /** User IDs of the mock users among the requesters (D-049); invented persons have none */
@@ -280,7 +281,69 @@ export async function loadSeed(start = new Date()) {
   await INSERT.into(`${NS}.PreparedTexts`).entries(texts.map(({ de, ...t }) => t));
   await INSERT.into(`${NS}.PreparedTexts.texts`).entries(texts.map((t) => ({ ID: t.ID, locale: "de", text: t.de })));
 
+  await loadInquiries(start, history);
+
   await INSERT.into(`${NS}.HistoryEntries`).entries(history);
+}
+
+/**
+ * The messages of the mailbox (DATA-SPEC section 5) with their history at the start (section 6):
+ * received, classified, and what applies of attachment read, sources used, draft created.
+ */
+async function loadInquiries(start, history) {
+  const { INSERT, UPDATE } = cds.ql;
+  for (const [articleId, days] of Object.entries(articleChanges)) {
+    await UPDATE(`${NS}.KnowledgeArticles`).set({ lastChanged: date(start, days) }).where({ articleId });
+  }
+  const HOUR = 60 * 60 * 1000;
+  const minutes = (time, n) => new Date(new Date(time).getTime() + n * 60000).toISOString();
+  for (const m of messages(start)) {
+    // A received time with its own minute, before the start of the service
+    const received = new Date(start.getTime() - m.hoursAgo * HOUR);
+    received.setMinutes(m.minute, 0, 0);
+    if (received > start) received.setTime(received.getTime() - HOUR);
+    const receivedAt = received.toISOString();
+    const message = m.messageId;
+    await INSERT.into(`${NS}.InquiryMessages`).entries({
+      messageId: message,
+      receivedAt,
+      senderName: m.senderName,
+      senderAddress: m.senderAddress,
+      subject: m.subject,
+      body: m.body,
+      language_code: m.language,
+      supplier_supplierNumber: m.supplier,
+      isInquiry: m.isInquiry,
+      topic_code: m.topic,
+      responsibility_code: m.responsibility,
+      approvedAnswerFound: m.approvedAnswerFound,
+      noAnswerReason_code: m.noAnswerReason ?? null,
+      state_code: m.state,
+      replyLanguage_code: m.language,
+    });
+    if (m.attachments.length) {
+      await INSERT.into(`${NS}.Attachments`).entries(m.attachments.map((a) => ({ message_messageId: message, fileName: a.fileName, type_code: a.type, sizeKb: a.sizeKb, units: a.units, read: a.read, passage: a.passage })));
+    }
+    if (m.phrases.length) {
+      await INSERT.into(`${NS}.ClassificationPhrases`).entries(m.phrases.map(([phrase, leadsTo], i) => ({ message_messageId: message, position: i + 1, phrase, leadsTo })));
+    }
+    if (m.sources.length) {
+      await INSERT.into(`${NS}.MessageSources`).entries(m.sources.map((article) => ({ message_messageId: message, article_articleId: article })));
+    }
+    const drafts = Object.entries(m.drafts).flatMap(([kind, texts]) =>
+      Object.entries(texts).map(([language, text]) => ({ message_messageId: message, kind_code: kind, language_code: language, preparedText: text, currentText: text, state_code: "DRAFT" })),
+    );
+    if (drafts.length) await INSERT.into(`${NS}.Drafts`).entries(drafts);
+    if (m.routing) await INSERT.into(`${NS}.RoutingProposals`).entries({ message_messageId: message, level_code: m.routing.level, recipient: m.routing.recipient, summaryEn: m.routing.summaryEn, summaryDe: m.routing.summaryDe });
+
+    // The steps of the mailbox are done by the system; a person appears where a person acted
+    const SYSTEM = "System";
+    history.push(entry("InquiryMessage", message, receivedAt, SYSTEM, "RECEIVED", m.senderAddress));
+    history.push(entry("InquiryMessage", message, minutes(receivedAt, 1), SYSTEM, "CLASSIFIED", m.isInquiry ? m.topic : null));
+    for (const a of m.attachments.filter((x) => x.read)) history.push(entry("InquiryMessage", message, minutes(receivedAt, 2), SYSTEM, "ATTACHMENT_READ", a.fileName));
+    if (m.sources.length) history.push(entry("InquiryMessage", message, minutes(receivedAt, 3), SYSTEM, "SOURCES_USED", m.sources.join(", ")));
+    for (const kind of Object.keys(m.drafts)) history.push(entry("InquiryMessage", message, minutes(receivedAt, 4), SYSTEM, "DRAFT_CREATED", kind));
+  }
 }
 
 /**

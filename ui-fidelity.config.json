@@ -475,6 +475,114 @@
         ".sapFDynamicPage",
         ".sapUiMdcTable"
       ]
+    },
+    {
+      "name": "mailbox-list",
+      "url": "/launchpad.html#SupplierInquiry-answer",
+      "waitFor": ".sapUiMdcTable .sapMListTblRow",
+      "steps": [
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        ".sapFDynamicPage",
+        ".sapUiMdcTable"
+      ]
+    },
+    {
+      "name": "mailbox-message",
+      "url": "/launchpad.html#SupplierInquiry-answer&/InquiryMessages('M1')",
+      "waitFor": "[id*='InquiryMessagePage'] .sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 2000
+        },
+        {
+          "click": "[id$='InquiryMessagePage--fe::CustomSection::Note-anchor']"
+        },
+        {
+          "pause": 800
+        },
+        {
+          "click": "#shell-header"
+        },
+        {
+          "pause": 800
+        }
+      ],
+      "expect": [
+        "[id*='InquiryMessagePage'] .sapUxAPObjectPageLayout"
+      ]
+    },
+    {
+      "name": "mailbox-draft",
+      "url": "/launchpad.html#SupplierInquiry-answer&/InquiryMessages('M1')",
+      "waitFor": "[id*='InquiryMessagePage'] .sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 2000
+        },
+        {
+          "click": "[id$='InquiryMessagePage--fe::CustomSection::Draft-anchor']"
+        },
+        {
+          "pause": 800
+        },
+        {
+          "click": "#shell-header"
+        },
+        {
+          "pause": 800
+        }
+      ],
+      "expect": [
+        "[id*='InquiryMessagePage'] .sapUxAPObjectPageLayout"
+      ]
+    },
+    {
+      "name": "mailbox-routing",
+      "url": "/launchpad.html#SupplierInquiry-answer&/InquiryMessages('M4')",
+      "waitFor": "[id*='InquiryMessagePage'] .sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 2000
+        },
+        {
+          "click": "[id$='InquiryMessagePage--fe::CustomSection::Note-anchor']"
+        },
+        {
+          "pause": 800
+        },
+        {
+          "click": "#shell-header"
+        },
+        {
+          "pause": 800
+        }
+      ],
+      "expect": [
+        "[id*='InquiryMessagePage'] .sapUxAPObjectPageLayout"
+      ]
+    },
+    {
+      "name": "mailbox-not-inquiry",
+      "url": "/launchpad.html#SupplierInquiry-answer&/InquiryMessages('M6')",
+      "waitFor": "[id*='InquiryMessagePage'] .sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 2000
+        },
+        {
+          "click": "#shell-header"
+        },
+        {
+          "pause": 800
+        }
+      ],
+      "expect": [
+        "[id*='InquiryMessagePage'] .sapUxAPObjectPageLayout"
+      ]
     }
   ]
 }

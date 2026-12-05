@@ -19,3 +19,11 @@ de;PROPOSAL_DECIDED;Vorschlag entschieden
 de;ACTIVATED;Aktiviert
 de;CHECK_FAILED;Prüfung nicht beantwortet
 de;JUSTIFICATION_NO_LONGER_APPLIES;Begründung gilt nicht mehr
+de;RECEIVED;Eingegangen
+de;CLASSIFIED;Klassifiziert
+de;ATTACHMENT_READ;Anhang gelesen
+de;SOURCES_USED;Quellen verwendet
+de;DRAFT_CREATED;Entwurf erstellt
+de;DRAFT_EDITED;Entwurf bearbeitet
+de;SENT;Freigegeben und gesendet (simuliert)
+de;ROUTED;Weitergeleitet (simuliert)

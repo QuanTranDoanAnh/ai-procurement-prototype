@@ -16,6 +16,7 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 | DEF-006 | The line `"async": true` is written into `sap.ui5.rootView` of `app/readiness/webapp/manifest.json` from outside the repository; the UI5 linter rejects it for manifest version 2 (`no-removed-manifest-property`) and `npm run verify` fails | S8 | Claude Code | open | 2026-12-03 |
 | DEF-007 | UI check screen `requisition-justification` (S9-12) fails on the tablet viewport: the desktop run of the same screen leaves the draft of 10004512 open (the state the screen shows), so on the tablet run the steps that open and save the draft do not find their buttons | S9 | Claude Code | fixed | 2026-12-03 |
 | DEF-008 | Table settings in `controlConfiguration` keyed by the `UI.PresentationVariant` path of a section (for example `history/@com.sap.vocabularies.UI.v1.PresentationVariant#History`) are not applied by SAP Fiori elements 1.136.24; the key must be the `UI.LineItem` path. Since S9 the setting of the history table in `app/decisions` was ignored; in S10 the grid table of the rules table was ignored and its "More" trigger failed PF-C06 | S9 | Project owner (`npm run verify:ui`), Claude Code | fixed | 2026-12-04 |
+| DEF-009 | Message page of the mailbox (S11): no place for "Approve and Send" and "Route" passes the visual review. Footer custom actions render transparent and cannot be emphasized; buttons inside the custom sections read as a web form | S11 | ui-reviewer, rounds 1 to 3 | deferred | 2026-12-05 |
 
 ## DEF-001
 
@@ -145,3 +146,17 @@ Steps: open `#QualificationRule-review&/RuleVersions('2027-01')`. The rules tabl
 
 Cause, verified in the browser: the manifest keyed the table settings with the target of the section facet, `rules/@com.sap.vocabularies.UI.v1.PresentationVariant#Rules`. SAP Fiori elements did not apply them; keyed with `rules/@com.sap.vocabularies.UI.v1.LineItem#Rules`, the table is a grid table and the trigger is gone. The history of 2027-01 has 11 entries, so its table showed "More [ 10 / 11 ]" as well; it is a grid table now too. S9 had changed the key of the history table in `app/decisions` to the `PresentationVariant` path (D-053 work, commit 185f734); its setting (ResponsiveTable, the default) was therefore ignored without a visible effect. Restored to `LineItem#History`. This also explains the `LineItem#History` entry that the tool of DEF-006 wrote into that manifest on 4 December. `app/readiness` keys `requirements/@…PresentationVariant#LookUp` (accepted slice); not changed in S10, named in the handover.
 
+## DEF-009
+
+Found by: visual review of S11 (ui-reviewer), `mailbox-message`, `mailbox-draft` and `mailbox-routing`, rounds 1 to 3 on 5 December 2026.
+
+Steps: open the mailbox as `anna`, open M1 or M4.
+
+Three attempts, each answered "no":
+1. Round 1: "Approve and Send" and "Route" as custom footer actions of the manifest, beside the annotated footer actions "Edit Draft" and "Switch Language". The custom actions render transparent, the annotated ones outlined: the main action looks weakest (V8, V10).
+2. Round 2: `buttonType: "Ghost"` on the custom footer actions has no effect (SAP Fiori elements 1.136 allows only Ghost or Transparent and does not apply it in the footer); "Edit Draft" and "Switch Language" moved to the page header, so the footer held only the two transparent actions. They read as links; nothing is emphasized (V8).
+3. Round 3: "Approve and Send" as an emphasized button under the draft and "Route" as a button in the agent's note, inside the custom sections. They read as a web form; actions of the draft sit in two places (V4, V10).
+
+Not tried, because each needs a decision: an annotated action with the standard confirmation of SAP Fiori elements in place of the action confirmation (breaks UI-CNV-03 to UI-CNV-05 and D-058); a toolbar of the custom section (not offered for a custom section by the manifest of SAP Fiori elements 1.136, not verified with the Fiori MCP server, which was not available). Question Q-009.
+
+Status of DEF-009 changed to deferred on 5 December 2026 by the project owner (answer in chat): the buttons stay inside the sections, as answered in Q-009 (option 1).

@@ -499,3 +499,36 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: none new (Q-007 answered)
+
+## 2026-12-05 S11 Supplier mailbox: plan approved, build started
+
+Done:
+- Slice S11 started on branch `feature/20261205_01_s11-supplier-mailbox`.
+- Plan approved by the project owner with decisions D-057 to D-061 (custom sections of the message page, sending and routing through the action confirmation, state words of a message, invented routing recipients, no flexible column layout).
+
+In progress:
+- Data model, seed data, `InquiryService`, `app/mailbox`.
+
+Next:
+- Tests for S11-02 to S11-08 and S11-11; screens in `ui-fidelity.config.json`; `/slice-verify`.
+
+Gates: verify not run, verify:ui not run
+Open: none
+
+## 2026-12-05 S11 Supplier mailbox: built, verified, handed over
+
+Done:
+- Entities of architecture 2.5 with code lists and the seed of DATA-SPEC 5 and 6 (`db/seed/inquiries.js`): seven messages, nine articles, drafts and holding replies in EN/DE, routing proposals, start history.
+- `InquiryService` with the rules of architecture 4.5 (`srv/inquiry/mailbox.js`): edit per language, switch, prepare and approveAndSend, prepare and route, cancel; 29 tests in `test/inquiry.test.js`.
+- App `app/mailbox` (D-057 to D-062): list report, full-width message page with the message, the agent's note, the draft and the history; sending and routing through the action confirmation of `ws.reuse` (new options `execute` and `contentLabel`).
+- F1 to F12 run in the browser (Playwright script in the scratchpad).
+- Visual review in four rounds; fixes recorded in `docs/control/handovers/S11.md`, section 6.
+
+In progress:
+- none
+
+Next:
+- The project owner reviews S11 and answers Q-008 and Q-009 (DEF-009).
+
+Gates: verify pass, verify:ui pass
+Open: DEF-009, Q-008, Q-009

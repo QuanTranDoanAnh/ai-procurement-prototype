@@ -1,0 +1,223 @@
+{
+  "_version": "2.0.0",
+  "sap.app": {
+    "id": "ws.mailbox",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "0.0.1"
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "resources": "resources.json",
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/inquiry/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "odataVersion": "4.0"
+        }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "SupplierInquiry-answer": {
+          "semanticObject": "SupplierInquiry",
+          "action": "answer",
+          "title": "{{appTitle}}",
+          "subTitle": "{{appSubTitle}}",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://email"
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": true,
+    "dependencies": {
+      "minUI5Version": "1.136.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.fe.templates": {},
+        "ws.reuse": {},
+        "sap.ui.layout": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "ws.mailbox.i18n.i18n",
+          "supportedLocales": [
+            "en",
+            "de"
+          ],
+          "fallbackLocale": "en"
+        }
+      },
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true
+        }
+      },
+      "@i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "uri": "i18n/i18n.properties",
+        "settings": {
+          "supportedLocales": [
+            "en",
+            "de"
+          ],
+          "fallbackLocale": "en"
+        }
+      },
+      "reuse": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "ws.reuse.i18n.i18n",
+          "supportedLocales": [
+            "en",
+            "de"
+          ],
+          "fallbackLocale": "en"
+        }
+      }
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "viewType": "XML"
+      },
+      "routes": [
+        {
+          "pattern": ":?query:",
+          "name": "InquiryMessageList",
+          "target": "InquiryMessageList"
+        },
+        {
+          "pattern": "InquiryMessages({key}):?query:",
+          "name": "InquiryMessagePage",
+          "target": "InquiryMessagePage"
+        }
+      ],
+      "targets": {
+        "InquiryMessageList": {
+          "type": "Component",
+          "id": "InquiryMessageList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "contextPath": "/InquiryMessages",
+              "variantManagement": "Page",
+              "navigation": {
+                "InquiryMessages": {
+                  "detail": {
+                    "route": "InquiryMessagePage"
+                  }
+                }
+              },
+              "controlConfiguration": {
+                "@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "selectionMode": "None",
+                    "disableCopyToClipboard": true
+                  }
+                }
+              },
+              "initialLoad": "Enabled"
+            }
+          }
+        },
+        "InquiryMessagePage": {
+          "type": "Component",
+          "id": "InquiryMessagePage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "contextPath": "/InquiryMessages",
+              "editableHeaderContent": false,
+              "controlConfiguration": {
+                "history/@com.sap.vocabularies.UI.v1.LineItem#History": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "selectionMode": "None",
+                    "disableCopyToClipboard": true
+                  }
+                }
+              },
+              "content": {
+                "body": {
+                  "sections": {
+                    "Message": {
+                      "template": "ws.mailbox.ext.fragment.Message",
+                      "title": "{i18n>sectionMessage}",
+                      "position": {
+                        "placement": "Before",
+                        "anchor": "History"
+                      }
+                    },
+                    "Note": {
+                      "template": "ws.mailbox.ext.fragment.Note",
+                      "title": "{i18n>sectionNote}",
+                      "position": {
+                        "placement": "After",
+                        "anchor": "Message"
+                      }
+                    },
+                    "Draft": {
+                      "template": "ws.mailbox.ext.fragment.Draft",
+                      "title": "{i18n>sectionDraft}",
+                      "visible": "{= ${hasDraft} === true }",
+                      "position": {
+                        "placement": "After",
+                        "anchor": "Note"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "rootView": {
+      "viewName": "sap.fe.templates.RootContainer.view.NavContainer",
+      "type": "XML",
+      "id": "appRootView"
+    }
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
+  },
+  "sap.fe": {
+    "app": {
+      "enableLazyLoading": true
+    }
+  }
+}

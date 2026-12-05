@@ -1,0 +1,10 @@
+articleId;sourceName;topic_code;title;location
+KA-01;SharePoint: Supplier Information;INVOICE_SUBMISSION;Submitting invoices through SAP Business Network;Invoicing › Supplier guide, section 2
+KA-02;Supplier Q&A;INVOICE_SUBMISSION;Purchase order number on invoices;Question 14
+KA-03;Supplier Manual;SUPPLIER_QUESTIONNAIRE;Completing the supplier questionnaire: mandatory fields;Chapter 4.2
+KA-04;SharePoint: Supplier Information;NETWORK_ACCESS;Locked account on SAP Business Network: how to unlock it;SAP Business Network › Access
+KA-05;Supplier Q&A;ACCOUNT_ROLES;User roles in a supplier account on SAP Business Network;Question 22
+KA-06;Supplier Manual;DELIVERY;Delivery notes and goods receipt;Chapter 6.1
+KA-07;Supplier Q&A;MASTER_DATA;Changing bank details;Question 9
+KA-08;SharePoint: Supplier Information;PAYMENT;Payment terms and payment runs;Payment › Terms
+KA-09;Supplier Manual;MASTER_DATA;Registering as a new supplier;Chapter 2

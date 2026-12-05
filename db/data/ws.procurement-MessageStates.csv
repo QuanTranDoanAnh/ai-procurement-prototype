@@ -1,0 +1,6 @@
+code;name
+DRAFT_READY;Draft ready
+NEEDS_ROUTING;Needs routing
+ANSWERED;Answered
+ROUTED;Routed
+NOT_INQUIRY;Not an inquiry

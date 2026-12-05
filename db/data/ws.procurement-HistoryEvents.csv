@@ -19,3 +19,11 @@ PROPOSAL_DECIDED;Proposal decided
 ACTIVATED;Activated
 CHECK_FAILED;Check did not answer
 JUSTIFICATION_NO_LONGER_APPLIES;Justification no longer applies
+RECEIVED;Received
+CLASSIFIED;Classified
+ATTACHMENT_READ;Attachment read
+SOURCES_USED;Sources used
+DRAFT_CREATED;Draft created
+DRAFT_EDITED;Draft edited
+SENT;Approved and sent (simulated)
+ROUTED;Routed (simulated)

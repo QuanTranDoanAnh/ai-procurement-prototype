@@ -15,6 +15,8 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-005 | The supplier list shows "Status per Product Group" as one text cell ("On-site installation services: Gap, Steel components: Ready") without semantic state. Keep it, drop it, or move the per-group status into slice S7? | S6 | Visual review of readiness-list (S6-03 is met) | answered | 2026-12-02 |
 | Q-006 | The screen `requisition-justification` shows a draft that is kept on purpose; the UI check runs it once per viewport on the same data, so the tablet run starts with the draft of the desktop run and fails (DEF-007). How should the screen be made repeatable? | S9 | S9-12 (`npm run verify:ui` fails on one screen and viewport) | answered | 2026-12-03 |
 | Q-007 | Fidelity rule PF-08 asks every list report for row navigation; S10-08 says the open item list "offers no action", and the open item list has no detail page (architecture 6: one routing target `OpenItemList`). Does the open item list need row navigation? | S10 | Visual review of open-items-list (S10-08 is met) | answered | 2026-12-04 |
+| Q-008 | The message list shows the classification (topic, responsibility) in columns. UI-AI-01 and table 9.4 ask for the AI notice wherever a classification is shown; a generated list report has no place for the notice on a column or the table. How should the list carry it? The same applies to the history detail "Classified: Supplier inquiry: Invoice submission" | S11 | Visual review of mailbox-list, round 2 (V11) | open | 2026-12-05 |
+| Q-009 | Where do "Approve and Send" and "Route" belong on the message page of the mailbox (DEF-009)? | S11 | Visual review of mailbox-message, mailbox-draft and mailbox-routing, rounds 1 to 3 | answered | 2026-12-05 |
 
 ## Q-001
 
@@ -136,4 +138,32 @@ Condition: because a row cannot be opened, each row must name its object so that
 Option 2 is not planned for S12: S12 adds no screens or flows. If navigation from this list is wanted later, it comes as a decision of the project owner.
 
 Follow-up by Claude Code: the subjects already carried every part of the condition (request: `EXC-1007 · supplier, product group, requirement`; card: addressee and request number; product group: its name, with the operating company in its column; directory: function and operating company). No change to the subjects was needed. A test in `test/open-items.test.js` now checks the condition for every row.
+
+## Q-008
+
+Context: the visual review of S11 (ui-reviewer, round 2, 5 December 2026) answered V11 with "no" for `mailbox-list`: the columns Topic and Responsible show what the agent recognised, and nothing on the list carries the AI notice. S11 asks for topic and responsibility in the list (scope and step F1). On the message page the classification stands in the agent's note with the notice (D-057). SAP Fiori elements gives a list report no place for a notice on a column or on the table; CLAUDE.md rule 1 allows custom UI only for the AI notice, the action confirmation, the warning and the source line.
+
+Options:
+1. Keep the list as built. The list shows the state of a message and where to find it; the classification with its notice and its phrases is on the message page. UI-AI-01 is read as applying to the area that presents the AI content.
+2. Add the AI notice to the list as custom UI (the notice is one of the custom parts rule 1 allows), for example a message strip above the table "Topic and responsibility are created with AI", built as a custom section of the list report.
+3. Leave Topic and Responsible out of the list and show them only on the message page. This changes S11 (scope and F1).
+
+Recommendation: 2, if a list may carry a notice at table level; otherwise 1. Option 2 costs one fragment and keeps F1 as written.
+
+Blocked until the answer: nothing; the review of `mailbox-list` lists V11 as open.
+
+## Q-009
+
+Context: DEF-009. Sending and routing must open the action confirmation (D-058, UI-CNV-03 to UI-CNV-05), so they cannot be plain annotated actions of SAP Fiori elements. Three placements were reviewed and answered "no": custom footer actions next to annotated ones, custom footer actions alone (transparent, link-like), buttons inside the custom sections (as now, commit ee7dbba and later).
+
+Options:
+1. Keep the buttons inside the sections, as now: "Approve and Send" under the text it sends, "Route" in the note beside the proposal. This is the pattern of the readiness view (D-049, "Next Step" section, accepted in S8). The reviewer reads it as a web form.
+2. Custom footer actions for both, with "Edit Draft" and "Switch Language" in the header (round 2). The actions look like links and none is emphasized; the place is the standard one.
+3. Make "Approve and Send" and "Route" annotated actions that open the action confirmation from a controller extension of the object page, if SAP Fiori elements allows overriding the press of an annotated action. That needs a lookup with the Fiori MCP server and a decision, because it touches D-058.
+
+Recommendation: 1 for the demo, as it follows an accepted pattern and puts each action beside what it acts on; 3 for later, once it can be verified.
+
+Blocked until the answer: nothing; the actions work (F3, F6, F9).
+
+Answer of 5 December 2026 (project owner, in chat): option 1. "Approve and Send" stays under the draft and "Route" beside the routing proposal, inside the sections. DEF-009 is deferred.
 

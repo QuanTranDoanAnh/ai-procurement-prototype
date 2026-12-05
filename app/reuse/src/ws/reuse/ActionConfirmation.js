@@ -27,6 +27,8 @@ sap.ui.define(["sap/ui/core/Fragment", "sap/ui/model/json/JSONModel", "sap/m/Mes
      * @param {sap.ui.model.odata.v4.ODataModel} options.model the service model
      * @param {function(): Promise<object>} options.prepare prepares the action and returns what the dialog shows
      * @param {function(string): void} options.done called with the result after the action was confirmed
+     * @param {function(string, string): Promise<string>} [options.execute] executes the confirmed action
+     *   with its ID and content; by default the unbound service action confirmAction
      */
     open: async function (options) {
       const card = new JSONModel({ busy: true, action: { aiGenerated: false } });
@@ -52,7 +54,11 @@ sap.ui.define(["sap/ui/core/Fragment", "sap/ui/model/json/JSONModel", "sap/m/Mes
         onConfirm: async function () {
           card.setProperty("/busy", true);
           try {
-            const result = await confirmAction(options.model, action().id, action().content);
+            // The caller may name the operation that executes the action (D-058); by default the
+            // unbound action confirmAction of the service
+            const result = options.execute
+              ? await options.execute(action().id, action().content)
+              : await confirmAction(options.model, action().id, action().content);
             close();
             options.done(result);
           } catch (error) {

@@ -1,0 +1,5 @@
+code;sequence;name
+BUYER;1;Buyer
+KEY_USER;2;Key user of the operating company
+CENTRAL_ADMIN;3;Central administration
+TICKET;4;Ticket to SAP or the customer's IT
