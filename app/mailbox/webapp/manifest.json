@@ -54,7 +54,8 @@
         "sap.m": {},
         "sap.ui.core": {},
         "sap.fe.templates": {},
-        "ws.reuse": {}
+        "ws.reuse": {},
+        "sap.ui.layout": {}
       }
     },
     "contentDensities": {
@@ -194,24 +195,6 @@
                       "position": {
                         "placement": "After",
                         "anchor": "Note"
-                      }
-                    }
-                  }
-                },
-                "footer": {
-                  "actions": {
-                    "route": {
-                      "press": "ws.mailbox.ext.controller.MailActionConfirmation.onRoute",
-                      "text": "{i18n>actionRoute}",
-                      "visible": "{= ${routable} === true }"
-                    },
-                    "approveAndSend": {
-                      "press": "ws.mailbox.ext.controller.MailActionConfirmation.onApproveAndSend",
-                      "text": "{i18n>actionApproveAndSend}",
-                      "visible": "{= ${sendable} === true }",
-                      "position": {
-                        "placement": "After",
-                        "anchor": "route"
                       }
                     }
                   }

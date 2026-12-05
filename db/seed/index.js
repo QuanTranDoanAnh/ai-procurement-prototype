@@ -336,11 +336,13 @@ async function loadInquiries(start, history) {
     if (drafts.length) await INSERT.into(`${NS}.Drafts`).entries(drafts);
     if (m.routing) await INSERT.into(`${NS}.RoutingProposals`).entries({ message_messageId: message, level_code: m.routing.level, recipient: m.routing.recipient, summaryEn: m.routing.summaryEn, summaryDe: m.routing.summaryDe });
 
-    history.push(entry("InquiryMessage", message, receivedAt, null, "RECEIVED", m.senderAddress));
-    history.push(entry("InquiryMessage", message, minutes(receivedAt, 1), null, "CLASSIFIED", m.isInquiry ? m.topic : null));
-    for (const a of m.attachments.filter((x) => x.read)) history.push(entry("InquiryMessage", message, minutes(receivedAt, 2), null, "ATTACHMENT_READ", a.fileName));
-    if (m.sources.length) history.push(entry("InquiryMessage", message, minutes(receivedAt, 3), null, "SOURCES_USED", m.sources.join(", ")));
-    for (const kind of Object.keys(m.drafts)) history.push(entry("InquiryMessage", message, minutes(receivedAt, 4), null, "DRAFT_CREATED", kind));
+    // The steps of the mailbox are done by the system; a person appears where a person acted
+    const SYSTEM = "System";
+    history.push(entry("InquiryMessage", message, receivedAt, SYSTEM, "RECEIVED", m.senderAddress));
+    history.push(entry("InquiryMessage", message, minutes(receivedAt, 1), SYSTEM, "CLASSIFIED", m.isInquiry ? m.topic : null));
+    for (const a of m.attachments.filter((x) => x.read)) history.push(entry("InquiryMessage", message, minutes(receivedAt, 2), SYSTEM, "ATTACHMENT_READ", a.fileName));
+    if (m.sources.length) history.push(entry("InquiryMessage", message, minutes(receivedAt, 3), SYSTEM, "SOURCES_USED", m.sources.join(", ")));
+    for (const kind of Object.keys(m.drafts)) history.push(entry("InquiryMessage", message, minutes(receivedAt, 4), SYSTEM, "DRAFT_CREATED", kind));
   }
 }
 

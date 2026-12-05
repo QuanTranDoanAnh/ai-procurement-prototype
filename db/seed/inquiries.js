@@ -237,7 +237,7 @@ export function messages(start) {
       },
       routing: {
         level: "KEY_USER",
-        recipient: "Sabine Hartmann, key user, Operating Company A",
+        recipient: "Sabine Hartmann, Operating Company A",
         summaryEn:
           `Alpenblick Verpackung KG (100533) asks to raise the prices of its framework agreement for packaging material and to confirm the change. ` +
           `From the Excel attachment: 14 items, increases between 6 % and 11 % per item, 8.5 % on average, from ${fromEn}. ` +
@@ -368,7 +368,7 @@ export function messages(start) {
       },
       routing: {
         level: "BUYER",
-        recipient: "Lukas Brandt, buyer for Inntal Elektrotechnik GmbH",
+        recipient: "Lukas Brandt, Inntal Elektrotechnik GmbH",
         summaryEn:
           "Inntal Elektrotechnik GmbH (100627) asks where its qualification stands and whether anything else is needed, for example a questionnaire, because an order for electronic components is said to be waiting. " +
           "The answer needs the supplier's qualification data, which the agent does not read in this step.",

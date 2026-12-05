@@ -150,7 +150,7 @@ describe("F3: Anna changes one sentence and approves and sends", () => {
 describe("F4 and F5: message M2 in German", () => {
   it("states the attachment read with file name and page count, and quotes the passage", async () => {
     const m = await message("M2");
-    assert.equal(m.attachmentsRead, "Attachment read: Fehlermeldung_Fragebogen.pdf, 2 pages");
+    assert.equal(m.attachmentsRead, "Fehlermeldung_Fragebogen.pdf, 2 pages");
     const { data } = await GET(`${IS}/InquiryMessages('M2')/attachments`, anna);
     assert.match(data.value[0].passage, /Pflichtfeld/);
     assert.equal(m.draftLanguage, "German");
@@ -207,7 +207,7 @@ describe("F8 and F9: message M4 without an approved answer", () => {
     const m = await message("M4");
     assert.match(m.noAnswerText, /^No approved answer was found/);
     assert.match(m.summaryText, /14 items, increases between 6 % and 11 % per item/);
-    assert.equal(m.routingText, "Sabine Hartmann, key user, Operating Company A (Key user of the operating company)");
+    assert.equal(m.routingText, "Sabine Hartmann, Operating Company A (Key user of the operating company)");
     assert.equal(m.chainText, "Buyer → Key user of the operating company → Central administration → Ticket to SAP or the customer's IT");
     assert.equal(m.draftTitle, "Holding reply");
     assert.equal(m.draftLanguage, "German");
@@ -224,21 +224,21 @@ describe("F8 and F9: message M4 without an approved answer", () => {
 
   it("S11-05: routing happens only after the confirmation", async () => {
     const { data: card } = await bound("M4", "prepareRoute");
-    assert.equal(card.system, "Sabine Hartmann, key user, Operating Company A (simulated)");
+    assert.equal(card.system, "Sabine Hartmann, Operating Company A (simulated)");
     let routing = await cds.ql.SELECT.one.from(`${DB}.RoutingProposals`).where({ message_messageId: "M4" });
     assert.equal(routing.routedAt, null, "preparing routes nothing");
     assert.equal((await message("M4")).state_code, "NEEDS_ROUTING");
     await refused(bound("M4", "prepareRoute", {}, ben), 403);
 
     const { data } = await POST(`${IS}/route`, { action: card.id, summary: card.content }, anna);
-    assert.equal(data.value, "Routed (simulated) to Sabine Hartmann, key user, Operating Company A");
+    assert.equal(data.value, "Routed (simulated) to Sabine Hartmann, Operating Company A");
     routing = await cds.ql.SELECT.one.from(`${DB}.RoutingProposals`).where({ message_messageId: "M4" });
     assert.equal(routing.routedBy, "Anna Becker");
     assert.ok(routing.routedAt);
     assert.equal(routing.routedSummary, card.content);
     const m = await message("M4");
     assert.equal(m.state_code, "ROUTED");
-    assert.match(m.routedText, /^Routed \(simulated\) to Sabine Hartmann, key user, Operating Company A by Anna Becker on /);
+    assert.match(m.routedText, /^Routed \(simulated\) to Sabine Hartmann, Operating Company A by Anna Becker on /);
     await refused(bound("M4", "prepareRoute"), 409);
   });
 
@@ -256,7 +256,7 @@ describe("F10: message M6 is not an inquiry", () => {
     const m = await message("M6");
     assert.equal(m.noAnswerText, "Not recognised as a supplier inquiry. Nothing was prepared.");
     assert.equal(m.hasDraft, false);
-    assert.equal(m.attachmentsRead, "Attachment not read: Programm_Fachmesse.pptx, 8 slides");
+    assert.equal(m.attachmentsRead, "Programm_Fachmesse.pptx, 8 slides: not read");
     assert.equal(m.editable || m.sendable || m.routable, false);
     assert.equal((await drafts("M6")).length, 0);
     assert.equal((await cds.ql.SELECT.from(`${DB}.RoutingProposals`).where({ message_messageId: "M6" })).length, 0);
@@ -293,7 +293,7 @@ describe("F12: the history of M1", () => {
   it("the history of M4 records the routing with the person", async () => {
     const routed = (await historyOf("M4")).find((h) => h.event_code === "ROUTED");
     assert.equal(routed.person, "Anna Becker");
-    assert.equal(routed.detailText, "To Sabine Hartmann, key user, Operating Company A");
+    assert.equal(routed.detailText, "To Sabine Hartmann, Operating Company A");
   });
 });
 

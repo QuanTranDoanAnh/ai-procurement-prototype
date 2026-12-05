@@ -164,12 +164,12 @@ annotate service.InquiryMessages with @(
     {
       Value                : receivedAt,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '12.5rem'}
+      ![@HTML5.CssDefaults]: {width: '11.5rem'}
     },
     {
       Value                : senderName,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '18%'}
+      ![@HTML5.CssDefaults]: {width: '14%'}
     },
     {
       Value                : subject,
@@ -186,12 +186,12 @@ annotate service.InquiryMessages with @(
     {
       Value                : topic_code,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '13%'}
+      ![@HTML5.CssDefaults]: {width: '10%'}
     },
     {
       Value                : responsibility_code,
       ![@UI.Importance]    : #High,
-      ![@HTML5.CssDefaults]: {width: '11%'}
+      ![@HTML5.CssDefaults]: {width: '9%'}
     },
     {
       Value                : language_code,
@@ -200,8 +200,8 @@ annotate service.InquiryMessages with @(
     },
     {
       Value                : attachmentText,
-      ![@UI.Importance]    : #Medium,
-      ![@HTML5.CssDefaults]: {width: '8rem'}
+      ![@UI.Importance]    : #High,
+      ![@HTML5.CssDefaults]: {width: '9rem'}
     }
   ],
   // Header: who wrote, when, and the state of the message
