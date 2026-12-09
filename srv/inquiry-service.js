@@ -36,6 +36,17 @@ async function nameOf(entity, code, locale) {
   return code ? (await names(entity, [code], locale)).get(code) : null;
 }
 
+/**
+ * A routing recipient as stored ("Sabine Hartmann, Operating Company A") in the language of the
+ * request: the name of an operating company is replaced by its text in that language (S12-02).
+ */
+async function recipientText(recipient, locale) {
+  if (!recipient || lang(locale) === "en") return recipient;
+  const companies = await SELECT.from(`${DB}.OperatingCompanies`).columns("code", "name");
+  const local = await names("OperatingCompanies", companies.map((c) => c.code), locale);
+  return companies.reduce((text, c) => text.replaceAll(c.name, local.get(c.code) ?? c.name), recipient);
+}
+
 async function describeAttachment(a, locale) {
   if (!a.message_messageId || !a.fileName) return;
   const stored = await SELECT.one.from(`${DB}.Attachments`).where({ message_messageId: a.message_messageId, fileName: a.fileName });
@@ -89,11 +100,11 @@ async function describe(row, req) {
       : null;
   if (routing) {
     row.summaryText = lang(locale) === "de" ? routing.summaryDe : routing.summaryEn;
-    row.routingText = text("MAIL_ROUTING_PROPOSAL", locale, [routing.recipient, await nameOf("EscalationLevels", routing.level_code, locale)]);
+    row.routingText = text("MAIL_ROUTING_PROPOSAL", locale, [await recipientText(routing.recipient, locale), await nameOf("EscalationLevels", routing.level_code, locale)]);
     const levels = await SELECT.from(`${DB}.EscalationLevels`).orderBy("sequence");
     const levelNames = await names("EscalationLevels", levels.map((l) => l.code), locale);
     row.chainText = levels.map((l) => levelNames.get(l.code)).join(" → ");
-    row.routedText = routing.routedAt ? text("MAIL_ROUTED", locale, [routing.recipient, routing.routedBy, time(routing.routedAt, locale)]) : null;
+    row.routedText = routing.routedAt ? text("MAIL_ROUTED", locale, [await recipientText(routing.recipient, locale), routing.routedBy, time(routing.routedAt, locale)]) : null;
   }
 
   const draft = mailbox.currentDraft(stored, drafts);
@@ -142,7 +153,7 @@ async function historyDetail(row, locale) {
       return text("HISTORY_MAIL_SENT", locale, [await nameOf("DraftKinds", kind, locale), await nameOf("MessageLanguages", language, locale), text(changed === "CHANGED" ? "MAIL_CHANGED" : "MAIL_UNCHANGED", locale)]);
     }
     case "ROUTED":
-      return text("HISTORY_MAIL_ROUTED", locale, [detail]);
+      return text("HISTORY_MAIL_ROUTED", locale, [await recipientText(detail, locale)]);
     default:
       return detail;
   }
@@ -225,7 +236,7 @@ export default class InquiryService extends cds.ApplicationService {
       return {
         id,
         name: text("MAIL_ROUTE_NAME", locale),
-        system: text("MAIL_ROUTE_SYSTEM", locale, [routing.recipient]),
+        system: text("MAIL_ROUTE_SYSTEM", locale, [await recipientText(routing.recipient, locale)]),
         object: text("MAIL_OBJECT", locale, [msg.messageId, msg.subject]),
         actor: personOf(req.user),
         content: lang(locale) === "de" ? routing.summaryDe : routing.summaryEn,
@@ -242,7 +253,7 @@ export default class InquiryService extends cds.ApplicationService {
 
     this.on("route", guard(async (req) => {
       const { routing } = await mailbox.route(req.data.action, req.data.summary, req.user, personOf(req.user));
-      return text("MAIL_ROUTED_RESULT", req.locale, [routing.recipient]);
+      return text("MAIL_ROUTED_RESULT", req.locale, [await recipientText(routing.recipient, req.locale)]);
     }));
 
     this.on("cancelAction", guard(async (req) => {

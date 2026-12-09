@@ -15,8 +15,9 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-005 | The supplier list shows "Status per Product Group" as one text cell ("On-site installation services: Gap, Steel components: Ready") without semantic state. Keep it, drop it, or move the per-group status into slice S7? | S6 | Visual review of readiness-list (S6-03 is met) | answered | 2026-12-02 |
 | Q-006 | The screen `requisition-justification` shows a draft that is kept on purpose; the UI check runs it once per viewport on the same data, so the tablet run starts with the draft of the desktop run and fails (DEF-007). How should the screen be made repeatable? | S9 | S9-12 (`npm run verify:ui` fails on one screen and viewport) | answered | 2026-12-03 |
 | Q-007 | Fidelity rule PF-08 asks every list report for row navigation; S10-08 says the open item list "offers no action", and the open item list has no detail page (architecture 6: one routing target `OpenItemList`). Does the open item list need row navigation? | S10 | Visual review of open-items-list (S10-08 is met) | answered | 2026-12-04 |
-| Q-008 | The message list shows the classification (topic, responsibility) in columns. UI-AI-01 and table 9.4 ask for the AI notice wherever a classification is shown; a generated list report has no place for the notice on a column or the table. How should the list carry it? The same applies to the history detail "Classified: Supplier inquiry: Invoice submission" | S11 | Visual review of mailbox-list, round 2 (V11) | open | 2026-12-05 |
+| Q-008 | The message list shows the classification (topic, responsibility) in columns. UI-AI-01 and table 9.4 ask for the AI notice wherever a classification is shown; a generated list report has no place for the notice on a column or the table. How should the list carry it? The same applies to the history detail "Classified: Supplier inquiry: Invoice submission" | S11 | Visual review of mailbox-list, round 2 (V11) | answered | 2026-12-05 |
 | Q-009 | Where do "Approve and Send" and "Route" belong on the message page of the mailbox (DEF-009)? | S11 | Visual review of mailbox-message, mailbox-draft and mailbox-routing, rounds 1 to 3 | answered | 2026-12-05 |
+| Q-010 | The AI notice of the mailbox list (DEF-011) cannot carry the AI icon or lose its close button through the public API of SAP Fiori elements. Keep it, or replace it? | S12 | Visual review of mailbox-list (V11) | open | 2026-12-10 |
 
 ## Q-001
 
@@ -167,3 +168,18 @@ Blocked until the answer: nothing; the actions work (F3, F6, F9).
 
 Answer of 5 December 2026 (project owner, in chat): option 1. "Approve and Send" stays under the draft and "Route" beside the routing proposal, inside the sections. DEF-009 is deferred.
 
+
+Answer of 5 December 2026 (project owner, with the approval of the plan of S12; entered by Claude Code): option 2. The message list carries the AI notice for topic and responsibility as custom UI above the table.
+
+## Q-010
+
+Context: DEF-011. Q-008 was answered with option 2, a message strip above the message list. It is built with `setCustomMessage`, the only public way to put a message on a list report of SAP Fiori elements. The strip shows the information icon and a close button; both are fixed in SAPUI5 1.136. The reviewer answers V11 with "no": an AI notice carries the AI icon and cannot be closed.
+
+Options:
+1. Keep the strip as built. The text names the AI content; the icon and the close button are SAP standard for this strip. DEF-011 deferred.
+2. Change the strip after SAP Fiori elements has created it (set its icon and hide the close button from the controller extension). Works, but it changes a control that SAP Fiori elements owns, through no public API, and may break with an update.
+3. Option 1 of Q-008: no notice in the list; the classification with its AI notice and its phrases stays on the message page.
+
+Recommendation: 1 for the demo. Option 2 only with a deviation, as it relies on the inner structure of SAP Fiori elements.
+
+Blocked until the answer: nothing; the demo runs. V11 of `mailbox-list` stays "no".

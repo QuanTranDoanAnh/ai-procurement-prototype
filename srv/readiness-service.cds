@@ -109,7 +109,9 @@ service ReadinessService @(path: '/odata/v4/readiness') {
         // Functions whose rules are signed off, and those not covered yet (position C6)
         virtual null as functionsText : String(500),
         // The note at the justification: recorded with the user's name, not an exception (UI-CNV-11)
-        virtual null as justificationNote : String(300)
+        virtual null as justificationNote : String(300),
+        // The unit of the quantity in the language of the request (S12-02, D-064)
+        virtual null as unitText : String(20)
       }
       actions {
         /**

@@ -21,6 +21,7 @@
     "build:ui5": "node srv/ui5-build.js",
     "prestart": "node srv/ui5-build.js --if-missing",
     "start": "cds watch --port 4004 --livereload false",
+    "reset": "node srv/demo/reset-cli.mjs",
     "test": "node --test \"test/**/*.test.js\""
   },
   "devDependencies": {

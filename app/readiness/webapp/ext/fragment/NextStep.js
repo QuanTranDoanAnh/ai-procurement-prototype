@@ -8,8 +8,10 @@ sap.ui.define(["sap/ushell/Container", "sap/m/MessageToast", "ws/reuse/ActionCon
   return {
     /** Opens the supplier in the app SAP Ariba SLP (simulated) through the launchpad */
     onOpenInSlp: async function (event) {
-      const source = event.getSource();
-      const supplierNumber = source.getBindingContext().getProperty("supplierNumber");
+      // The button is enabled only once the requirement is bound (S12: a press while the detail
+      // column was being bound found no context)
+      const supplierNumber = event.getSource().getBindingContext()?.getProperty("supplierNumber");
+      if (!supplierNumber) return;
       const navigation = await Container.getServiceAsync("Navigation");
       await navigation.navigate({ target: { semanticObject: "SlpSupplier", action: "display" }, params: { supplierNumber } });
     },

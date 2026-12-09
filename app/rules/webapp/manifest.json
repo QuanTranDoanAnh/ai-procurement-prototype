@@ -160,7 +160,15 @@
                 "@com.sap.vocabularies.UI.v1.PresentationVariant": {
                   "tableSettings": {
                     "type": "ResponsiveTable",
-                    "selectionMode": "None"
+                    "selectionMode": "None",
+                    "disableCopyToClipboard": true
+                  }
+                },
+                "@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "selectionMode": "None",
+                    "disableCopyToClipboard": true
                   }
                 }
               },
@@ -195,7 +203,8 @@
                 "proposals/@com.sap.vocabularies.UI.v1.LineItem#Proposals": {
                   "tableSettings": {
                     "type": "ResponsiveTable",
-                    "selectionMode": "None"
+                    "selectionMode": "None",
+                    "disableCopyToClipboard": true
                   },
                   "columns": {
                     "ProposedCondition": {
@@ -215,7 +224,8 @@
                     "type": "GridTable",
                     "selectionMode": "None",
                     "rowCountMode": "Fixed",
-                    "rowCount": 12
+                    "rowCount": 12,
+                    "disableCopyToClipboard": true
                   }
                 },
                 "history/@com.sap.vocabularies.UI.v1.LineItem#History": {
@@ -223,7 +233,8 @@
                     "type": "GridTable",
                     "selectionMode": "None",
                     "rowCountMode": "Fixed",
-                    "rowCount": 8
+                    "rowCount": 8,
+                    "disableCopyToClipboard": true
                   }
                 }
               }
@@ -253,7 +264,8 @@
                     }
                   }
                 }
-              }
+              },
+              "controlConfiguration": {}
             }
           },
           "controlAggregation": "endColumnPages",

@@ -37,6 +37,11 @@ annotate service.SlpSuppliers with @(
   },
   UI.LineItem           : [
     {
+      $Type : 'UI.DataFieldForAction',
+      Action: 'SlpService.EntityContainer/resetDemoData',
+      Label : '{i18n>ResetDemoData}'
+    },
+    {
       Value            : supplierNumber,
       ![@UI.Importance]: #High
     },
@@ -174,3 +179,6 @@ annotate service.Functions with {
 annotate service.SupplierStatuses with {
   code @title: '{i18n>ExistingStatus}'  @Common.Text: name  @Common.TextArrangement: #TextOnly;
 };
+
+// The reset asks for confirmation before it runs (S12, D-063)
+annotate service.resetDemoData with @Common.IsActionCritical;

@@ -103,7 +103,9 @@
     {
       "id": "S12",
       "title": "Demo hardening",
-      "state": "not_started"
+      "state": "in_progress",
+      "started": "2026-12-05T06:06:10.464Z",
+      "branch": "feature/20261205_02_s12-demo-hardening"
     }
   ],
   "rebaselines": [

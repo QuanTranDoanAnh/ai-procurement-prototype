@@ -532,3 +532,89 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: DEF-009, Q-008, Q-009
+
+## 2026-12-05 S12 Demo hardening: plan approved, build started
+
+Done:
+- Slice S12 started on branch `feature/20261205_02_s12-demo-hardening`.
+- Plan approved by the project owner: D-063 (reset action in the SAP Ariba SLP (simulated) list and `npm run reset`), DEF-006 deferred, Q-008 answered with option 2, German screens and `slp-list` added to the UI check.
+
+In progress:
+- Reset, German audit, walk through every control, demo runs, runbook.
+
+Next:
+- Tests for the reset; `/slice-verify`.
+
+Gates: verify not run, verify:ui not run
+Open: none
+
+## 2026-12-05 S12 Demo hardening: built; verify:ui interrupted by low memory
+
+Done:
+- Reset (D-063): `srv/demo/reset.js`, action "Reset Demo Data" in SAP Ariba SLP (simulated), `npm run reset`; `test/reset.test.js` (every table equal to the start state after a reset, drafts empty).
+- `test/demo-run.test.js`: flows A, C, B, D, E, F through the services, reset, and again in German; 17 tests pass.
+- German: seeded texts of people in both languages (D-064, `db/seed/german.js`, `test/german.test.js`); routing recipient, knowledge source names and the unit of a requisition item in the language of the request; German closing line of the replies.
+- Q-008: AI notice above the message list (`app/mailbox/webapp/ext/controller/MessageList.controller.js`, `setCustomMessage`).
+- Control walk of every registered screen: "Copy to Clipboard" removed from every table without selection (it could never be used); DEF-010 found and fixed ("Open Supplier in SAP Ariba SLP (simulated)" pressed before its section was bound).
+- Browser short run (A1-A5, C1-C2, B2-B4, D1-D6, F1-F3, F8-F9): reset, English 22 of 22 steps, reset, German 22 of 22 steps.
+- `docs/DEMO-RUNBOOK.md` written.
+
+In progress:
+- `npm run verify:ui` after a reset: the run of 5 December stopped with "Target crashed"; Claude Code stopped the service and the check because the computer was low on memory. Not a result of the app; not run again.
+
+Next:
+- Start the service, reset, run `npm run verify:ui` (S12-05); status-word table (S12-08); handover with the control table (S12-03).
+
+Gates: verify pass, verify:ui not completed (interrupted by low memory)
+Open: DEF-010 (fixed)
+
+## 2026-12-09 S12 Demo hardening: status check, no change
+
+Done:
+- Status read for the project owner. No code or document changed in this session.
+
+In progress:
+- `npm run verify:ui` after a reset is still open (interrupted on 5 December by low memory).
+- The S12 work is not committed yet.
+
+Next:
+- Reset, then `npm run verify:ui` with enough free memory; then `/slice-verify` and `/slice-handover`.
+
+Gates: verify not run, verify:ui not run
+Open: none
+
+## 2026-12-09 S12 Demo hardening: verification and visual review; second verify:ui stopped by low memory
+
+Done:
+- `npm run verify`: all gates pass. After a reset, `npm run verify:ui` passed (78 screen runs, 0 errors, only PF-C12 warnings). Three of its screenshots (`readiness-ready` desktop, `readiness-expired` desktop, `readiness-requirement` tablet) show only the loading placeholders although the check passed; run one by one, all three show their data. The check does not detect a screen caught while loading.
+- Visual review by the ui-reviewer of the screens new or changed in S12 (slp-list, the seven German screens, mailbox-list, readiness-next-step, readiness-list, readiness-supplier): needs changes on all twelve. Most findings were already judged in earlier slices (DEF-002, DEF-003, DEF-009) or come from screens accepted unchanged.
+- Fixed: selection checkboxes of the readiness list without any action that uses them (dead control, S12-03): `selectionMode: None`. `npm run ui:check` of readiness-list and readiness-lookup: 0 errors.
+- Kept, with reason: "1 TAG" (SAP's German code for the unit "day").
+- DEF-011 and Q-010: the AI notice of the mailbox list cannot carry the AI icon or lose its close button through `setCustomMessage` (fixed in SAPUI5 1.136).
+- Inventory of actions per screen and of the status words (for S12-03 and S12-08) in the scratchpad, to be put into the handover report. Outdated comment in `srv/annotations/inquiry.cds` corrected.
+
+In progress:
+- Second `npm run verify:ui` after the manifest change: stopped by Claude Code because the computer was critically low on memory, together with the service.
+
+Next:
+- With enough free memory: `npm start`, `npm run reset`, `npm run verify:ui`; visual review of readiness-list again; handover report, commit, `status.mjs ready`.
+
+Gates: verify pass (before the manifest change), verify:ui pass (before the manifest change; second run not finished)
+Open: DEF-011, Q-010
+
+## 2026-12-10 S12 Demo hardening: verified, visual review round 2, handover written; not set to ready (DEF-011 open)
+
+Done:
+- After a reset, `npm run verify:ui` passed: 78 runs, 0 errors. One screenshot (readiness-list tablet, first screen of the run) showed loading placeholders; taken again alone, with data.
+- Visual review round 2 of readiness-list and readiness-list-filtered: the checkboxes are gone; the remaining "no" answers concern the list design of S7 and are listed in the handover.
+- Handover report `docs/control/handovers/S12.md` with appendix A (actions per screen, S12-03) and appendix B (status words per screen, S12-08).
+- Committed on the slice branch.
+
+In progress:
+- `node scripts/status.mjs ready S12` refuses while DEF-011 (an S12 defect) is open. It waits for the project owner's answer to Q-010.
+
+Next:
+- After the answer to Q-010: act on it, run `npm run verify:ui` again (the check of `ready` wants a run from the last 60 minutes), then `node scripts/status.mjs ready S12`.
+
+Gates: verify pass, verify:ui pass
+Open: DEF-011, Q-010

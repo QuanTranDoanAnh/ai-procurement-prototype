@@ -9,6 +9,7 @@
 		<HBox id="nextStepActions" wrap="Wrap" class="sapUiSmallMarginTop"
 			visible="{= !%{slpActionHidden} || (%{nextActions} || '').indexOf('REQUEST_EXCEPTION') >= 0 }">
 			<Button id="openInSlp" text="{i18n>openInSlp}" press="handler.onOpenInSlp" visible="{= !%{slpActionHidden} }"
+				enabled="{= !!%{supplierNumber} }"
 				class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
 			<Button id="requestException" text="{i18n>aiActionRequestException}" press="handler.onRequestException"
 				icon="sap-icon://ai" app:aiAction="true"

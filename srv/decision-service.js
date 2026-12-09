@@ -2,6 +2,7 @@
 // signed-in person of the approver directory for the function and the operating company of the
 // request who is not its requester. Nothing else decides a request.
 import cds from "@sap/cds";
+import { localizeRows } from "../db/seed/german.js";
 import { directoryEntry, historyEntry, personOf, setCards } from "./readiness/register.js";
 import { determineScopes, localDate } from "./readiness/store.js";
 import { day, names, slpStateText, sourceText, text } from "./texts.js";
@@ -165,6 +166,9 @@ export default class DecisionService extends cds.ApplicationService {
       req.notify(text("DECISION_RETURNED", req.locale, [request.requestNumber, request.requestedBy]));
       return result;
     });
+
+    // Seeded texts written by people, in the language of the request (S12-02, D-064)
+    this.after("READ", "*", (rows, req) => localizeRows(rows, req.locale));
 
     return super.init();
   }

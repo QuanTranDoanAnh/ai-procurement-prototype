@@ -161,7 +161,9 @@
               "controlConfiguration": {
                 "@com.sap.vocabularies.UI.v1.LineItem": {
                   "tableSettings": {
-                    "type": "ResponsiveTable"
+                    "type": "ResponsiveTable",
+                    "selectionMode": "None",
+                    "disableCopyToClipboard": true
                   }
                 }
               },
@@ -190,27 +192,50 @@
                 "conditionalRequirements/@com.sap.vocabularies.UI.v1.LineItem#Conditional": {
                   "tableSettings": {
                     "type": "ResponsiveTable",
-                    "header": "{i18n>appliesUnderCondition}"
+                    "header": "{i18n>appliesUnderCondition}",
+                    "disableCopyToClipboard": true
                   }
                 },
                 "productGroups/@com.sap.vocabularies.UI.v1.LineItem": {
                   "tableSettings": {
-                    "type": "ResponsiveTable"
+                    "type": "ResponsiveTable",
+                    "disableCopyToClipboard": true
                   }
                 },
                 "requirements/@com.sap.vocabularies.UI.v1.PresentationVariant#LookUp": {
                   "tableSettings": {
-                    "type": "ResponsiveTable"
+                    "type": "ResponsiveTable",
+                    "disableCopyToClipboard": true
                   }
                 },
                 "requirements/@com.sap.vocabularies.UI.v1.PresentationVariant": {
                   "tableSettings": {
-                    "type": "ResponsiveTable"
+                    "type": "ResponsiveTable",
+                    "disableCopyToClipboard": true
                   }
                 },
                 "productGroups/@com.sap.vocabularies.UI.v1.LineItem#LookUp": {
                   "tableSettings": {
-                    "type": "ResponsiveTable"
+                    "type": "ResponsiveTable",
+                    "disableCopyToClipboard": true
+                  }
+                },
+                "requirements/@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "disableCopyToClipboard": true
+                  }
+                },
+                "history/@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "disableCopyToClipboard": true
+                  }
+                },
+                "requirements/@com.sap.vocabularies.UI.v1.LineItem#LookUp": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "disableCopyToClipboard": true
                   }
                 }
               }
@@ -248,6 +273,14 @@
                       },
                       "visible": "{= !%{isLookup} }"
                     }
+                  }
+                }
+              },
+              "controlConfiguration": {
+                "requests/@com.sap.vocabularies.UI.v1.LineItem#Requests": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "disableCopyToClipboard": true
                   }
                 }
               }

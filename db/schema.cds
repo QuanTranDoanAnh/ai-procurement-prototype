@@ -568,7 +568,7 @@ entity ClassificationPhrases {
 entity KnowledgeArticles {
   key articleId   : String(10);
       title       : localized String(200);
-      sourceName  : String(80);
+      sourceName  : localized String(80);
       location    : localized String(200);
       topic       : Association to Topics;
       lastChanged : Date;

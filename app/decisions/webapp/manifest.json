@@ -132,7 +132,15 @@
                 "@com.sap.vocabularies.UI.v1.PresentationVariant": {
                   "tableSettings": {
                     "type": "ResponsiveTable",
-                    "selectionMode": "None"
+                    "selectionMode": "None",
+                    "disableCopyToClipboard": true
+                  }
+                },
+                "@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "selectionMode": "None",
+                    "disableCopyToClipboard": true
                   }
                 }
               },
@@ -153,17 +161,20 @@
               "controlConfiguration": {
                 "holdings/@com.sap.vocabularies.UI.v1.LineItem#Holdings": {
                   "tableSettings": {
-                    "type": "ResponsiveTable"
+                    "type": "ResponsiveTable",
+                    "disableCopyToClipboard": true
                   }
                 },
                 "earlier/@com.sap.vocabularies.UI.v1.LineItem#Earlier": {
                   "tableSettings": {
-                    "type": "ResponsiveTable"
+                    "type": "ResponsiveTable",
+                    "disableCopyToClipboard": true
                   }
                 },
                 "history/@com.sap.vocabularies.UI.v1.LineItem#History": {
                   "tableSettings": {
-                    "type": "ResponsiveTable"
+                    "type": "ResponsiveTable",
+                    "disableCopyToClipboard": true
                   }
                 }
               },

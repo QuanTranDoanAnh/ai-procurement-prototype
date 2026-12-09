@@ -1,4 +1,5 @@
 import cds from "@sap/cds";
+import { localizeRows, seedText } from "../db/seed/german.js";
 import { conditionText, country, day, money, names, slpStateText, sourceText, text, time } from "./texts.js";
 import { State } from "./readiness/check.js";
 import { REQUESTABLE, addressees, directoryEntry, historyEntry, nextRequestNumber, openRequest, personOf, setCards } from "./readiness/register.js";
@@ -170,9 +171,9 @@ async function requestText(row, locale) {
     case "RETURNED":
       return text("REQUEST_RETURNED", locale, [r.requestNumber, r.decidedBy, fn, r.question]);
     case "CONFIRMED":
-      return text("REQUEST_CONFIRMED", locale, [r.requestNumber, fn, r.decidedBy, day(r.decidedAt?.slice(0, 10), locale), r.reason, day(r.reviewDate, locale)]);
+      return text("REQUEST_CONFIRMED", locale, [r.requestNumber, fn, r.decidedBy, day(r.decidedAt?.slice(0, 10), locale), seedText(r.reason, locale), day(r.reviewDate, locale)]);
     case "REJECTED":
-      return text("REQUEST_REJECTED", locale, [r.requestNumber, fn, r.decidedBy, day(r.decidedAt?.slice(0, 10), locale), r.reason]);
+      return text("REQUEST_REJECTED", locale, [r.requestNumber, fn, r.decidedBy, day(r.decidedAt?.slice(0, 10), locale), seedText(r.reason, locale)]);
     case "DUE_FOR_REVIEW":
       return text("REQUEST_DUE", locale, [r.requestNumber, fn, day(r.reviewDate, locale)]);
     case "WITHDRAWN":
@@ -639,11 +640,22 @@ export default class ReadinessService extends cds.ApplicationService {
     this.after("READ", Items, addItemTexts);
     this.after("READ", Items.drafts, addItemTexts);
 
+    // The commercial unit of the quantity in the language of the request (S12-02): "1 TAG", "1 DAY"
+    const addUnitText = async (rows, req) => {
+      if (!wanted(req, "unitText")) return;
+      for (const r of [rows].flat().filter(Boolean)) {
+        const unit = r.unit ?? (await SELECT.one.from(`${DB}.PurchaseRequisitionItems`).columns("unit").where({ requisitionNumber: r.requisitionNumber, itemNumber: r.itemNumber }))?.unit;
+        r.unitText = unit ? text(`UNIT_${unit}`, req.locale) : null;
+      }
+    };
+    this.after("READ", Items, addUnitText);
+    this.after("READ", Items.drafts, addUnitText);
+
     this.after("READ", HistoryEntries, async (rows, req) => {
       if (!wanted(req, "detailText")) return;
       for (const r of [rows].flat().filter(Boolean)) {
         const row = "event_code" in r && "detail" in r ? r : await SELECT.one.from(`${DB}.HistoryEntries`).columns("event_code", "detail").where({ ID: r.ID });
-        r.detailText = await historyDetail(row, req.locale);
+        r.detailText = seedText(await historyDetail(row, req.locale), req.locale);
       }
     });
 
@@ -780,6 +792,9 @@ export default class ReadinessService extends cds.ApplicationService {
       req.notify(notice ?? text("SAVED", req.locale));
       return saved;
     });
+
+    // Seeded texts written by people, in the language of the request (S12-02, D-064)
+    this.after("READ", "*", (rows, req) => localizeRows(rows, req.locale));
 
     return super.init();
   }
