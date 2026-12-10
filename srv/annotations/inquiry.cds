@@ -114,12 +114,14 @@ annotate service.InquiryMessages with {
   attachmentsRead     @title: '{i18n>AttachmentsRead}'  @Core.Computed;
   noAnswerText        @Core.Computed;
   summaryText         @title: '{i18n>Summary}'  @Core.Computed;
+  summarySourceText   @Core.Computed;
   routingText         @title: '{i18n>ProposedRecipient}'  @Core.Computed;
   chainText           @title: '{i18n>EscalationChain}'  @Core.Computed;
   routedText          @Core.Computed;
   draftTitle          @Core.Computed;
   draftLanguage       @title: '{i18n>Language}'  @Core.Computed;
   draftText           @Core.Computed;
+  draftSourceText     @Core.Computed;
   draftStateText      @title: '{i18n>DraftState}'  @Core.Computed;
   draftCriticality    @UI.Hidden;
   hasDraft            @UI.Hidden;
@@ -131,11 +133,11 @@ annotate service.InquiryMessages with {
 annotate service.InquiryMessages actions {
   switchLanguage @(
     Core.OperationAvailable            : in.editable,
-    Common.SideEffects.TargetProperties: ['in/draftText', 'in/draftLanguage', 'in/draftStateText', 'in/replyLanguage_code']
+    Common.SideEffects.TargetProperties: ['in/draftText', 'in/draftSourceText', 'in/draftLanguage', 'in/draftStateText', 'in/replyLanguage_code']
   );
   editDraft      @(
     Core.OperationAvailable            : in.editable,
-    Common.SideEffects.TargetProperties: ['in/draftText', 'in/draftStateText'],
+    Common.SideEffects.TargetProperties: ['in/draftText', 'in/draftSourceText', 'in/draftStateText'],
     Common.SideEffects.TargetEntities  : ['in/history']
   )  (text @UI.ParameterDefaultValue: in.draftText);
 };

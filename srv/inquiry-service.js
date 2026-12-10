@@ -5,9 +5,12 @@ import cds from "@sap/cds";
 import { personOf } from "./readiness/register.js";
 import * as mailbox from "./inquiry/mailbox.js";
 import { names, text, time } from "./texts.js";
+import * as ai from "./sim/sap-ai.js";
+import { draftMessages, sourceLine, summaryMessages } from "./sim/sap-ai-prompts.js";
+import { CONTACT_AGAIN } from "../db/seed/inquiries.js";
 
 const DB = "ws.procurement";
-const { SELECT } = cds.ql;
+const { SELECT, UPDATE } = cds.ql;
 
 const UNIT_KEYS = { PDF: "MAIL_PAGES", WORD: "MAIL_PAGES", EXCEL: "MAIL_SHEETS", POWERPOINT: "MAIL_SLIDES" };
 
@@ -61,7 +64,64 @@ async function describePhrase(p, locale) {
   if (stored) p.leadsToText = text(stored.leadsTo === "Responsibility" ? "MAIL_LEADS_RESPONSIBILITY" : "MAIL_LEADS_TOPIC", locale);
 }
 
-const VIRTUAL = ["attachmentText", "attachmentCount", "noAttachmentsText", "noSourcesText", "recognisedAs", "attachmentsRead", "noAnswerText", "summaryText", "routingText", "chainText", "routedText", "draftTitle", "draftLanguage", "draftText", "draftStateText", "draftCriticality", "hasDraft", "editable", "sendable", "routable"];
+const VIRTUAL = ["attachmentText", "attachmentCount", "noAttachmentsText", "noSourcesText", "recognisedAs", "attachmentsRead", "noAnswerText", "summaryText", "summarySourceText", "routingText", "chainText", "routedText", "draftTitle", "draftLanguage", "draftText", "draftSourceText", "draftStateText", "draftCriticality", "hasDraft", "editable", "sendable", "routable"];
+
+/** What the model may read of a message: the e-mail, the passages used, the titles of the sources */
+async function material(stored, attachments, locale) {
+  const ids = (await SELECT.from(`${DB}.MessageSources`).columns("article_articleId").where({ message_messageId: stored.messageId })).map((r) => r.article_articleId);
+  const sources = [];
+  for (const id of ids) {
+    const article = await SELECT.one.from(`${DB}.KnowledgeArticles`).where({ articleId: id });
+    const local = locale ? await SELECT.one.from(`${DB}.KnowledgeArticles.texts`).where({ articleId: id, locale }) : null;
+    if (article) sources.push(`${local?.title ?? article.title} (${local?.sourceName ?? article.sourceName})`);
+  }
+  return { message: stored, sources, passages: attachments.filter((a) => a.read && a.passage).map((a) => a.passage) };
+}
+
+/** The summary of a routed message: the model's, once written, else the prepared one (S13, A2) */
+async function summaryOf(messageId, routing, locale) {
+  const language = lang(locale);
+  const prepared = language === "de" ? routing.summaryDe : routing.summaryEn;
+  const kept = await ai.stored("SUMMARY", messageId, language);
+  return kept ? { text: kept.text, source: "MODEL", model: kept.model } : { text: prepared, source: "PREPARED", reason: "OFF" };
+}
+
+/** Where a draft comes from: the model, once it has written the draft in this language (S13, A1) */
+async function draftSource(draft) {
+  const kept = await ai.stored(draft.kind_code, draft.message_messageId, draft.language_code);
+  return kept ? { text: draft.currentText, source: "MODEL", model: kept.model } : { text: draft.currentText, source: "PREPARED", reason: "OFF" };
+}
+
+/**
+ * The draft of a message page in live mode (S13, A1): the model writes salutation and answer from
+ * the e-mail and the approved content; the closing sentence of S11 is added here, so every reply
+ * still ends with it. The text replaces the current text only while the buyer has not edited and
+ * nothing is sent, so editing, switching the language and sending stay as in S11.
+ */
+async function liveDraft(stored, draft, attachments, locale) {
+  const closing = CONTACT_AGAIN[draft.language_code];
+  const approved = draft.preparedText.endsWith(closing) ? draft.preparedText.slice(0, -closing.length).trimEnd() : draft.preparedText;
+  const result = await ai.answer({
+    kind: draft.kind_code,
+    objectKey: stored.messageId,
+    language: draft.language_code,
+    prepared: draft.currentText,
+    messages: async () => draftMessages({ kind: draft.kind_code, language: draft.language_code, approved, ...(await material(stored, attachments, locale)) }),
+    shape: (t) => {
+      const body = t.trimEnd();
+      return body.endsWith(closing) ? body : `${body}\n\n${closing}`;
+    },
+  });
+  if (result.source === "MODEL") {
+    const now = await SELECT.one.from(`${DB}.Drafts`).where({ message_messageId: stored.messageId, kind_code: draft.kind_code, language_code: draft.language_code });
+    if (now && !now.editedAt && now.state_code !== "SENT" && now.currentText !== result.text) {
+      await UPDATE(`${DB}.Drafts`).set({ currentText: result.text }).where({ message_messageId: stored.messageId, kind_code: draft.kind_code, language_code: draft.language_code });
+      return { ...result, text: result.text };
+    }
+    return { ...result, text: now?.editedAt ? now.currentText : result.text };
+  }
+  return result;
+}
 
 /** The texts of the page of a message: the agent's note, the draft and the routing */
 async function describe(row, req) {
@@ -72,6 +132,8 @@ async function describe(row, req) {
   const attachments = await SELECT.from(`${DB}.Attachments`).where({ message_messageId: id });
   const drafts = await mailbox.draftsOf(id);
   const routing = await SELECT.one.from(`${DB}.RoutingProposals`).where({ message_messageId: id });
+  // The model is asked only for the page of one message, never for the list (S13)
+  const onePage = !!req.params?.length;
   // Every text is in the response, empty where it does not apply
   for (const name of VIRTUAL) row[name] = null;
 
@@ -99,7 +161,13 @@ async function describe(row, req) {
       ? text(`MAIL_NO_ANSWER_${stored.noAnswerReason_code}`, locale)
       : null;
   if (routing) {
-    row.summaryText = lang(locale) === "de" ? routing.summaryDe : routing.summaryEn;
+    const prepared = lang(locale) === "de" ? routing.summaryDe : routing.summaryEn;
+    const summary =
+      onePage && !routing.routedAt && wanted(req, "summaryText")
+        ? await ai.answer({ kind: "SUMMARY", objectKey: id, language: lang(locale), prepared, limit: 1000, messages: async () => summaryMessages({ language: lang(locale), ...(await material(stored, attachments, locale)) }) })
+        : await summaryOf(id, routing, locale);
+    row.summaryText = summary.text;
+    row.summarySourceText = sourceLine(summary, locale);
     row.routingText = text("MAIL_ROUTING_PROPOSAL", locale, [await recipientText(routing.recipient, locale), await nameOf("EscalationLevels", routing.level_code, locale)]);
     const levels = await SELECT.from(`${DB}.EscalationLevels`).orderBy("sequence");
     const levelNames = await names("EscalationLevels", levels.map((l) => l.code), locale);
@@ -118,8 +186,11 @@ async function describe(row, req) {
       row.draftLanguage = await nameOf("MessageLanguages", sent.language_code, locale);
       row.draftStateText = text("MAIL_DRAFT_SENT", locale, [sent.approvedBy, time(sent.sentAt, locale)]);
       row.draftCriticality = 3;
+      row.draftSourceText = sourceLine(await draftSource(sent), locale);
     } else {
-      row.draftText = draft.currentText;
+      const live = onePage && wanted(req, "draftText") && !draft.editedAt ? await liveDraft(stored, draft, attachments, locale) : await draftSource(draft);
+      row.draftText = live.text;
+      row.draftSourceText = sourceLine(live, locale);
       row.draftStateText = draft.editedAt ? text("MAIL_DRAFT_EDITED", locale, [draft.editedBy, time(draft.editedAt, locale)]) : text("MAIL_DRAFT_NOT_SENT", locale);
       row.draftCriticality = 5;
     }
@@ -226,6 +297,7 @@ export default class InquiryService extends cds.ApplicationService {
         content: draft.currentText,
         contentLabel: text("MAIL_CONTENT_TEXT", locale),
         aiGenerated: true,
+        sourceText: sourceLine(await draftSource(draft), locale),
         effect: text(draft.kind_code === "REPLY" ? "MAIL_SEND_EFFECT_REPLY" : "MAIL_SEND_EFFECT_HOLDING", locale, [language]),
       };
     }));
@@ -233,15 +305,17 @@ export default class InquiryService extends cds.ApplicationService {
     this.on("prepareRoute", InquiryMessages, guard(async (req) => {
       const locale = req.locale;
       const { msg, routing, id } = await mailbox.prepareRoute(messageIdOf(req), req.user);
+      const summary = await summaryOf(msg.messageId, routing, locale);
       return {
         id,
         name: text("MAIL_ROUTE_NAME", locale),
         system: text("MAIL_ROUTE_SYSTEM", locale, [await recipientText(routing.recipient, locale)]),
         object: text("MAIL_OBJECT", locale, [msg.messageId, msg.subject]),
         actor: personOf(req.user),
-        content: lang(locale) === "de" ? routing.summaryDe : routing.summaryEn,
+        content: summary.text,
         contentLabel: text("MAIL_CONTENT_SUMMARY", locale),
         aiGenerated: true,
+        sourceText: sourceLine(summary, locale),
         effect: text("MAIL_ROUTE_EFFECT", locale),
       };
     }));

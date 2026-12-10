@@ -14,6 +14,8 @@
 		<Text id="draftState" text="{draftStateText}" />
 		<VBox id="draftContent" class="sapUiSmallMarginTop">
 			<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
+			<!-- Who wrote the draft: SAP Business AI (simulated) and its model, or the prepared text (S13) -->
+			<Text id="draftSource" text="{draftSourceText}" visible="{= !!${draftSourceText} }" />
 			<Label text="{i18n>basisLabel}" labelFor="draftBasis" showColon="true" class="sapUiSmallMarginTop" />
 			<Text id="draftBasis" text="{i18n>basisText}" />
 			<Label text="{i18n>draftTextLabel}" labelFor="draftText" showColon="true" class="sapUiSmallMarginTop" />

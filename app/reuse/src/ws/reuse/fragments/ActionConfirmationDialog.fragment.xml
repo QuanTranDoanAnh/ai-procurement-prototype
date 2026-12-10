@@ -33,6 +33,8 @@
 						growing="true" rows="4" width="100%" app:aiGenerated="true" />
 					<VBox visible="{msg>/action/aiGenerated}">
 						<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
+						<!-- Who wrote the content: SAP Business AI (simulated) and its model, or the prepared text (S13) -->
+						<Text id="actionSource" text="{msg>/action/sourceText}" visible="{= !!${msg>/action/sourceText} }" />
 					</VBox>
 				</VBox>
 				<Label text="{reuse>labelEffect}" labelFor="actionEffect" />

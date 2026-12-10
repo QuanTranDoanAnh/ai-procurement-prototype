@@ -682,3 +682,38 @@ Next:
 
 Gates: verify not run (documents and an example config only), verify:ui not run
 Open: Q-012, DEV-001, D-065
+
+## 2026-12-10 S13 Model answers through a simulated SAP Business AI API: plan approved, build started
+
+Done:
+- Slice S13 started on branch `feature/20261210_03_s13-sap-ai-mock-api`.
+- Plan approved by the project owner: `srv/sim/sap-ai.js` with modes prepared and live, route "SAP Business AI (simulated)", entity AiAnswers, places A1 (reply and holding reply), A2 (routing summary of the agent's note), A3 (explanation), A4 (drafted justification), source line, reset, tests with a fake OpenAI-compatible server on localhost.
+- The CAP MCP server was not available ("Connection closed"); the loading of `.env` was checked in the installed source of @sap/cds 10.2.2 (`lib/env/cds-env.js`: development profile, existing variables are not overwritten).
+
+In progress:
+- Build.
+
+Next:
+- Tests, gates in prepared mode, live check with the owner's key.
+
+Gates: verify not run, verify:ui not run
+Open: none
+
+## 2026-12-10 S13 Model answers through a simulated SAP Business AI API: built; final verify:ui stopped by low memory
+
+Done:
+- `srv/sim/sap-ai.js` (modes prepared and live, fallback with reason, shared calls, key never logged), `srv/sim/sap-ai-prompts.js` (prompts of A1 to A4, source line), route POST `/sap-ai/simulated/v2/completion` in `srv/server.js`, entity `AiAnswers`.
+- A1 drafted reply and holding reply (the closing sentence of S11 is added by the service), A2 routing summary, A3 explanation (only for the page of one requirement), A4 drafted justification; source line on the four screens and in the action confirmation; i18n EN and DE.
+- `test/setup.mjs`, loaded by `npm test`: the tests run in prepared mode whatever `.env` says. Found because the first test run after the change ran in live mode with the owner's key from `.env` and sent seed data to OpenAI.
+- `test/sap-ai.test.js`: 15 tests against a fake model service on this machine (S13-01 to S13-04, S13-06, S13-07). `npm test` 302 of 302 before the S13 test file, S13 file 15 of 15; `npm run verify` passed; `npm run verify:ui` passed in prepared mode (78 runs, 0 errors) before the two prompt changes.
+- Live check with the owner's key (model reported as gpt-6.1-terra): A1 to A4 answer in English and German with the source line; screenshots in `docs/control/handovers/S13-live/`. The prompt of A4 was changed twice so that the justification gives only reasons.
+- Runbook section 9 and the question on the model in section 7.
+
+In progress:
+- Final `npm run verify:ui` after the prompt changes: stopped by Claude Code because the computer was critically low on memory, together with the servers. Some screenshots in `ui-fidelity/shots/` may come from the stopped run.
+
+Next:
+- With enough free memory: `SAP_AI_MODE=prepared npm start`, `npm run reset`, `npm run verify:ui`, look at all screenshots; visual review; handover.
+
+Gates: verify pass (before the prompt changes), verify:ui pass (before the prompt changes; final run not finished)
+Open: none

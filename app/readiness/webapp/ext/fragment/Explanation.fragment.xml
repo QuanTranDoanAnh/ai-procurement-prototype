@@ -7,5 +7,7 @@
 		<Text id="explanationText" text="{explanationText}" />
 		<Text id="explanationSource" text="{explanationSourceText}" class="sapUiSmallMarginTop" />
 		<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
+		<!-- Who wrote the text: SAP Business AI (simulated) and its model, or the prepared text (S13) -->
+		<Text id="explanationCreator" text="{explanationCreatorText}" visible="{= !!${explanationCreatorText} }" />
 	</VBox>
 </core:FragmentDefinition>
