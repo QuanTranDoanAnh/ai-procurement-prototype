@@ -801,3 +801,20 @@ Next:
 
 Gates: verify not run, verify:ui not run
 Open: none
+
+## 2026-12-10 S14 Procurement Assistant, questions about the data: built, live check done; full UI check open
+
+Done:
+- Service `AssistantService` (`ask`, `suggestions`), read-only tools `findGaps` (with filters product group, operating company, supplier country), `supplierReadiness`, `inquiries`, `openItems`; prepared answers worded from the records read at that moment; live mode with tool calling.
+- App `app/assistant` "Ask about Procurement Data (simulated)" (D-068): suggested questions, answers with AI notice and "Written By", records with stored status, origin line and link; tile and intent `ProcurementData-ask`; screens registered (assistant-start, assistant-answer, assistant-answer-de, assistant-unsupported).
+- Live check with the owner's key: the model (gpt-6.1-terra) refused tools in Chat Completions without `reasoning_effort: "none"` (HTTP 400); `chat()` now sends it once on exactly that answer. Calls with tools get their own limit `SAP_AI_TOOLS_TIMEOUT_MS` (default 60000); an answer took up to 53 s. Live screenshots in `docs/control/handovers/S14-live/`.
+- Tests `test/assistant.test.js`: 14 pass; `npm run verify` passes.
+
+In progress:
+- Full `npm run verify:ui`: port 4004 is held by servers of earlier `cds watch` processes (one live, one prepared); Claude Code may not end them all.
+
+Next:
+- With one prepared-mode server on 4004: `npm run reset`, `npm run verify:ui`, look at all screenshots, visual review, handover.
+
+Gates: verify pass, verify:ui not run
+Open: none

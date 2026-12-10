@@ -23,12 +23,17 @@ const ask = async (body, user = anna) => (await POST(`${A}/ask`, { question: "",
 // ---------- the fake model service, now with tool calls ----------
 const calls = [];
 let script = null; // (body, round) => message
+let rejectReasoning = false; // answer like a reasoning model that needs reasoning_effort "none" for tools
 const fake = http.createServer((req, res) => {
   let raw = "";
   req.on("data", (c) => (raw += c));
   req.on("end", () => {
     const body = JSON.parse(raw || "{}");
     calls.push(body);
+    if (rejectReasoning && body.tools && body.reasoning_effort !== "none") {
+      res.writeHead(400, { "Content-Type": "application/json" });
+      return res.end(JSON.stringify({ error: { message: "Function tools with reasoning_effort are not supported for this model in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.", param: "reasoning_effort" } }));
+    }
     const round = body.messages.filter((m) => m.role === "tool").length;
     const message = script(body, round);
     res.writeHead(200, { "Content-Type": "application/json" });
@@ -49,6 +54,7 @@ after(() => {
 });
 beforeEach(() => {
   calls.length = 0;
+  rejectReasoning = false;
   script = () => ({ content: "Nothing." });
   prepared();
 });
@@ -126,12 +132,42 @@ describe("S14-01 and S14-03: live mode", () => {
     assert.ok(a.records.every((r) => r.statusText === "Lücke" || r.statusText === "Ausnahme offen"));
   });
 
+  it("a model that needs reasoning_effort none for tools is asked again with it, once per round", async () => {
+    live();
+    rejectReasoning = true;
+    script = (body, round) => (round === 0 ? toolCall("findGaps", {}) : { content: "Several suppliers have gaps." });
+    const a = await ask({ question: "Who has gaps?" });
+    assert.equal(a.text, "Several suppliers have gaps.");
+    assert.deepEqual(calls.map((c) => c.reasoning_effort ?? null), [null, "none", null, "none"]);
+  });
+
+  it("an own question without an answer from the model says so, not that prepared mode is on", async () => {
+    live();
+    process.env.OPENAI_MODEL = "";
+    const a = await ask({ question: "Who is late?" });
+    assert.equal(a.unsupported, true);
+    assert.match(a.text, /gave no answer to this question/);
+    assert.equal(a.sourceText, "Prepared text (simulated); SAP Business AI (simulated) gave no answer: no model is set");
+  });
+
   it("without a model the suggested question gets the prepared answer with the reason", async () => {
     live();
     process.env.OPENAI_MODEL = "";
     const a = await ask({ suggestion: "NORDWIND" });
     assert.equal(a.sourceText, "Prepared text (simulated); SAP Business AI (simulated) gave no answer: no model is set");
     assert.ok(a.records.length > 0);
+  });
+});
+
+describe("The tools filter as asked", () => {
+  it("findGaps filters by the country of the supplier", async () => {
+    const user = { id: "anna", is: () => true };
+    const all = await runTool("findGaps", {}, { locale: "en", user });
+    const de = await runTool("findGaps", { country: "Germany" }, { locale: "en", user });
+    const code = await runTool("findGaps", { country: "DE" }, { locale: "en", user });
+    assert.ok(de.records.length > 0 && de.records.length < all.records.length);
+    assert.deepEqual(code.records, de.records);
+    assert.ok(de.data.suppliers.every((s) => s.country === "Germany"));
   });
 });
 

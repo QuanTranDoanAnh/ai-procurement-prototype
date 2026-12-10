@@ -7,7 +7,7 @@
 // Each tool returns `data` for the model (plain values; a supplier's text only as data to quote),
 // `records` for the screen (status as stored, with its semantic state and a link) and `origin`.
 import cds from "@sap/cds";
-import { names, sourceText, time } from "../texts.js";
+import { country, names, sourceText, time } from "../texts.js";
 import { REQUEST_CRITICALITY } from "../readiness/register.js";
 
 const DB = "ws.procurement";
@@ -37,7 +37,7 @@ async function codeOf(entity, term, locale) {
 async function suppliersMatching(term) {
   const t = norm(term);
   if (!t) return [];
-  const all = await SELECT.from(`${DB}.Suppliers`).columns("supplierNumber", "name");
+  const all = await SELECT.from(`${DB}.Suppliers`).columns("supplierNumber", "name", "country");
   return all.filter((s) => s.supplierNumber === String(term).trim() || norm(s.name).includes(t) || t.includes(norm(s.name)));
 }
 
@@ -58,7 +58,7 @@ function checkOrigin(scopes) {
  * Qualification: suppliers with a product group that is not covered (Gap or Exception pending),
  * optionally for one product group and one operating company.
  */
-async function findGaps({ productGroup, operatingCompany } = {}, { locale }) {
+async function findGaps({ productGroup, operatingCompany, country: inCountry } = {}, { locale }) {
   const group = await codeOf("ProductGroups", productGroup, locale);
   const company = await codeOf("OperatingCompanies", operatingCompany, locale);
   if (productGroup && !group) return { data: { found: 0, note: `No product group matches "${productGroup}".` }, records: [], origin: null };
@@ -67,15 +67,21 @@ async function findGaps({ productGroup, operatingCompany } = {}, { locale }) {
   const groups = ids.length
     ? await SELECT.from(`${DB}.ScopeProductGroups`).where({ scope_ID: { in: ids }, status_code: { in: NOT_COVERED_GROUP }, ...(group ? { productGroup_code: group } : {}) })
     : [];
-  const supplierNames = new Map((await SELECT.from(`${DB}.Suppliers`).columns("supplierNumber", "name")).map((s) => [s.supplierNumber, s.name]));
+  const suppliers = await SELECT.from(`${DB}.Suppliers`).columns("supplierNumber", "name", "country");
+  const supplierNames = new Map(suppliers.map((s) => [s.supplierNumber, s.name]));
+  const supplierCountry = new Map(suppliers.map((s) => [s.supplierNumber, country(s.country, locale)]));
   const groupNames = await names("ProductGroups", groups.map((g) => g.productGroup_code), locale);
   const statusNames = await names("QualificationStatuses", groups.map((g) => g.status_code), locale);
   const companyNames = await names("OperatingCompanies", scopes.map((s) => s.operatingCompany_code), locale);
   const records = [];
   const data = [];
   const used = [];
+  // The country of the supplier, by ISO code or name in English or the language of the request
+  const wanted = norm(inCountry);
+  const inWanted = (code) => !wanted || norm(code) === wanted || norm(country(code, "en")) === wanted || norm(country(code, locale)) === wanted;
   for (const g of groups) {
     const scope = scopes.find((s) => s.ID === g.scope_ID);
+    if (!inWanted(suppliers.find((x) => x.supplierNumber === scope.supplier_supplierNumber)?.country)) continue;
     used.push(scope);
     const supplier = `${supplierNames.get(scope.supplier_supplierNumber)} (${scope.supplier_supplierNumber})`;
     records.push({
@@ -86,7 +92,7 @@ async function findGaps({ productGroup, operatingCompany } = {}, { locale }) {
       criticality: g.criticality,
       target: scopeTarget(scope.ID),
     });
-    data.push({ supplier, productGroup: groupNames.get(g.productGroup_code), operatingCompany: companyNames.get(scope.operatingCompany_code), status: statusNames.get(g.status_code) });
+    data.push({ supplier, country: supplierCountry.get(scope.supplier_supplierNumber), productGroup: groupNames.get(g.productGroup_code), operatingCompany: companyNames.get(scope.operatingCompany_code), status: statusNames.get(g.status_code) });
   }
   return { data: { found: data.length, suppliers: data }, records, origin: used.length ? checkOrigin(used) : checkOrigin(scopes) };
 }
@@ -112,7 +118,7 @@ async function supplierReadiness({ supplier } = {}, { locale }) {
   const data = [];
   for (const scope of scopes) {
     const who = `${matches.find((m) => m.supplierNumber === scope.supplier_supplierNumber)?.name} (${scope.supplier_supplierNumber})`;
-    const entry = { supplier: who, operatingCompany: companyNames.get(scope.operatingCompany_code), productGroups: [], requirementsNotCovered: [] };
+    const entry = { supplier: who, country: country(matches.find((m) => m.supplierNumber === scope.supplier_supplierNumber)?.country, locale), operatingCompany: companyNames.get(scope.operatingCompany_code), productGroups: [], requirementsNotCovered: [] };
     for (const g of groups.filter((x) => x.scope_ID === scope.ID)) {
       records.push({
         kind: "SUPPLIER_GROUP",
@@ -201,8 +207,8 @@ async function openItems(_args, { locale, user }) {
 export const TOOLS = {
   findGaps: {
     run: findGaps,
-    description: "Suppliers with a product group that is not covered (status Gap or Exception pending), as determined by the qualification rules. Optional filters: product group and operating company, by name.",
-    parameters: { type: "object", properties: { productGroup: { type: "string", description: "Product group name, e.g. On-site installation services" }, operatingCompany: { type: "string", description: "Operating company name, e.g. Operating Company A" } } },
+    description: "Suppliers with a product group that is not covered (status Gap or Exception pending), as determined by the qualification rules. Optional filters: product group, operating company, and the country of the supplier.",
+    parameters: { type: "object", properties: { productGroup: { type: "string", description: "Product group name, e.g. On-site installation services" }, operatingCompany: { type: "string", description: "Operating company name, e.g. Operating Company A" }, country: { type: "string", description: "Country of the supplier, name or ISO code, e.g. Germany or DE" } } },
   },
   supplierReadiness: {
     run: supplierReadiness,

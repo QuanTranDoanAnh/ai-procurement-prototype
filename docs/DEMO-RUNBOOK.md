@@ -161,7 +161,7 @@ The tile **Ask about Procurement Data (simulated)** opens one screen where a use
 - The status of a record never comes from the model; the model only writes the answer text.
 - Suggested questions: gaps for on-site installation services; why Nordwind Metall GmbH is not ready; what is open for me; which supplier e-mails have no approved answer.
 - **Prepared mode** (default): the suggested questions get a prepared answer, with the records read at that moment; any other question gets the statement that prepared mode answers the suggested questions only.
-- **Live mode** (section 9): the model answers any question by calling four read-only tools (gaps, readiness of a supplier, supplier e-mails, my open items). Each answer takes a few seconds.
+- **Live mode** (section 9): the model answers any question by calling four read-only tools (gaps by product group, operating company and supplier country; readiness of a supplier; supplier e-mails; my open items). An answer needs several calls of the model and can take 20 to 60 seconds; one call may take up to `SAP_AI_TOOLS_TIMEOUT_MS` (default 60000). If the model gives no answer, the screen says so; a suggested question then gets its prepared answer.
 - The data is the data of the last readiness check; after an action in another app, the answer reflects it once that app has been opened again (the readiness check runs when its screens are read).
 
 Say to the customer: this is the later "one assistant" beside the controls, not instead of them. The warning at the requisition and the readiness view stay where the work happens. Put O8 to the customer: where should questions go?

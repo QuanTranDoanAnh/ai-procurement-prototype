@@ -133,7 +133,7 @@ export default class AssistantService extends cds.ApplicationService {
 
       const prepared = async (reason) => {
         if (!suggestion) {
-          return { question, text: text("ASSIST_PREPARED_ONLY", locale), sourceText: sourceLine({ text: "x", source: "PREPARED", reason }, locale), originText: null, records: [], unsupported: true };
+          return { question, text: text(reason === "OFF" ? "ASSIST_PREPARED_ONLY" : "ASSIST_NO_ANSWER", locale), sourceText: sourceLine({ text: "x", source: "PREPARED", reason }, locale), originText: null, records: [], unsupported: true };
         }
         const s = SUGGESTIONS[suggestion];
         const result = await runTool(s.tool, s.args, ctx);
@@ -161,7 +161,7 @@ export default class AssistantService extends cds.ApplicationService {
         };
       } catch (e) {
         if (!ai.isNoAnswer(e)) throw e;
-        cds.log("assistant").warn(`No answer from the model: ${e.reason}`);
+        cds.log("assistant").warn(`No answer from the model: ${e.reason}${e.detail ? ` – ${e.detail}` : ""}`);
         return prepared(e.reason);
       }
     });

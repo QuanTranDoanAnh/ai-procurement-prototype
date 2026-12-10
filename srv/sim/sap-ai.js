@@ -19,12 +19,15 @@ const LOG = cds.log("sap-ai");
 export function settings() {
   const env = process.env;
   const timeout = Number(env.SAP_AI_TIMEOUT_MS);
+  const toolsTimeout = Number(env.SAP_AI_TOOLS_TIMEOUT_MS);
   return {
     mode: env.SAP_AI_MODE === "live" ? "live" : "prepared",
     key: env.OPENAI_API_KEY?.trim() || "",
     model: env.OPENAI_MODEL?.trim() || "",
     baseUrl: (env.OPENAI_BASE_URL?.trim() || "https://api.openai.com/v1").replace(/\/+$/, ""),
     timeoutMs: Number.isFinite(timeout) && timeout > 0 ? timeout : 20000,
+    // A call with tools reads the tool results and may reason first (slice S14): longer by default
+    toolsTimeoutMs: Number.isFinite(toolsTimeout) && toolsTimeout > 0 ? toolsTimeout : 60000,
   };
 }
 
@@ -84,22 +87,29 @@ export async function complete(messages, s = settings()) {
 export async function chat(messages, tools, s = settings()) {
   const why = notAsked(s);
   if (why) throw new NoAnswer(why.reason);
-  let response;
-  try {
-    response = await fetch(`${s.baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${s.key}` },
-      body: JSON.stringify({ model: s.model, messages, tools }),
-      signal: AbortSignal.timeout(s.timeoutMs),
-    });
-  } catch (e) {
-    const timedOut = e?.name === "TimeoutError" || e?.name === "AbortError";
-    throw new NoAnswer(timedOut ? "TIMEOUT" : "ERROR", clean(e?.message ?? e, s.key));
+  const send = async (extra) => {
+    try {
+      return await fetch(`${s.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${s.key}` },
+        body: JSON.stringify({ model: s.model, messages, tools, ...extra }),
+        signal: AbortSignal.timeout(s.toolsTimeoutMs),
+      });
+    } catch (e) {
+      const timedOut = e?.name === "TimeoutError" || e?.name === "AbortError";
+      throw new NoAnswer(timedOut ? "TIMEOUT" : "ERROR", clean(e?.message ?? e, s.key));
+    }
+  };
+  let response = await send({});
+  let body = response.ok ? null : await response.text().catch(() => "");
+  // Some reasoning models accept function tools in Chat Completions only without reasoning; they
+  // say so in a 400 that names reasoning_effort. Other models may not know the parameter, so it is
+  // sent only on that answer, once.
+  if (response.status === 400 && /reasoning_effort/.test(body)) {
+    response = await send({ reasoning_effort: "none" });
+    body = response.ok ? null : await response.text().catch(() => "");
   }
-  if (!response.ok) {
-    const body = await response.text().catch(() => "");
-    throw new NoAnswer("ERROR", clean(`HTTP ${response.status} ${body.slice(0, 300)}`, s.key));
-  }
+  if (!response.ok) throw new NoAnswer("ERROR", clean(`HTTP ${response.status} ${String(body).slice(0, 300)}`, s.key));
   const json = await response.json().catch(() => null);
   const message = json?.choices?.[0]?.message;
   if (!message) throw new NoAnswer("ERROR", "empty answer");
