@@ -20,6 +20,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-010 | The AI notice of the mailbox list (DEF-011) cannot carry the AI icon or lose its close button through the public API of SAP Fiori elements. Keep it, or replace it? | S12 | Visual review of mailbox-list (V11) | answered | 2026-12-10 |
 | Q-011 | The UI check passes screens caught while still loading (DEF-012). Should the check wait for SAP Fiori elements to finish loading and fail on loading placeholders? | S12 | Screenshots after the merge of S12 | answered | 2026-12-10 |
 | Q-012 | Real model answers through a simulated SAP Business AI API (proposal `docs/control/proposals/AI-MOCK-API.md`): approve DEV-001 and D-065, change the brief, and start slice S13? | S13 | Owner's request of 10 December 2026 | answered | 2026-12-10 |
+| Q-013 | How should the routing summary of the agent's note carry its AI notice (DEF-013)? | S13 | Visual review of S13, rounds 1 to 3 | open | 2026-12-10 |
 
 ## Q-001
 
@@ -217,3 +218,16 @@ Recommendation: 1. The four places produce text that a person reviews before any
 Blocked until the answer: all code of the proposal.
 
 Answer of 10 December 2026 (project owner, in the working session): option 1. DEV-001 and D-065 approved. Before code: the owner records the change of brief section 7 and saves `docs/slices/S13.md` (both protected), then starts S13.
+
+## Q-013
+
+Context: DEF-013. On the agent's note of M4 and M7, the only AI notice stands at the top of the note; the model-written summary and its field "Summary Written By" stand about 400 px lower. Three attempts did not solve it (DEF-013); the project rule stops further attempts without an answer.
+
+Options:
+1. A second AI notice directly above "Summary Written By", included with an ID prefix (`<core:Fragment id="summaryAi" fragmentName="ws.reuse.fragments.AINotice" …/>`), so that its inner ID does not clash with the notice at the top. Same pattern as the other three places; one line of XML.
+2. Accept the layout: the notice at the top of the note covers the whole note, as since S11; "Summary Written By" says which text the model may have written. DEF-013 deferred.
+3. Move the summary and its source into a section of their own with its own AI notice. Changes the structure of the message page (S11).
+
+Recommendation: 1. It is the pattern of the other three places, and the cause of the failure of attempt 3 is known and avoided by the ID prefix.
+
+Blocked until the answer: `status.mjs ready S13` (DEF-013 is an open defect of S13).

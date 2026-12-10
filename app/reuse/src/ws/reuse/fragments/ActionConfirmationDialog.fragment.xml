@@ -34,6 +34,7 @@
 					<VBox visible="{msg>/action/aiGenerated}">
 						<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
 						<!-- Who wrote the content: SAP Business AI (simulated) and its model, or the prepared text (S13) -->
+						<Label text="{reuse>labelSource}" labelFor="actionSource" class="sapUiSmallMarginTop" visible="{= !!${msg>/action/sourceText} }" />
 						<Text id="actionSource" text="{msg>/action/sourceText}" visible="{= !!${msg>/action/sourceText} }" />
 					</VBox>
 				</VBox>

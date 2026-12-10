@@ -86,7 +86,7 @@ After a reset, reload every other open window (F5), or it shows the data it had 
 
 - SAP Ariba SLP, the purchase requisition, the card in Teams or Outlook and the mailbox are stand-ins for the real systems. Their titles say "(simulated)". The readiness view and the decision screen stand for apps that would run in the launchpad of SAP S/4HANA and on SAP BTP.
 - The rule engine and the readiness check are real code, running on illustrative rules. Adding a product group, changing the value of a requisition or activating a rule version changes the result live.
-- Explanations, drafted justifications, proposed conditions, classifications and drafted replies are prepared texts, not output of a model, unless the prototype runs in live mode (section 9). They carry the AI notice because in the solution a model writes them. A line under each says who wrote it: "Prepared text (simulated)" or "Created by SAP Business AI (simulated), model …".
+- Explanations, drafted justifications, proposed conditions, classifications and drafted replies are prepared texts, not output of a model, unless the prototype runs in live mode (section 9). They carry the AI notice because in the solution a model writes them. The field "Written By" under each says who wrote it: "Prepared text (simulated)" or "SAP Business AI (simulated), model …".
 - Nothing is sent and no system is called; in live mode the one exception is the model behind SAP Business AI (simulated), which receives the illustrative data of the place it drafts. "Sent (simulated)" and "Routed (simulated)" are records in the prototype.
 - Operating companies, product groups, questionnaires, rules, comments, suppliers and e-mails are illustrative. They are replaced when the customer provides a test extract of the workbook and sample e-mails.
 - The positions in section 7 are questions to the customer, not agreed behaviour.
@@ -121,7 +121,7 @@ The prototype takes these positions (brief, section 8). Put each to the customer
 | A step does not show what the demo script says | Check the order rules of section 4; then reset and start the flow again |
 | The launchpad stays blank on the first start | SAPUI5 is still being built; wait for the start to finish and reload |
 | Anything else | Stop the prototype with Ctrl+C and run `npm start` again; this restores the initial data as well |
-| In live mode a text says "Prepared text (simulated): SAP Business AI (simulated) gave no answer, …" | The reason follows the comma: no key, no model, an error of the model service or no answer in time. The demo continues with the prepared text; check `.env` and the internet connection, or switch to prepared mode (section 9) |
+| In live mode "Written By" says "Prepared text (simulated); SAP Business AI (simulated) gave no answer: …" | The reason follows the colon: no key, no model, an error of the model service or no answer in time. The demo continues with the prepared text; check `.env` and the internet connection, or switch to prepared mode (section 9) |
 
 ## 9. Model answers: prepared and live mode (slice S13)
 

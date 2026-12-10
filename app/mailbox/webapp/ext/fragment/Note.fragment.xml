@@ -40,10 +40,11 @@
 			<!-- Why no answer is drafted, or that nothing was prepared: information, as a message strip (PF-11) -->
 			<MessageStrip id="noAnswer" text="{noAnswerText}" type="Information" showIcon="true" class="sapUiSmallMarginTop"
 				visible="{= !!${path: 'noAnswerText', targetType: 'any'} }" />
+			<!-- Who wrote the summary: SAP Business AI (simulated) and its model, or the prepared text (S13) -->
+			<Label text="{i18n>summarySourceLabel}" labelFor="summarySource" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${path: 'summarySourceText', targetType: 'any'} }" />
+			<Text id="summarySource" text="{summarySourceText}" visible="{= !!${path: 'summarySourceText', targetType: 'any'} }" />
 			<Label text="{i18n>summaryLabel}" labelFor="summary" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
 			<Text id="summary" text="{summaryText}" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
-			<!-- Who wrote the summary: SAP Business AI (simulated) and its model, or the prepared text (S13) -->
-			<Text id="summarySource" text="{summarySourceText}" visible="{= !!${path: 'summarySourceText', targetType: 'any'} }" />
 			<Label text="{i18n>routingLabel}" labelFor="routing" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
 			<Text id="routing" text="{routingText}" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
 			<Label text="{i18n>chainLabel}" labelFor="chain" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />

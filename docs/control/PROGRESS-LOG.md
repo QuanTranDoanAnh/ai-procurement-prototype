@@ -717,3 +717,37 @@ Next:
 
 Gates: verify pass (before the prompt changes), verify:ui pass (before the prompt changes; final run not finished)
 Open: none
+
+## 2026-12-10 S13 Model answers through a simulated SAP Business AI API: review rounds 1 and 2; final gates stopped by low memory
+
+Done:
+- Committed the build (`4dd61cb`) after `npm run verify` and `npm run verify:ui` passed in prepared mode.
+- Visual review round 1: source line far from the notice on the routing page and reading as part of the routing; wording "Created with AI" / "Created by …"; console FormatException on the mailbox (binding without `targetType: 'any'`). Fixed: field "Written By" / "Verfasst von" as label and value; "Summary Written By"; binding fixed. Full `npm run verify:ui` after it: pass, 78 runs, 0 errors, 0 FormatException; all 78 screenshots looked at, none loading; live screenshots retaken.
+- Visual review round 2: label glued to the notice; colon in the dialog unlike its other labels; routing source still directly above "Proposed Routing". Fixed in the fragments: top margin, no colon in the dialog, "Summary Written By" moved above the summary.
+- Handover draft `docs/control/handovers/S13.md` (marked DRAFT).
+
+In progress:
+- Full `npm run verify:ui` after the round 2 fixes: stopped by Claude Code because the computer was critically low on memory, together with the server. The round 2 fixes are not committed and not verified.
+
+Next:
+- With enough free memory: `SAP_AI_MODE=prepared npm start`, `npm run reset`, `npm run verify:ui`, look at all screenshots; live screenshots again; review round 3; finish the handover; commit; `status.mjs ready S13`.
+
+Gates: verify pass (before the round 2 fixes), verify:ui pass (before the round 2 fixes)
+Open: none
+
+## 2026-12-10 S13 Model answers through a simulated SAP Business AI API: review round 3, DEF-013 after three attempts, handover written; not set to ready
+
+Done:
+- Full `npm run verify:ui` after review round 2 (16:51): pass, 78 runs, 0 errors; all 78 screenshots looked at, none loading. Live screenshots retaken.
+- Review round 3: passes except mailbox-routing (the routing summary has no AI notice next to it).
+- Attempt 3 (a second AI notice in the note) broke every mailbox message page (duplicate control ID `aiNotice`); full run of 17:18 failed with 10 PF-C05 errors. Undone; the five mailbox message screens taken again one by one, 0 errors each. `ui-fidelity/report.json` restored to the committed full run.
+- DEF-013 and Q-013 recorded (three attempts, recommendation: the notice with an ID prefix). Handover `docs/control/handovers/S13.md` written. `npm run verify` passes.
+
+In progress:
+- `status.mjs ready S13` is blocked by DEF-013 until the owner answers Q-013.
+
+Next:
+- Owner: answer Q-013. Then the fix, a full `npm run verify:ui`, a review of mailbox-routing, and `status.mjs ready S13`.
+
+Gates: verify pass, verify:ui pass (16:51, state of review round 2; the state committed now equals it)
+Open: DEF-013, Q-013

@@ -89,7 +89,7 @@ describe("S13-01: prepared mode asks no model", () => {
     live({ OPENAI_API_KEY: "" });
     const m1 = (await GET(`${IS}/InquiryMessages('M1')`, anna)).data;
     assert.match(m1.draftText, /SAP Business Network/);
-    assert.equal(m1.draftSourceText, "Prepared text (simulated): SAP Business AI (simulated) gave no answer, no API key is set");
+    assert.equal(m1.draftSourceText, "Prepared text (simulated); SAP Business AI (simulated) gave no answer: no API key is set");
     assert.equal(calls.length, 0);
   });
 });
@@ -100,7 +100,7 @@ describe("S13-02: live mode, the four places", () => {
     behaviour.text = "Dear Ms Petersen,\n\nplease submit invoices through SAP Business Network.";
     const m1 = (await GET(`${IS}/InquiryMessages('M1')`, anna)).data;
     assert.equal(m1.draftText, `Dear Ms Petersen,\n\nplease submit invoices through SAP Business Network.\n\n${CONTACT_AGAIN.en}`);
-    assert.equal(m1.draftSourceText, "Created by SAP Business AI (simulated), model fake-model-1");
+    assert.equal(m1.draftSourceText, "SAP Business AI (simulated), model fake-model-1");
     assert.equal(calls.length, 1);
     assert.equal(calls[0].path, "/v1/chat/completions");
     assert.equal(calls[0].auth, `Bearer ${KEY}`);
@@ -137,7 +137,7 @@ describe("S13-02: live mode, the four places", () => {
     behaviour.text = "Supplier asks to adjust the prices of the framework agreement.";
     const m4 = (await GET(`${IS}/InquiryMessages('M4')`, anna)).data;
     assert.equal(m4.summaryText, "Supplier asks to adjust the prices of the framework agreement.");
-    assert.equal(m4.summarySourceText, "Created by SAP Business AI (simulated), model fake-model-1");
+    assert.equal(m4.summarySourceText, "SAP Business AI (simulated), model fake-model-1");
     const { data: card } = await POST(`${IS}/InquiryMessages('M4')/InquiryService.prepareRoute`, {}, anna);
     assert.equal(card.content, m4.summaryText);
     assert.equal(card.sourceText, m4.summarySourceText);
@@ -151,7 +151,7 @@ describe("S13-02: live mode, the four places", () => {
     assert.equal(calls.length, 0, "the table of requirements asks no model");
     const de = (await GET(`${R}/${HSEQ}`, annaDe)).data;
     assert.equal(de.explanationText, "Erklärung des Modells.");
-    assert.equal(de.explanationCreatorText, "Erstellt von SAP Business AI (simuliert), Modell fake-model-1");
+    assert.equal(de.explanationCreatorText, "SAP Business AI (simuliert), Modell fake-model-1");
     assert.equal(de.explanationSourceText, "Beruht auf der Regel Registerblatt HSE, Zeile 214 der Regelversion 2026-12 und dem Zustand der Anforderung.");
     assert.match(userPrompt(calls[0]), /State of the requirement, as determined by the rule check: Fehlt/);
     const en = (await GET(`${R}/${HSEQ}`, anna)).data;
@@ -164,7 +164,7 @@ describe("S13-02: live mode, the four places", () => {
     const { data: card } = await POST(`${R}/${OTACC}/ReadinessService.prepareExceptionRequest`, {}, anna);
     assert.equal(card.content, "We ask for an exception because the supplier works only in the workshop.");
     assert.equal(card.aiGenerated, true);
-    assert.equal(card.sourceText, "Created by SAP Business AI (simulated), model fake-model-1");
+    assert.equal(card.sourceText, "SAP Business AI (simulated), model fake-model-1");
     const requests = await cds.ql.SELECT.from(`${DB}.ExceptionRequests`).where({ supplier_supplierNumber: "100482", requirement_code: "OTACC" });
     assert.equal(requests.length, 0, "only confirmAction creates a request");
     await POST(`${R}/cancelAction`, { action: card.id }, anna);
@@ -178,7 +178,7 @@ describe("S13-03: fallback without an error message", () => {
     const { status, data } = await GET(`${IS}/InquiryMessages('M1')`, anna);
     assert.equal(status, 200);
     assert.match(data.draftText, /SAP Business Network/);
-    assert.equal(data.draftSourceText, "Prepared text (simulated): SAP Business AI (simulated) gave no answer, the service answered with an error");
+    assert.equal(data.draftSourceText, "Prepared text (simulated); SAP Business AI (simulated) gave no answer: the service answered with an error");
     assert.equal((await answers()).length, 0);
   });
 
@@ -187,7 +187,7 @@ describe("S13-03: fallback without an error message", () => {
     behaviour = { kind: "slow", text: "late", model: "fake-model-1" };
     const { data } = await GET(`${R}/${HSEQ}`, anna);
     assert.match(data.explanationText, /never requested/);
-    assert.equal(data.explanationCreatorText, "Prepared text (simulated): SAP Business AI (simulated) gave no answer, no answer in time");
+    assert.equal(data.explanationCreatorText, "Prepared text (simulated); SAP Business AI (simulated) gave no answer: no answer in time");
   });
 });
 
