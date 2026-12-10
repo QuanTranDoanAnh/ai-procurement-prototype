@@ -64,6 +64,10 @@
         "InquiryMessagePage": "sap.fe.templates.ObjectPage"
       },
       "flexibleColumnLayout": false
+    },
+    "ws.assistant": {
+      "feTemplates": {},
+      "flexibleColumnLayout": false
     }
   },
   "requireFlexibleColumnLayout": true,

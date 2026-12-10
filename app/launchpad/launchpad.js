@@ -46,6 +46,7 @@
       "QualificationRule-review": application("ws.rules", "apps/rules"),
       "OpenItem-display": application("ws.openitems", "apps/openitems"),
       "SupplierInquiry-answer": application("ws.mailbox", "apps/mailbox"),
+      "ProcurementData-ask": application("ws.assistant", "apps/assistant"),
     };
     return {
       defaultRenderer: "fiori2",
@@ -141,6 +142,16 @@
                         subtitle: t.tileSubtitle,
                         icon: "sap-icon://email",
                         targetURL: "#SupplierInquiry-answer",
+                      },
+                    },
+                    {
+                      id: "ws_tile_assistant",
+                      tileType: "sap.ushell.ui.tile.StaticTile",
+                      properties: {
+                        title: t.assistantTitle,
+                        subtitle: t.tileSubtitle,
+                        icon: "sap-icon://ai",
+                        targetURL: "#ProcurementData-ask",
                       },
                     },
                   ],

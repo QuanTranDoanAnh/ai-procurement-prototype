@@ -784,3 +784,20 @@ Next:
 
 Gates: verify not run (documents only), verify:ui not run
 Open: Q-014, DEV-002, D-067
+
+## 2026-12-10 S14 Procurement Assistant, questions about the data: plan approved, build started
+
+Done:
+- Slice S14 started on branch `feature/20261210_02_s14-procurement-assistant-questions`.
+- Plan approved by the project owner: service `AssistantService` (action `ask`, function `suggestions`), read-only tools for the skills qualification, supplier inquiry and my open items, live mode with tool calling through SAP Business AI (simulated), prepared answers with real records for the suggested questions; app `app/assistant` (freestyle view, standard sap.m controls, no avatar); records with status and origin outside the AI container; screens assistant-start, assistant-answer, assistant-answer-de, assistant-unsupported.
+- D-068: title "Ask about Procurement Data (simulated)" (UI-CNV-08).
+- The UI5, Fiori and CAP MCP servers are not connected in this session; controls are checked against the local SAPUI5 sources.
+
+In progress:
+- Build.
+
+Next:
+- Tests, gates, visual review.
+
+Gates: verify not run, verify:ui not run
+Open: none

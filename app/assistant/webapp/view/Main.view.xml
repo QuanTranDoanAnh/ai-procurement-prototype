@@ -1,0 +1,57 @@
+<mvc:View controllerName="ws.assistant.controller.Main" xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core"
+	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1" displayBlock="true">
+	<!-- Ask about Procurement Data (simulated), slice S14 (DEV-002, D-067, D-068): standard SAP Fiori
+	     controls only, no avatar and no name of an assistant (UI-CNV-08). Each answer is AI content with
+	     its AI notice and "Written By" in one container (UI-AI-01); the records it is based on stand in a
+	     group of their own, with their status as stored and where they come from, and without an AI
+	     notice (PF-12). The app reads only. -->
+	<App id="app">
+	<Page id="page" title="{i18n>appTitle}" busy="{view>/busy}" busyIndicatorDelay="0" class="sapUiResponsivePadding--header sapUiResponsivePadding--content">
+		<content>
+			<VBox id="content">
+				<Title id="suggestionsTitle" text="{i18n>suggestionsTitle}" level="H2" titleStyle="H5" />
+				<Text id="intro" text="{i18n>intro}" class="sapUiTinyMarginTop" />
+				<HBox id="suggestions" wrap="Wrap" class="sapUiSmallMarginTop" items="{view>/suggestions}">
+					<Button text="{view>text}" icon="sap-icon://ai" press=".onSuggestion" app:aiAction="true"
+						class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+				</HBox>
+				<Title id="conversationTitle" text="{i18n>conversationTitle}" level="H2" titleStyle="H5" class="sapUiMediumMarginTop"
+					visible="{= ${view>/turns}.length > 0 }" />
+				<VBox id="turns" items="{view>/turns}">
+					<VBox class="sapUiSmallMarginTop sapUiMediumMarginBottom">
+						<Label text="{i18n>questionLabel}" showColon="true" />
+						<Text text="{view>question}" />
+						<!-- The answer: AI content with its notice and who wrote it -->
+						<VBox class="sapUiSmallMarginTop">
+							<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
+							<Label text="{i18n>sourceLabel}" showColon="true" class="sapUiSmallMarginTop" />
+							<Text text="{view>sourceText}" />
+							<Label text="{i18n>answerLabel}" showColon="true" class="sapUiSmallMarginTop" />
+							<Text text="{view>text}" app:aiGenerated="true" />
+						</VBox>
+						<!-- The records: stored results of rules, people and the mailbox, not AI content -->
+						<VBox class="sapUiSmallMarginTop" visible="{= ${view>records}.length > 0 }">
+							<Title text="{i18n>recordsTitle}" level="H3" titleStyle="H6" />
+							<Text text="{view>originText}" class="sapUiTinyMarginTop" />
+							<List items="{path: 'view>records', templateShareable: false}" class="sapUiTinyMarginTop">
+								<ObjectListItem title="{view>title}" type="Navigation" press=".onOpenRecord">
+									<attributes>
+										<ObjectAttribute text="{view>subtitle}" />
+									</attributes>
+									<firstStatus>
+										<ObjectStatus text="{view>statusText}"
+											state="{= ${view>criticality} === 1 ? 'Error' : ${view>criticality} === 2 ? 'Warning' : ${view>criticality} === 3 ? 'Success' : ${view>criticality} === 5 ? 'Information' : 'None' }"
+											icon="{= ${view>criticality} === 1 ? 'sap-icon://error' : ${view>criticality} === 2 ? 'sap-icon://alert' : ${view>criticality} === 3 ? 'sap-icon://sys-enter-2' : ${view>criticality} === 5 ? 'sap-icon://information' : '' }" />
+									</firstStatus>
+								</ObjectListItem>
+							</List>
+						</VBox>
+					</VBox>
+				</VBox>
+				<Label id="questionInputLabel" text="{i18n>inputLabel}" labelFor="question" showColon="true" class="sapUiMediumMarginTop" />
+				<FeedInput id="question" showIcon="false" placeholder="{i18n>inputPlaceholder}" post=".onPost" enabled="{= !${view>/busy} }" />
+			</VBox>
+		</content>
+	</Page>
+	</App>
+</mvc:View>

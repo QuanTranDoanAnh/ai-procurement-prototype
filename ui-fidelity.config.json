@@ -749,6 +749,112 @@
       "expect": [
         "[id*='InquiryMessagePage'] .sapUxAPObjectPageLayout"
       ]
+    },
+    {
+      "name": "assistant-start",
+      "url": "/launchpad.html#ProcurementData-ask",
+      "waitFor": "[id$='--suggestions'] .sapMBtn",
+      "steps": [
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        "[id$='--suggestions']",
+        "[id$='--question']"
+      ]
+    },
+    {
+      "name": "assistant-answer",
+      "url": "/launchpad.html#ProcurementData-ask",
+      "waitFor": "[id$='--suggestions'] .sapMBtn",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='--suggestions'] .sapMBtn:has-text('Nordwind')"
+        },
+        {
+          "wait": "[id$='--turns'] .sapMObjLItem"
+        },
+        {
+          "pause": 1000
+        },
+        {
+          "click": "#shell-header"
+        },
+        {
+          "pause": 500
+        }
+      ],
+      "expect": [
+        "[id$='--turns'] .sapMObjLItem",
+        ".sapMObjStatus"
+      ]
+    },
+    {
+      "name": "assistant-answer-de",
+      "url": "/launchpad.html?sap-language=de#ProcurementData-ask",
+      "waitFor": "[id$='--suggestions'] .sapMBtn",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='--suggestions'] .sapMBtn:has-text('Nordwind')"
+        },
+        {
+          "wait": "[id$='--turns'] .sapMObjLItem"
+        },
+        {
+          "pause": 1000
+        },
+        {
+          "click": "#shell-header"
+        },
+        {
+          "pause": 500
+        }
+      ],
+      "expect": [
+        "[id$='--turns'] .sapMObjLItem",
+        ".sapMObjStatus"
+      ]
+    },
+    {
+      "name": "assistant-unsupported",
+      "url": "/launchpad.html#ProcurementData-ask",
+      "waitFor": "[id$='--suggestions'] .sapMBtn",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "fill": [
+            "[id$='--question'] textarea",
+            "How many suppliers are in Germany?"
+          ]
+        },
+        {
+          "click": "[id$='--question'] .sapMBtn"
+        },
+        {
+          "wait": "[id$='--turns'] .sapMText"
+        },
+        {
+          "pause": 1000
+        },
+        {
+          "click": "#shell-header"
+        },
+        {
+          "pause": 500
+        }
+      ],
+      "expect": [
+        "[id$='--turns']"
+      ]
     }
   ]
 }

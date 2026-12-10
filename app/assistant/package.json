@@ -1,0 +1,6 @@
+{
+  "name": "assistant",
+  "version": "0.0.1",
+  "description": "Ask about Procurement Data (simulated): questions about the data of the prototype, answered with the records they are based on (slice S14). Built and served by the root project (srv/ui5-serving.js).",
+  "private": true
+}

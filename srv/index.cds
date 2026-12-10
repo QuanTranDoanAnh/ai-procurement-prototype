@@ -10,3 +10,4 @@ using from './annotations/slp';
 using from './annotations/decisions';
 using from './annotations/rules';
 using from './annotations/inquiry';
+using from './assistant-service';

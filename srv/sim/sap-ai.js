@@ -77,6 +77,41 @@ export async function complete(messages, s = settings()) {
   return { text: content.trim(), model: typeof json.model === "string" && json.model ? json.model : s.model };
 }
 
+/**
+ * One round of a conversation with tools (slice S14): returns { message, model }, where message is
+ * the model's message with `content` and possibly `tool_calls`. Throws NoAnswer like `complete`.
+ */
+export async function chat(messages, tools, s = settings()) {
+  const why = notAsked(s);
+  if (why) throw new NoAnswer(why.reason);
+  let response;
+  try {
+    response = await fetch(`${s.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${s.key}` },
+      body: JSON.stringify({ model: s.model, messages, tools }),
+      signal: AbortSignal.timeout(s.timeoutMs),
+    });
+  } catch (e) {
+    const timedOut = e?.name === "TimeoutError" || e?.name === "AbortError";
+    throw new NoAnswer(timedOut ? "TIMEOUT" : "ERROR", clean(e?.message ?? e, s.key));
+  }
+  if (!response.ok) {
+    const body = await response.text().catch(() => "");
+    throw new NoAnswer("ERROR", clean(`HTTP ${response.status} ${body.slice(0, 300)}`, s.key));
+  }
+  const json = await response.json().catch(() => null);
+  const message = json?.choices?.[0]?.message;
+  if (!message) throw new NoAnswer("ERROR", "empty answer");
+  return { message, model: typeof json.model === "string" && json.model ? json.model : s.model };
+}
+
+/** Whether a model may be asked now, and if not why: { reason } or null */
+export const unavailable = (s = settings()) => notAsked(s);
+
+/** A failure of the model call, for callers outside this module */
+export const isNoAnswer = (e) => e instanceof NoAnswer;
+
 /** Answers being written, so that two requests for the same text share one call */
 const pending = new Map();
 
