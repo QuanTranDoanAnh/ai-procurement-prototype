@@ -1,0 +1,79 @@
+<mvc:View controllerName="ws.assistant.controller.Main" xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core" xmlns:f="sap.f"
+	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1" displayBlock="true">
+	<!-- Ask about Procurement Data (simulated), slice S14 (DEV-002, D-067, D-068): standard SAP Fiori
+	     controls, no avatar and no name of an assistant (UI-CNV-08). Each answer is AI content in a panel of
+	     its own, with its AI notice and "Written By" (UI-AI-01); the records it is based on are in a second
+	     panel, with their status as stored and where they come from, without an AI notice (PF-12). A
+	     statement of the app (prepared mode, no answer) is an information strip, not AI content. -->
+	<App id="app">
+		<f:DynamicPage id="page" busy="{view>/busy}" busyIndicatorDelay="0" toggleHeaderOnTitleClick="false" headerPinned="true">
+			<f:title>
+				<f:DynamicPageTitle id="pageTitle">
+					<f:heading>
+						<Title id="title" text="{i18n>appTitle}" level="H2" />
+					</f:heading>
+				</f:DynamicPageTitle>
+			</f:title>
+			<f:header>
+				<f:DynamicPageHeader id="pageHeader" pinnable="false">
+					<VBox id="header">
+						<Text id="intro" text="{i18n>intro}" />
+						<Label id="suggestionsLabel" text="{i18n>suggestionsTitle}" showColon="true" class="sapUiSmallMarginTop" />
+						<HBox id="suggestions" wrap="Wrap" class="sapUiTinyMarginTop" items="{view>/suggestions}">
+							<Button text="{view>text}" icon="sap-icon://ai" press=".onSuggestion" app:aiAction="true"
+								class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+						</HBox>
+					</VBox>
+				</f:DynamicPageHeader>
+			</f:header>
+			<f:content>
+				<VBox id="content">
+					<IllustratedMessage id="empty" illustrationType="sapIllus-BeforeSearch" title="{i18n>emptyTitle}" description="{i18n>emptyText}"
+						enableVerticalResponsiveness="true" visible="{= ${view>/turns}.length === 0 }" />
+					<VBox id="turns" items="{view>/turns}">
+						<VBox class="sapUiSmallMarginBottom">
+							<Title text="{view>question}" level="H3" titleStyle="H5" wrapping="true" />
+							<!-- A statement of the app: not AI content -->
+							<MessageStrip text="{view>text}" type="Information" showIcon="true" class="sapUiSmallMarginTop" visible="{= ${view>unsupported} === true }" />
+							<!-- The answer: AI content with its notice and who wrote it -->
+							<Panel headerText="{i18n>answerTitle}" class="sapUiSmallMarginTop" visible="{= ${view>unsupported} !== true }">
+								<VBox>
+									<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
+									<Label text="{i18n>sourceLabel}" showColon="true" class="sapUiSmallMarginTop" />
+									<Text text="{view>sourceText}" />
+									<Text text="{view>text}" app:aiGenerated="true" class="sapUiSmallMarginTop" />
+								</VBox>
+							</Panel>
+							<!-- The records: stored results of rules, people and the mailbox, not AI content -->
+							<Panel headerText="{i18n>recordsTitle}" class="sapUiSmallMarginTop" visible="{= ${view>records}.length > 0 }">
+								<Text text="{view>originText}" />
+								<List items="{path: 'view>records', templateShareable: false}" class="sapUiSmallMarginTop">
+									<ObjectListItem title="{view>title}" type="Navigation" press=".onOpenRecord">
+										<attributes>
+											<ObjectAttribute text="{view>subtitle}" />
+										</attributes>
+										<firstStatus>
+											<ObjectStatus text="{view>statusText}"
+												state="{= ${view>criticality} === 1 ? 'Error' : ${view>criticality} === 2 ? 'Warning' : ${view>criticality} === 3 ? 'Success' : ${view>criticality} === 5 ? 'Information' : 'None' }"
+												icon="{= ${view>criticality} === 1 ? 'sap-icon://error' : ${view>criticality} === 2 ? 'sap-icon://alert' : ${view>criticality} === 3 ? 'sap-icon://sys-enter-2' : ${view>criticality} === 5 ? 'sap-icon://information' : '' }" />
+										</firstStatus>
+									</ObjectListItem>
+								</List>
+							</Panel>
+						</VBox>
+					</VBox>
+					<!-- The question: asking starts the AI, so the button carries the AI icon (UI-AI-04) -->
+					<Panel id="askPanel" headerText="{i18n>inputLabel}" class="sapUiSmallMarginTop">
+						<VBox id="askBox">
+						<Label id="questionLabel" text="{i18n>questionLabel}" labelFor="question" showColon="true" />
+						<TextArea id="question" rows="2" width="100%" placeholder="{i18n>inputPlaceholder}" value="{view>/question}"
+							valueLiveUpdate="true" enabled="{= !${view>/busy} }" />
+						<Button id="ask" text="{i18n>askButton}" icon="sap-icon://ai" press=".onAsk" app:aiAction="true"
+							enabled="{= !${view>/busy} &amp;&amp; !!${view>/question} }" class="sapUiTinyMarginTop" />
+						</VBox>
+					</Panel>
+				</VBox>
+			</f:content>
+		</f:DynamicPage>
+	</App>
+</mvc:View>

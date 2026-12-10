@@ -784,3 +784,68 @@ Next:
 
 Gates: verify not run (documents only), verify:ui not run
 Open: Q-014, DEV-002, D-067
+
+## 2026-12-10 S14 Procurement Assistant, questions about the data: plan approved, build started
+
+Done:
+- Slice S14 started on branch `feature/20261210_02_s14-procurement-assistant-questions`.
+- Plan approved by the project owner: service `AssistantService` (action `ask`, function `suggestions`), read-only tools for the skills qualification, supplier inquiry and my open items, live mode with tool calling through SAP Business AI (simulated), prepared answers with real records for the suggested questions; app `app/assistant` (freestyle view, standard sap.m controls, no avatar); records with status and origin outside the AI container; screens assistant-start, assistant-answer, assistant-answer-de, assistant-unsupported.
+- D-068: title "Ask about Procurement Data (simulated)" (UI-CNV-08).
+- The UI5, Fiori and CAP MCP servers are not connected in this session; controls are checked against the local SAPUI5 sources.
+
+In progress:
+- Build.
+
+Next:
+- Tests, gates, visual review.
+
+Gates: verify not run, verify:ui not run
+Open: none
+
+## 2026-12-10 S14 Procurement Assistant, questions about the data: built, live check done; full UI check open
+
+Done:
+- Service `AssistantService` (`ask`, `suggestions`), read-only tools `findGaps` (with filters product group, operating company, supplier country), `supplierReadiness`, `inquiries`, `openItems`; prepared answers worded from the records read at that moment; live mode with tool calling.
+- App `app/assistant` "Ask about Procurement Data (simulated)" (D-068): suggested questions, answers with AI notice and "Written By", records with stored status, origin line and link; tile and intent `ProcurementData-ask`; screens registered (assistant-start, assistant-answer, assistant-answer-de, assistant-unsupported).
+- Live check with the owner's key: the model (gpt-6.1-terra) refused tools in Chat Completions without `reasoning_effort: "none"` (HTTP 400); `chat()` now sends it once on exactly that answer. Calls with tools get their own limit `SAP_AI_TOOLS_TIMEOUT_MS` (default 60000); an answer took up to 53 s. Live screenshots in `docs/control/handovers/S14-live/`.
+- Tests `test/assistant.test.js`: 14 pass; `npm run verify` passes.
+
+In progress:
+- Full `npm run verify:ui`: port 4004 is held by servers of earlier `cds watch` processes (one live, one prepared); Claude Code may not end them all.
+
+Next:
+- With one prepared-mode server on 4004: `npm run reset`, `npm run verify:ui`, look at all screenshots, visual review, handover.
+
+Gates: verify pass, verify:ui not run
+Open: none
+
+## 2026-12-10 S14: full UI check stopped by low memory
+
+Done:
+- Live server on 4004 ended; a fresh prepared-mode server started; `npm run verify:ui` started.
+
+In progress:
+- Both were stopped by Claude Code because the computer was critically low on memory. Leftover `cds watch` processes from earlier starts were still running (four node processes) and take memory.
+
+Next:
+- Owner: end all node processes and free memory. Then one prepared-mode server, `npm run reset`, `npm run verify:ui`, screenshots, visual review, handover.
+
+Gates: verify pass, verify:ui not run
+Open: none
+
+## 2026-12-10 S14 Procurement Assistant, questions about the data: review rounds 1 to 3, ready for review
+
+Done:
+- Review round 1 (all four screens needed changes): DynamicPage with title hierarchy, answer and records in separate panels (PF-12), app statements as information strip, Ask button with the AI icon (UI-AI-04), illustration before the first question, prepared Nordwind answer names the missing requirements.
+- Rounds 2 and 3: wording of the statement, label "Answer:" removed, German records title and answer sentence, spacing. assistant-start passes; V4 (standard ObjectListItem layout) and V24 (functions not named; known gap) are left to the owner.
+- Final `npm run verify:ui` 23:31: 88 runs, 0 errors; all 88 screenshots looked at, none loading. Live screenshots retaken with the new layout.
+- Handover `docs/control/handovers/S14.md`.
+
+In progress:
+- none
+
+Next:
+- Project owner: review of S14. S15 (the agent) after S14 has been accepted and shown to the customer.
+
+Gates: verify pass, verify:ui pass
+Open: none

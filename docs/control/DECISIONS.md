@@ -75,6 +75,7 @@ A decision that changes the data model, the screen structure, the demo script or
 | D-065 | AI answers in `live` mode come through a simulated SAP Business AI API (`srv/sim/sap-ai.js`) that forwards to the OpenAI API; `prepared` mode (today's prepared texts) is the default, the fallback and the mode of every gate. First places: drafted reply and agent's note of the mailbox, explanation of a requirement, drafted justification of an exception request; classification and rule proposals stay prepared | S13 | approved | 2026-12-10 |
 | D-066 | Message page of the mailbox: "Proposed Routing" and "Escalation Chain" move out of the agent's note into a group "Routing Proposal" of their own, after the note, without an AI notice and with a line saying they come from the escalation chain and not from AI | S13 | approved | 2026-12-10 |
 | D-067 | The AI workspace is the "one assistant" of the solution architecture, section 6.4, shown as a separate app beside the embedded controls: S14 answers questions with the records and statuses returned by the services (skills qualification, supplier inquiry, my open items); S15 lets an agent call only the prepare operations, each confirmed by a person | S14 | approved | 2026-12-10 |
+| D-068 | Title of the app of S14: "Ask about Procurement Data (simulated)", a function and no persona (UI-CNV-08), instead of "Procurement Assistant (simulated)" in the slice text; no avatar and no name in the conversation | S14 | approved | 2026-12-10 |
 
 Approvals of 29 November 2026: the project owner confirmed version 2 of the brief and the demo script, including the positions C1 to C7, and the decisions D-001, D-003 and D-007 to D-011. The confirmation was given in the working session in which these documents were prepared, and was entered here on the owner's instruction.
 
@@ -244,3 +245,7 @@ Context: visual review of S13, round 4 (V12): after the summary got its own AI n
 Context: the owner asked for AI workspace screens (10 December 2026). Options considered: (1) a chat pane in every app, as in brief version 2: retired by version 3 and against the customer's "the control must sit in the transaction"; (2) a separate app as the "one assistant" of section 6.4, read-only first, then an agent that only prepares; (3) an agent that acts on its own: against rule 6 and the principle that people stay accountable. Chosen: option 2. Needs approval: it adds an app and a screen structure, changes the brief, and needs DEV-002.
 
 Status change of 10 December 2026 (D-067): approved by the project owner, answer of 10 December 2026 (project owner, in the working session): Q-014 option 1. Entered by Claude Code on the owner's instruction.
+
+## D-068
+
+Context: UI-CNV-08 (SHOULD): the solution has no assistant persona of its own, no name, avatar or logo. The slice text named the app "Procurement Assistant (simulated)". Claude Code proposed a functional title with the plan of S14; the project owner approved "Ask about Procurement Data", with "(simulated)" as for every simulated app (CLAUDE.md rule 4).

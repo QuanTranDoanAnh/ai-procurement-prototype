@@ -749,6 +749,116 @@
       "expect": [
         "[id*='InquiryMessagePage'] .sapUxAPObjectPageLayout"
       ]
+    },
+    {
+      "name": "assistant-start",
+      "url": "/launchpad.html#ProcurementData-ask",
+      "waitFor": "[id$='--suggestions'] .sapMBtn",
+      "steps": [
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        "[id$='--suggestions']",
+        "[id$='--question']",
+        "[id$='--empty']"
+      ]
+    },
+    {
+      "name": "assistant-answer",
+      "url": "/launchpad.html#ProcurementData-ask",
+      "waitFor": "[id$='--suggestions'] .sapMBtn",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='--suggestions'] .sapMBtn:has-text('Nordwind')"
+        },
+        {
+          "wait": "[id$='--turns'] .sapMObjLItem"
+        },
+        {
+          "pause": 1000
+        },
+        {
+          "click": "[id$='--intro']"
+        },
+        {
+          "pause": 500
+        }
+      ],
+      "expect": [
+        "[id$='--turns'] .sapMObjLItem",
+        ".sapMObjStatus"
+      ]
+    },
+    {
+      "name": "assistant-answer-de",
+      "url": "/launchpad.html?sap-language=de#ProcurementData-ask",
+      "waitFor": "[id$='--suggestions'] .sapMBtn",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='--suggestions'] .sapMBtn:has-text('Nordwind')"
+        },
+        {
+          "wait": "[id$='--turns'] .sapMObjLItem"
+        },
+        {
+          "pause": 1000
+        },
+        {
+          "click": "[id$='--intro']"
+        },
+        {
+          "pause": 500
+        }
+      ],
+      "expect": [
+        "[id$='--turns'] .sapMObjLItem",
+        ".sapMObjStatus"
+      ]
+    },
+    {
+      "name": "assistant-unsupported",
+      "url": "/launchpad.html#ProcurementData-ask",
+      "waitFor": "[id$='--suggestions'] .sapMBtn",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "fill": [
+            "[id$='--question'] textarea",
+            "How many suppliers are in Germany?"
+          ]
+        },
+        {
+          "pause": 300
+        },
+        {
+          "click": "[id$='--ask']"
+        },
+        {
+          "wait": "[id$='--turns'] .sapMMsgStrip"
+        },
+        {
+          "pause": 1000
+        },
+        {
+          "click": "[id$='--intro']"
+        },
+        {
+          "pause": 500
+        }
+      ],
+      "expect": [
+        "[id$='--turns']"
+      ]
     }
   ]
 }
