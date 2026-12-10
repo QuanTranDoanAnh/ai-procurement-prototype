@@ -19,6 +19,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-009 | Where do "Approve and Send" and "Route" belong on the message page of the mailbox (DEF-009)? | S11 | Visual review of mailbox-message, mailbox-draft and mailbox-routing, rounds 1 to 3 | answered | 2026-12-05 |
 | Q-010 | The AI notice of the mailbox list (DEF-011) cannot carry the AI icon or lose its close button through the public API of SAP Fiori elements. Keep it, or replace it? | S12 | Visual review of mailbox-list (V11) | answered | 2026-12-10 |
 | Q-011 | The UI check passes screens caught while still loading (DEF-012). Should the check wait for SAP Fiori elements to finish loading and fail on loading placeholders? | S12 | Screenshots after the merge of S12 | answered | 2026-12-10 |
+| Q-012 | Real model answers through a simulated SAP Business AI API (proposal `docs/control/proposals/AI-MOCK-API.md`): approve DEV-001 and D-065, change the brief, and start slice S13? | S13 | Owner's request of 10 December 2026 | open | 2026-12-10 |
 
 ## Q-001
 
@@ -201,3 +202,16 @@ Recommendation: 1, with 2 until it is in place.
 Blocked until the answer: nothing; all 78 screenshots on the branch show their data.
 
 Answer of 10 December 2026 (project owner, in the working session): option 1. The project owner extends the UI check in `tools/ws-ui-lint/prototype/` (protected): wait until SAP Fiori elements has finished loading, and report an error for a screenshot with loading placeholders. Until the change is in place, option 2 applies: every handover includes a look at all screenshots. DEF-012 stays open until the extended check is in place.
+
+## Q-012
+
+Context: the project owner asked for real model answers through a mock SAP Business AI API that forwards to the OpenAI API, with the key in an env file. That conflicts with CLAUDE.md rule 4, brief section 7, and the rule that no application code is written without a slice. The proposal is in `docs/control/proposals/AI-MOCK-API.md`; `.env.example` is prepared.
+
+Options:
+1. Approve DEV-001 and D-065; the owner records the change of the brief (section 7) and saves the draft of section 7 of the proposal as `docs/slices/S13.md`; then `/slice-start S13`. Places A1 to A4.
+2. As option 1, but only the mailbox (A1 and A2) in S13; the explanation and the justification follow later.
+3. Keep the prototype without model calls.
+
+Recommendation: 1. The four places produce text that a person reviews before anything happens; `prepared` mode keeps the demo and every gate working without the internet.
+
+Blocked until the answer: all code of the proposal.
