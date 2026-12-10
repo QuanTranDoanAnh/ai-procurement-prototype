@@ -618,3 +618,19 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: DEF-011, Q-010
+
+## 2026-12-10 S12 Demo hardening: Q-010 answered, final verification, ready for review
+
+Done:
+- Q-010 answered by the project owner (option 1); DEF-011 deferred. Handover updated.
+- After a reset, final `npm run verify:ui`: all gates pass, 78 runs, 0 errors; no screenshot shows the loading placeholders.
+- Committed; slice set to ready for review.
+
+In progress:
+- none
+
+Next:
+- Review and acceptance of S12 by the project owner.
+
+Gates: verify pass, verify:ui pass
+Open: none

@@ -17,7 +17,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-007 | Fidelity rule PF-08 asks every list report for row navigation; S10-08 says the open item list "offers no action", and the open item list has no detail page (architecture 6: one routing target `OpenItemList`). Does the open item list need row navigation? | S10 | Visual review of open-items-list (S10-08 is met) | answered | 2026-12-04 |
 | Q-008 | The message list shows the classification (topic, responsibility) in columns. UI-AI-01 and table 9.4 ask for the AI notice wherever a classification is shown; a generated list report has no place for the notice on a column or the table. How should the list carry it? The same applies to the history detail "Classified: Supplier inquiry: Invoice submission" | S11 | Visual review of mailbox-list, round 2 (V11) | answered | 2026-12-05 |
 | Q-009 | Where do "Approve and Send" and "Route" belong on the message page of the mailbox (DEF-009)? | S11 | Visual review of mailbox-message, mailbox-draft and mailbox-routing, rounds 1 to 3 | answered | 2026-12-05 |
-| Q-010 | The AI notice of the mailbox list (DEF-011) cannot carry the AI icon or lose its close button through the public API of SAP Fiori elements. Keep it, or replace it? | S12 | Visual review of mailbox-list (V11) | open | 2026-12-10 |
+| Q-010 | The AI notice of the mailbox list (DEF-011) cannot carry the AI icon or lose its close button through the public API of SAP Fiori elements. Keep it, or replace it? | S12 | Visual review of mailbox-list (V11) | answered | 2026-12-10 |
 
 ## Q-001
 
@@ -183,3 +183,5 @@ Options:
 Recommendation: 1 for the demo. Option 2 only with a deviation, as it relies on the inner structure of SAP Fiori elements.
 
 Blocked until the answer: nothing; the demo runs. V11 of `mailbox-list` stays "no".
+
+Answer of 10 December 2026 (project owner, in the working session): option 1. The strip stays as built; DEF-011 is deferred.
