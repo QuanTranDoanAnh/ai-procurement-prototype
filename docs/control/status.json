@@ -107,6 +107,11 @@
       "started": "2026-12-05T06:06:10.464Z",
       "branch": "feature/20261205_02_s12-demo-hardening",
       "readyAt": "2026-12-10T02:17:23.987Z"
+    },
+    {
+      "id": "S13",
+      "title": "Model answers through a simulated SAP Business AI API",
+      "state": "not_started"
     }
   ],
   "rebaselines": [

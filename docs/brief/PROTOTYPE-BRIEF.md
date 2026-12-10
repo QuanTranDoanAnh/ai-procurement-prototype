@@ -103,7 +103,7 @@ The journeys are those of `docs/standards/procurement-ai-user-journeys.md`.
 | SAPUI5 version | As decided in slice S0 and recorded in `docs/control/DECISIONS.md` |
 | Shell and theme | Launchpad sandbox, theme `sap_horizon`, compact density on desktop |
 | Rules | The readiness check is code that reads the rule data. It is deterministic and has tests. The same function serves the readiness view and the requisition |
-| AI | No model call. Explanations, drafts, proposals and classifications are prepared texts |
+| AI | Prepared texts by default (`SAP_AI_MODE=prepared`). From slice S13, in `live` mode, the drafted reply and the agent's note of the mailbox, the explanation of a requirement and the drafted justification of an exception request come from a model through a simulated SAP Business AI API that forwards to the OpenAI API (DEV-001, D-065); the prepared text is the fallback. Classifications and proposed rule conditions stay prepared texts |
 | Status | The fixed words of the UI design standards, section 6, with their semantic states. A gap is never shown as an error |
 | Run | `npm start` on `http://localhost:4004` |
 | Standards | `docs/standards/procurement-ai-ui-standards.md` and `tools/ws-ui-lint/prototype/UI-FIDELITY-RULES.md` |
