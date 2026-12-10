@@ -682,3 +682,90 @@ Next:
 
 Gates: verify not run (documents and an example config only), verify:ui not run
 Open: Q-012, DEV-001, D-065
+
+## 2026-12-10 S13 Model answers through a simulated SAP Business AI API: plan approved, build started
+
+Done:
+- Slice S13 started on branch `feature/20261210_03_s13-sap-ai-mock-api`.
+- Plan approved by the project owner: `srv/sim/sap-ai.js` with modes prepared and live, route "SAP Business AI (simulated)", entity AiAnswers, places A1 (reply and holding reply), A2 (routing summary of the agent's note), A3 (explanation), A4 (drafted justification), source line, reset, tests with a fake OpenAI-compatible server on localhost.
+- The CAP MCP server was not available ("Connection closed"); the loading of `.env` was checked in the installed source of @sap/cds 10.2.2 (`lib/env/cds-env.js`: development profile, existing variables are not overwritten).
+
+In progress:
+- Build.
+
+Next:
+- Tests, gates in prepared mode, live check with the owner's key.
+
+Gates: verify not run, verify:ui not run
+Open: none
+
+## 2026-12-10 S13 Model answers through a simulated SAP Business AI API: built; final verify:ui stopped by low memory
+
+Done:
+- `srv/sim/sap-ai.js` (modes prepared and live, fallback with reason, shared calls, key never logged), `srv/sim/sap-ai-prompts.js` (prompts of A1 to A4, source line), route POST `/sap-ai/simulated/v2/completion` in `srv/server.js`, entity `AiAnswers`.
+- A1 drafted reply and holding reply (the closing sentence of S11 is added by the service), A2 routing summary, A3 explanation (only for the page of one requirement), A4 drafted justification; source line on the four screens and in the action confirmation; i18n EN and DE.
+- `test/setup.mjs`, loaded by `npm test`: the tests run in prepared mode whatever `.env` says. Found because the first test run after the change ran in live mode with the owner's key from `.env` and sent seed data to OpenAI.
+- `test/sap-ai.test.js`: 15 tests against a fake model service on this machine (S13-01 to S13-04, S13-06, S13-07). `npm test` 302 of 302 before the S13 test file, S13 file 15 of 15; `npm run verify` passed; `npm run verify:ui` passed in prepared mode (78 runs, 0 errors) before the two prompt changes.
+- Live check with the owner's key (model reported as gpt-6.1-terra): A1 to A4 answer in English and German with the source line; screenshots in `docs/control/handovers/S13-live/`. The prompt of A4 was changed twice so that the justification gives only reasons.
+- Runbook section 9 and the question on the model in section 7.
+
+In progress:
+- Final `npm run verify:ui` after the prompt changes: stopped by Claude Code because the computer was critically low on memory, together with the servers. Some screenshots in `ui-fidelity/shots/` may come from the stopped run.
+
+Next:
+- With enough free memory: `SAP_AI_MODE=prepared npm start`, `npm run reset`, `npm run verify:ui`, look at all screenshots; visual review; handover.
+
+Gates: verify pass (before the prompt changes), verify:ui pass (before the prompt changes; final run not finished)
+Open: none
+
+## 2026-12-10 S13 Model answers through a simulated SAP Business AI API: review rounds 1 and 2; final gates stopped by low memory
+
+Done:
+- Committed the build (`4dd61cb`) after `npm run verify` and `npm run verify:ui` passed in prepared mode.
+- Visual review round 1: source line far from the notice on the routing page and reading as part of the routing; wording "Created with AI" / "Created by …"; console FormatException on the mailbox (binding without `targetType: 'any'`). Fixed: field "Written By" / "Verfasst von" as label and value; "Summary Written By"; binding fixed. Full `npm run verify:ui` after it: pass, 78 runs, 0 errors, 0 FormatException; all 78 screenshots looked at, none loading; live screenshots retaken.
+- Visual review round 2: label glued to the notice; colon in the dialog unlike its other labels; routing source still directly above "Proposed Routing". Fixed in the fragments: top margin, no colon in the dialog, "Summary Written By" moved above the summary.
+- Handover draft `docs/control/handovers/S13.md` (marked DRAFT).
+
+In progress:
+- Full `npm run verify:ui` after the round 2 fixes: stopped by Claude Code because the computer was critically low on memory, together with the server. The round 2 fixes are not committed and not verified.
+
+Next:
+- With enough free memory: `SAP_AI_MODE=prepared npm start`, `npm run reset`, `npm run verify:ui`, look at all screenshots; live screenshots again; review round 3; finish the handover; commit; `status.mjs ready S13`.
+
+Gates: verify pass (before the round 2 fixes), verify:ui pass (before the round 2 fixes)
+Open: none
+
+## 2026-12-10 S13 Model answers through a simulated SAP Business AI API: review round 3, DEF-013 after three attempts, handover written; not set to ready
+
+Done:
+- Full `npm run verify:ui` after review round 2 (16:51): pass, 78 runs, 0 errors; all 78 screenshots looked at, none loading. Live screenshots retaken.
+- Review round 3: passes except mailbox-routing (the routing summary has no AI notice next to it).
+- Attempt 3 (a second AI notice in the note) broke every mailbox message page (duplicate control ID `aiNotice`); full run of 17:18 failed with 10 PF-C05 errors. Undone; the five mailbox message screens taken again one by one, 0 errors each. `ui-fidelity/report.json` restored to the committed full run.
+- DEF-013 and Q-013 recorded (three attempts, recommendation: the notice with an ID prefix). Handover `docs/control/handovers/S13.md` written. `npm run verify` passes.
+
+In progress:
+- `status.mjs ready S13` is blocked by DEF-013 until the owner answers Q-013.
+
+Next:
+- Owner: answer Q-013. Then the fix, a full `npm run verify:ui`, a review of mailbox-routing, and `status.mjs ready S13`.
+
+Gates: verify pass, verify:ui pass (16:51, state of review round 2; the state committed now equals it)
+Open: DEF-013, Q-013
+
+## 2026-12-10 S13 Model answers through a simulated SAP Business AI API: DEF-013 fixed, D-066, review round 5 passed, ready for review
+
+Done:
+- Q-013 answered (option 1). The ID prefix did not work in SAP Fiori elements; the AI notice above "Summary Written By" is written out in the note. DEF-013 fixed.
+- Review round 4: V12, the routing looked AI-written. D-066 (owner's choice in the session): group "Routing Proposal" after the note, without an AI notice, with the line "not created with AI"; screen `mailbox-routing-proposal` registered.
+- Found: stopping the server left its `cds watch` parent running; nine such processes competed for port 4004. Claude Code was not allowed to end them; noted in the handover.
+- `npm run verify:ui` 19:11: pass, 80 runs, 0 errors; all 80 screenshots looked at, none loading. Review round 5: both routing screens pass.
+- Handover `docs/control/handovers/S13.md` completed.
+
+In progress:
+- none
+
+Next:
+- Project owner: review of S13.
+
+Gates: verify pass, verify:ui pass
+Open: none

@@ -39,6 +39,8 @@ service InquiryService @(path: '/odata/v4/inquiry') {
         virtual null                 as noAnswerText     : String(300),
         // Agent's note: the summary of the request in the language of the user
         virtual null                 as summaryText      : String(1000),
+        // Where the summary comes from: SAP Business AI (simulated) or the prepared text (S13)
+        virtual null                 as summarySourceText : String(200),
         // Agent's note: the proposed recipient and the escalation chain
         virtual null                 as routingText      : String(300),
         virtual null                 as chainText        : String(300),
@@ -48,6 +50,8 @@ service InquiryService @(path: '/odata/v4/inquiry') {
         virtual null                 as draftTitle       : String(100),
         virtual null                 as draftLanguage    : String(40),
         virtual null                 as draftText        : String(3000),
+        // Where the draft comes from: SAP Business AI (simulated) or the prepared text (S13)
+        virtual null                 as draftSourceText  : String(200),
         // "Draft, not sent", or "Sent (simulated) by … on …"
         virtual null                 as draftStateText   : String(200),
         virtual null                 as draftCriticality : Integer,
@@ -161,6 +165,8 @@ service InquiryService @(path: '/odata/v4/inquiry') {
     contentLabel : String(100);
     aiGenerated : Boolean;
     effect      : String(400);
+    /** Where the content comes from: SAP Business AI (simulated) or the prepared text (S13) */
+    sourceText  : String(200);
   }
 
   /**

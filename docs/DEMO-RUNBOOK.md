@@ -86,8 +86,8 @@ After a reset, reload every other open window (F5), or it shows the data it had 
 
 - SAP Ariba SLP, the purchase requisition, the card in Teams or Outlook and the mailbox are stand-ins for the real systems. Their titles say "(simulated)". The readiness view and the decision screen stand for apps that would run in the launchpad of SAP S/4HANA and on SAP BTP.
 - The rule engine and the readiness check are real code, running on illustrative rules. Adding a product group, changing the value of a requisition or activating a rule version changes the result live.
-- Explanations, drafted justifications, proposed conditions, classifications and drafted replies are prepared texts, not output of a model. They carry the AI notice because in the solution a model writes them.
-- Nothing is sent and no system is called. "Sent (simulated)" and "Routed (simulated)" are records in the prototype.
+- Explanations, drafted justifications, proposed conditions, classifications and drafted replies are prepared texts, not output of a model, unless the prototype runs in live mode (section 9). They carry the AI notice because in the solution a model writes them. The field "Written By" under each says who wrote it: "Prepared text (simulated)" or "SAP Business AI (simulated), model …".
+- Nothing is sent and no system is called; in live mode the one exception is the model behind SAP Business AI (simulated), which receives the illustrative data of the place it drafts. "Sent (simulated)" and "Routed (simulated)" are records in the prototype.
 - Operating companies, product groups, questionnaires, rules, comments, suppliers and e-mails are illustrative. They are replaced when the customer provides a test extract of the workbook and sample e-mails.
 - The positions in section 7 are questions to the customer, not agreed behaviour.
 
@@ -109,6 +109,7 @@ The prototype takes these positions (brief, section 8). Put each to the customer
 | C10 | Should the reply language follow the language of the inquiry, with the buyer able to switch? | F2, F4, F5 |
 | C11 | Should an inquiry without an approved answer get no drafted answer, only a holding reply and a routing proposal? | F8, F11 |
 | C12 | Can you provide a test extract of the workbook and sample e-mails to replace the illustrative data? | Any |
+| – | Which model and which AI service of SAP may the assistants use, and with which of your data? (Raised by slice S13; not a position of the brief.) | F3, A4, C1 in live mode |
 
 ## 8. If something goes wrong
 
@@ -120,3 +121,34 @@ The prototype takes these positions (brief, section 8). Put each to the customer
 | A step does not show what the demo script says | Check the order rules of section 4; then reset and start the flow again |
 | The launchpad stays blank on the first start | SAPUI5 is still being built; wait for the start to finish and reload |
 | Anything else | Stop the prototype with Ctrl+C and run `npm start` again; this restores the initial data as well |
+| In live mode "Written By" says "Prepared text (simulated); SAP Business AI (simulated) gave no answer: …" | The reason follows the colon: no key, no model, an error of the model service or no answer in time. The demo continues with the prepared text; check `.env` and the internet connection, or switch to prepared mode (section 9) |
+
+## 9. Model answers: prepared and live mode (slice S13)
+
+The four places below can come from a model, through SAP Business AI (simulated), which forwards to the OpenAI API (DEV-001, D-065):
+
+| Place | Where in the demo |
+|---|---|
+| Drafted reply and holding reply | Supplier Mailbox (simulated), message page, "Draft for the Supplier" (flow F) |
+| Summary of a message without an approved answer | Same page, "Agent's Note" of M4 and M7 (flow F) |
+| Explanation of a requirement | Readiness view, requirement detail, "Explanation" (flow A) |
+| Drafted justification of an exception request | Readiness view, "Request Exception", the action confirmation (flow C) |
+
+Classifications and proposed rule conditions stay prepared texts. States, results, recipients and routing never come from a model.
+
+Set up:
+
+1. Copy `.env.example` to `.env` (git ignores `.env`; never commit the key).
+2. Enter `OPENAI_API_KEY` and `OPENAI_MODEL` (a model the key may use), and set `SAP_AI_MODE=live`.
+3. Restart the prototype (`npm start`).
+
+Prepared mode is the default and needs no internet. To run in prepared mode while `.env` says live, start with the variable set: `SAP_AI_MODE=prepared npm start` (Git Bash), or `$env:SAP_AI_MODE="prepared"; npm start` (PowerShell). A variable that is set wins over `.env`.
+
+In live mode:
+
+- A text is written the first time its page is opened, which takes a few seconds; the page shows the busy state. It is then kept: a reload or another window shows the same text. The demo reset deletes the model answers, so the next opening drafts anew.
+- Answers differ from run to run and from the wording of the demo script. Present them as "a drafted reply", not as a fixed text.
+- A drafted reply always ends with the buyer's closing sentence, which the prototype adds. The buyer still edits, approves and sends it through the action confirmation; nothing else changes.
+- Each text costs one call of the API key.
+
+The gates (`npm test`, `npm run verify`, `npm run verify:ui`) run in prepared mode: the tests set it themselves; for `npm run verify:ui`, start the prototype in prepared mode as above.

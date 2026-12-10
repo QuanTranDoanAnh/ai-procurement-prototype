@@ -625,3 +625,24 @@ entity PreparedMailActions {
       draftKind  : Association to DraftKinds;
       language   : Association to MessageLanguages;
 }
+
+// ---------------------------------------------------------------------------
+// Slice S13: answers of SAP Business AI (simulated) (D-065)
+// ---------------------------------------------------------------------------
+
+/**
+ * A text that the model behind SAP Business AI (simulated) wrote in live mode, kept per place,
+ * object and language, so that a reload or another viewer sees the same text. The prepared texts
+ * stay where they are and are the fallback. The demo reset empties this table.
+ */
+entity AiAnswers {
+      /** REPLY, HOLDING (drafts), SUMMARY (agent's note), EXPLANATION, JUSTIFICATION */
+  key kind      : String(20);
+      /** The object the text belongs to, for example the message ID */
+  key objectKey : String(120);
+  key language  : String(2);
+      text      : String(3000);
+      /** The model that wrote the text */
+      model     : String(80);
+      createdAt : Timestamp;
+}

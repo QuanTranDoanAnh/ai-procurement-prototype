@@ -581,6 +581,38 @@
       ]
     },
     {
+      "name": "mailbox-routing-proposal",
+      "url": "/launchpad.html#SupplierInquiry-answer&/InquiryMessages('M4')",
+      "waitFor": "[id*='InquiryMessagePage'] .sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 2000
+        },
+        {
+          "click": "[id$='InquiryMessagePage--fe::CustomSection::Note-anchor']"
+        },
+        {
+          "pause": 800
+        },
+        {
+          "click": "[id$='--chain']"
+        },
+        {
+          "pause": 800
+        },
+        {
+          "click": "#shell-header"
+        },
+        {
+          "pause": 800
+        }
+      ],
+      "expect": [
+        "[id$='--routingGroup']",
+        "[id$='--routingOrigin']"
+      ]
+    },
+    {
       "name": "mailbox-not-inquiry",
       "url": "/launchpad.html#SupplierInquiry-answer&/InquiryMessages('M6')",
       "waitFor": "[id*='InquiryMessagePage'] .sapUxAPObjectPageLayout",

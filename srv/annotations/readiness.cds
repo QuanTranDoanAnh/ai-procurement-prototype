@@ -391,6 +391,7 @@ annotate service.ScopeRequirements with {
   slpLinkText           @title: '{i18n>SlpLinkLabel}'  @Core.Computed;
   explanationText       @title: '{i18n>Explanation}'  @Core.Computed;
   explanationSourceText @title: '{i18n>ExplanationSource}'  @Core.Computed;
+  explanationCreatorText @Core.Computed;
   productGroupName      @title: '{i18n>ProductGroup}';
   supplierNumber        @title: '{i18n>SupplierNumber}';
   conditionType         @UI.Hidden;
@@ -413,6 +414,7 @@ annotate service.ScopeRequirements with @(
     slpLinkText,
     explanationText,
     explanationSourceText,
+    explanationCreatorText,
     requestText
   ],
   Capabilities.FilterRestrictions.NonFilterableProperties: [
@@ -424,6 +426,7 @@ annotate service.ScopeRequirements with @(
     slpLinkText,
     explanationText,
     explanationSourceText,
+    explanationCreatorText,
     requestText
   ],
   UI.HeaderInfo                                          : {

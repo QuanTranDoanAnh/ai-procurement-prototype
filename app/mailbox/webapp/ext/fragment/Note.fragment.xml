@@ -40,15 +40,33 @@
 			<!-- Why no answer is drafted, or that nothing was prepared: information, as a message strip (PF-11) -->
 			<MessageStrip id="noAnswer" text="{noAnswerText}" type="Information" showIcon="true" class="sapUiSmallMarginTop"
 				visible="{= !!${path: 'noAnswerText', targetType: 'any'} }" />
+			<!-- The summary is the one text of the note that a model may write (S13, A2; Q-013 option 1): its own
+			     AI notice stands directly above who wrote it, as at the draft, the explanation and the
+			     justification. Written out here, with the icon and text of ws.reuse.fragments.AINotice:
+			     that fragment has a fixed inner ID, and SAP Fiori elements does not prefix the ID of a
+			     fragment used twice in one custom section (DEF-013) -->
+			<HBox id="summaryAiNotice" alignItems="Center" class="sapUiSmallMarginTop" visible="{= !!${path: 'summarySourceText', targetType: 'any'} }">
+				<core:Icon src="sap-icon://ai" decorative="true" class="sapUiTinyMarginEnd" />
+				<Text text="{reuse>aiNotice}" />
+			</HBox>
+			<!-- Who wrote the summary: SAP Business AI (simulated) and its model, or the prepared text (S13) -->
+			<Label text="{i18n>summarySourceLabel}" labelFor="summarySource" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${path: 'summarySourceText', targetType: 'any'} }" />
+			<Text id="summarySource" text="{summarySourceText}" visible="{= !!${path: 'summarySourceText', targetType: 'any'} }" />
 			<Label text="{i18n>summaryLabel}" labelFor="summary" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
 			<Text id="summary" text="{summaryText}" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
+			<Label text="{i18n>basisLabel}" labelFor="noteBasis" showColon="true" class="sapUiSmallMarginTop" visible="{= ${isInquiry} === true }" />
+			<Text id="noteBasis" visible="{= ${isInquiry} === true }"
+				text="{= ${path: 'attachmentCount', targetType: 'any'} > 0 ? ${i18n>noteBasisAttachments} : ${i18n>noteBasisText} }" />
+		</VBox>
+		<!-- The routing proposal comes from the escalation chain, not from a model (D-066): a group of its own,
+		     after the agent's note and without an AI notice, so that the notices of the note do not cover it -->
+		<VBox id="routingGroup" class="sapUiMediumMarginTop" visible="{= !!${path: 'summaryText', targetType: 'any'} }">
+			<Title id="routingTitle" text="{i18n>routingTitle}" level="H4" titleStyle="H5" />
+			<Text id="routingOrigin" text="{i18n>routingOriginText}" class="sapUiTinyMarginTop" />
 			<Label text="{i18n>routingLabel}" labelFor="routing" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
 			<Text id="routing" text="{routingText}" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
 			<Label text="{i18n>chainLabel}" labelFor="chain" showColon="true" class="sapUiSmallMarginTop" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
 			<Text id="chain" text="{chainText}" visible="{= !!${path: 'summaryText', targetType: 'any'} }" />
-			<Label text="{i18n>basisLabel}" labelFor="noteBasis" showColon="true" class="sapUiSmallMarginTop" visible="{= ${isInquiry} === true }" />
-			<Text id="noteBasis" visible="{= ${isInquiry} === true }"
-				text="{= ${path: 'attachmentCount', targetType: 'any'} > 0 ? ${i18n>noteBasisAttachments} : ${i18n>noteBasisText} }" />
 		</VBox>
 		<HBox id="routeActions" class="sapUiSmallMarginTop" visible="{= ${routable} === true }">
 			<Button id="route" text="{i18n>actionRoute}" press="handler.onRoute" />

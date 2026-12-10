@@ -61,6 +61,8 @@ service ReadinessService @(path: '/odata/v4/readiness') {
         virtual null as explanationText : String(2000),
         // The rule that the explanation is based on, "HSE tab, row 214, rule version 2026-12"
         virtual null as explanationSourceText : String(200),
+        // Where the explanation comes from: SAP Business AI (simulated) or the prepared text (S13)
+        virtual null as explanationCreatorText : String(200),
         // The latest request and what it means for the requirement, in words (S8)
         virtual null as requestText : String(1000)
       }
@@ -87,6 +89,8 @@ service ReadinessService @(path: '/odata/v4/readiness') {
     content     : String(2000);
     aiGenerated : Boolean;
     effect      : String(300);
+    // Where the drafted justification comes from (S13)
+    sourceText  : String(200);
   }
 
   /** Creates the prepared exception request with the justification as confirmed. Only the user who prepared it */

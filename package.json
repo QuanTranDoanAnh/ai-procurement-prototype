@@ -22,7 +22,7 @@
     "prestart": "node srv/ui5-build.js --if-missing",
     "start": "cds watch --port 4004 --livereload false",
     "reset": "node srv/demo/reset-cli.mjs",
-    "test": "node --test \"test/**/*.test.js\""
+    "test": "node --import ./test/setup.mjs --test \"test/**/*.test.js\""
   },
   "devDependencies": {
     "@cap-js/cds-test": "1.0.2",

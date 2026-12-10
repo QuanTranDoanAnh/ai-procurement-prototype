@@ -2,6 +2,8 @@ import cds from "@sap/cds";
 import { localizeRows, seedText } from "../db/seed/german.js";
 import { conditionText, country, day, money, names, slpStateText, sourceText, text, time } from "./texts.js";
 import { State } from "./readiness/check.js";
+import * as ai from "./sim/sap-ai.js";
+import { explanationMessages, justificationMessages, sourceLine } from "./sim/sap-ai-prompts.js";
 import { REQUESTABLE, addressees, directoryEntry, historyEntry, nextRequestNumber, openRequest, personOf, setCards } from "./readiness/register.js";
 import { checkItem, determineItem, determineScope, determineScopes, exceptionTargetOf, ruleBase, run } from "./readiness/store.js";
 
@@ -107,7 +109,34 @@ async function ruleScopeText(row, locale) {
  * The prepared explanation of a requirement, only if it was written for the current state
  * (architecture 4.1). Null otherwise: the detail then shows the rule and the state without AI text.
  */
-async function explanation(row, locale) {
+const langOf = (locale) => (String(locale ?? "").startsWith("de") ? "de" : "en");
+
+/** What the model may read about a requirement: names, rule, condition and states, no free text */
+async function requirementFacts(row, locale, supplierNumber) {
+  const supplier = await SELECT.one.from(`${DB}.Suppliers`).columns("name").where({ supplierNumber });
+  const group = (await names("ProductGroups", [row.productGroup_code], locale)).get(row.productGroup_code);
+  const requirement = (await names("Requirements", [row.requirement_code], locale)).get(row.requirement_code);
+  const state = (await names("RequirementStates", [row.state_code], locale)).get(row.state_code);
+  const fn = (await names("Functions", [row.function_code], locale)).get(row.function_code);
+  return [
+    `Supplier: ${supplier?.name ?? supplierNumber}`,
+    `Product group: ${group}`,
+    `Requirement: ${requirement}`,
+    `Rule: ${await sourceText(row.tab_code, row.workbookRow, locale)}, rule version ${row.ruleVersion ?? ""}`,
+    `Applies to: ${await ruleScopeText(row, locale)}`,
+    `Condition: ${conditionText(row.conditionType_code, row.conditionValue, locale)}`,
+    `State of the requirement, as determined by the rule check: ${state}`,
+    `In SAP Ariba SLP: ${slpStateText(row, locale)}`,
+    `Function that owns the requirement: ${fn}`,
+  ];
+}
+
+/**
+ * The explanation of a requirement, only where one was written for its current state
+ * (architecture 4.1). In live mode, for the page of one requirement, the model writes it from the
+ * facts of the rule check (S13, A3); the state stays the result of the check.
+ */
+async function explanation(row, locale, live = false) {
   if (row.isLookup || !row.state_code) return null;
   const scope = await SELECT.one.from(`${DB}.SupplierScopes`).columns("supplier_supplierNumber").where({ ID: row.scope_ID });
   const prepared = await SELECT.one.from(`${DB}.PreparedTexts`).where({
@@ -119,7 +148,21 @@ async function explanation(row, locale) {
   });
   if (!prepared) return null;
   const local = locale ? await SELECT.one.from(`${DB}.PreparedTexts.texts`).where({ ID: prepared.ID, locale }) : null;
-  return local?.text ?? prepared.text;
+  const preparedText = local?.text ?? prepared.text;
+  const objectKey = `${row.scope_ID}|${row.productGroup_code}|${row.requirement_code}|${row.state_code}`;
+  const language = langOf(locale);
+  if (!live) {
+    const kept = await ai.stored("EXPLANATION", objectKey, language);
+    return kept ? { text: kept.text, source: "MODEL", model: kept.model } : { text: preparedText, source: "PREPARED", reason: "OFF" };
+  }
+  return ai.answer({
+    kind: "EXPLANATION",
+    objectKey,
+    language,
+    prepared: preparedText,
+    limit: 2000,
+    messages: async () => explanationMessages({ language, facts: await requirementFacts(row, locale, scope?.supplier_supplierNumber), reference: preparedText }),
+  });
 }
 
 /** Reason of a product group status: the requirements covered, or that no rule covers the group. */
@@ -156,6 +199,7 @@ const REQUIREMENT_TEXTS = [
   "slpLinkText",
   "explanationText",
   "explanationSourceText",
+  "explanationCreatorText",
   "requestText",
 ];
 
@@ -189,7 +233,7 @@ async function requestText(row, locale) {
  * Source, state in SAP Ariba SLP, rule and next step in words; the explanation only if one was
  * written for the current state (architecture 4.1).
  */
-async function requirementTexts(r, locale) {
+async function requirementTexts(r, locale, live = false) {
   const row = await SELECT.one.from(`${DB}.ScopeRequirements`).where({
     scope_ID: r.scope_ID,
     productGroup_code: r.productGroup_code,
@@ -203,8 +247,10 @@ async function requirementTexts(r, locale) {
   r.conditionText = conditionText(row.conditionType_code, row.conditionValue, locale);
   r.nextStepText = row.conditional || row.isLookup ? null : nextStepText(row.nextActions, locale, row.state_code);
   r.slpLinkText = row.slpActionHidden ? null : text("SLP_LINK", locale);
-  r.explanationText = await explanation(row, locale);
+  const explained = await explanation(row, locale, live);
+  r.explanationText = explained?.text ?? null;
   r.explanationSourceText = r.explanationText ? text("EXPLANATION_SOURCE", locale, [source, row.ruleVersion]) : null;
+  r.explanationCreatorText = sourceLine(explained, locale);
   r.requestText = await requestText(row, locale);
   return r;
 }
@@ -328,7 +374,9 @@ export default class ReadinessService extends cds.ApplicationService {
     });
     this.after("READ", ScopeRequirements, async (rows, req) => {
       if (!REQUIREMENT_TEXTS.some((n) => wanted(req, n))) return;
-      for (const r of [rows].flat().filter(Boolean)) await requirementTexts(r, req.locale);
+      // The model is asked only for the page of one requirement, never for a table (S13)
+      const live = !!req.query?.SELECT?.one && wanted(req, "explanationText");
+      for (const r of [rows].flat().filter(Boolean)) await requirementTexts(r, req.locale, live);
     });
     this.after("READ", SupplierScopes, async (rows, req) => {
       for (const r of [rows].flat().filter(Boolean)) {
@@ -486,7 +534,19 @@ export default class ReadinessService extends cds.ApplicationService {
         requirement_code: row.requirement_code,
       });
       const local = prepared && locale ? await SELECT.one.from(`${DB}.PreparedTexts.texts`).where({ ID: prepared.ID, locale }) : null;
-      const draft = prepared ? (local?.text ?? prepared.text) : "";
+      const preparedDraft = prepared ? (local?.text ?? prepared.text) : "";
+      // In live mode the model drafts the justification from the facts of the requirement (S13, A4);
+      // the purchaser still edits and confirms it in the action confirmation
+      const language = langOf(locale);
+      const drafted = await ai.answer({
+        kind: "JUSTIFICATION",
+        objectKey: `${scope.ID}|${row.productGroup_code}|${row.requirement_code}`,
+        language,
+        prepared: preparedDraft,
+        limit: 2000,
+        messages: async () => justificationMessages({ language, facts: await requirementFacts(row, locale, scope.supplier_supplierNumber), reference: preparedDraft }),
+      });
+      const draft = drafted.text ?? "";
       await new Promise((resolve) => setTimeout(resolve, 800));
 
       const ID = cds.utils.uuid();
@@ -501,7 +561,7 @@ export default class ReadinessService extends cds.ApplicationService {
         requirement_code: row.requirement_code,
         function_code: row.function_code,
         draft,
-        aiGenerated: !!prepared,
+        aiGenerated: !!draft,
       });
       const fn = (await names("Functions", [row.function_code], locale)).get(row.function_code);
       const opco = (await names("OperatingCompanies", [scope.operatingCompany_code], locale)).get(scope.operatingCompany_code);
@@ -515,8 +575,9 @@ export default class ReadinessService extends cds.ApplicationService {
         object: text("REQUEST_OBJECT", locale, [supplier?.name, group, requirement, await sourceText(row.tab_code, row.workbookRow, locale)]),
         actor: personOf(req.user),
         content: draft,
-        aiGenerated: !!prepared,
+        aiGenerated: !!draft,
         effect: text("REQUEST_EFFECT", locale, [fn]),
+        sourceText: sourceLine(drafted, locale),
       };
     });
 
