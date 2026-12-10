@@ -18,7 +18,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-008 | The message list shows the classification (topic, responsibility) in columns. UI-AI-01 and table 9.4 ask for the AI notice wherever a classification is shown; a generated list report has no place for the notice on a column or the table. How should the list carry it? The same applies to the history detail "Classified: Supplier inquiry: Invoice submission" | S11 | Visual review of mailbox-list, round 2 (V11) | answered | 2026-12-05 |
 | Q-009 | Where do "Approve and Send" and "Route" belong on the message page of the mailbox (DEF-009)? | S11 | Visual review of mailbox-message, mailbox-draft and mailbox-routing, rounds 1 to 3 | answered | 2026-12-05 |
 | Q-010 | The AI notice of the mailbox list (DEF-011) cannot carry the AI icon or lose its close button through the public API of SAP Fiori elements. Keep it, or replace it? | S12 | Visual review of mailbox-list (V11) | answered | 2026-12-10 |
-| Q-011 | The UI check passes screens caught while still loading (DEF-012). Should the check wait for SAP Fiori elements to finish loading and fail on loading placeholders? | S12 | Screenshots after the merge of S12 | open | 2026-12-10 |
+| Q-011 | The UI check passes screens caught while still loading (DEF-012). Should the check wait for SAP Fiori elements to finish loading and fail on loading placeholders? | S12 | Screenshots after the merge of S12 | answered | 2026-12-10 |
 
 ## Q-001
 
@@ -199,3 +199,5 @@ Options:
 Recommendation: 1, with 2 until it is in place.
 
 Blocked until the answer: nothing; all 78 screenshots on the branch show their data.
+
+Answer of 10 December 2026 (project owner, in the working session): option 1. The project owner extends the UI check in `tools/ws-ui-lint/prototype/` (protected): wait until SAP Fiori elements has finished loading, and report an error for a screenshot with loading placeholders. Until the change is in place, option 2 applies: every handover includes a look at all screenshots. DEF-012 stays open until the extended check is in place.
