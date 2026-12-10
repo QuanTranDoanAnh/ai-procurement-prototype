@@ -33,6 +33,10 @@ const DEFAULTS = {
   ],
   ignoreFailedRequests: ["fioriSandboxConfig\\.json", "_[a-z]{2}(_[A-Z]{2})?\\.properties", "favicon\\.ico"],
   settleMs: 800,
+  // Loading state of SAP Fiori elements (DEF-012): the placeholders of sap.fe.placeholder and the busy indicator of a
+  // control. A screen that still shows one of them after loadingTimeoutMs is reported as not loaded (PF-C05).
+  loadingSelectors: ".sapFePlaceholderContainer, .sapUiLocalBusyIndicator",
+  loadingTimeoutMs: 30000,
   // Words of the fixed status vocabulary that mean "not covered" or "unknown" (UI design standards, section 6).
   statusWords: ["Gap", "Missing", "In progress", "Expired", "Exception pending", "Not checked", "Not determined", "Lücke", "Fehlt", "In Bearbeitung", "Abgelaufen", "Ausnahme offen", "Nicht geprüft", "Nicht ermittelt"],
   // Mock users of the prototype service: name and password. A screen names its user with "user".
@@ -326,6 +330,13 @@ for (const screen of screens) {
       }
       await page.waitForLoadState("networkidle", { timeout: 30000 }).catch(() => {});
       await page.evaluate(() => document.fonts.ready);
+      // A screen counts as loaded only when SAP Fiori elements shows no loading placeholder and no control is busy
+      // (DEF-012): a screenshot taken earlier shows grey bars or empty tables under busy dots, not the screen.
+      const loading = await page.waitForFunction((selectors) => {
+        const visible = (el) => { const r = el.getBoundingClientRect(); const st = getComputedStyle(el); return r.width > 0 && r.height > 0 && st.visibility !== "hidden" && st.display !== "none" && Number(st.opacity) > 0; };
+        return ![...document.querySelectorAll(selectors)].some(visible);
+      }, config.loadingSelectors, { timeout: config.loadingTimeoutMs, polling: 250 }).then(() => null, () => "still loading");
+      if (loading) findings.push({ rule: "PF-C05", severity: "error", message: `The screen was still loading after ${config.loadingTimeoutMs / 1000} s: SAP Fiori elements showed loading placeholders or a busy indicator (${config.loadingSelectors}). The screenshot does not show the screen.`, where: "" });
       await page.waitForTimeout(config.settleMs);
       findings.push(...await page.evaluate(([c, s, v, fn]) => new Function(`return (${fn})`)()(c, s, v), [config, screen, viewport, inspect.toString()]));
     } catch (error) {
