@@ -650,3 +650,19 @@ Next:
 
 Gates: verify not run (no code changed), verify:ui not run in full (single screens only)
 Open: DEF-012, Q-011
+
+## 2026-12-10 DEF-012 UI check waits for SAP Fiori elements to finish loading (branch feature/20261210_01_def012-ui-check-waits-for-loading)
+
+Done:
+- Patch to `tools/ws-ui-lint/prototype/fidelity-check.mjs` written by Claude Code, applied by the project owner (protected folder): wait until no loading placeholder and no busy indicator is visible; PF-C05 error after 30 s.
+- Proved: selectors match the loading state (probe), error path reports PF-C05 (test config), full run 78 of 78 with 0 errors and all screenshots loaded (looked at).
+- DEF-012 set to fixed.
+
+In progress:
+- none
+
+Next:
+- Project owner: review and merge the branch.
+
+Gates: verify pass, verify:ui pass
+Open: none
