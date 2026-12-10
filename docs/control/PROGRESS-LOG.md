@@ -634,3 +634,19 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: none
+
+## 2026-12-10 S12 Demo hardening: correction of screenshots after the merge (branch docs/20261210_01_s12-screenshot-correction)
+
+Done:
+- Found after the merge: three screenshots of the final run of S12 were taken while the page was still loading; the handover had said none were (checked by file size only).
+- All 78 screenshots looked at; the three retaken alone and replaced (three attempts, see DEF-012). All 78 now show their data.
+- S12 handover, line S12-05, corrected. DEF-012 and Q-011 recorded.
+
+In progress:
+- none
+
+Next:
+- Project owner: review and merge this branch; answer Q-011.
+
+Gates: verify not run (no code changed), verify:ui not run in full (single screens only)
+Open: DEF-012, Q-011
