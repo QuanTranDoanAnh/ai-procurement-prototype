@@ -119,9 +119,10 @@
     {
       "id": "S14",
       "title": "Procurement Assistant: questions about the data",
-      "state": "in_progress",
+      "state": "ready_for_review",
       "started": "2026-12-10T13:59:41.406Z",
-      "branch": "feature/20261210_02_s14-procurement-assistant-questions"
+      "branch": "feature/20261210_02_s14-procurement-assistant-questions",
+      "readyAt": "2026-12-10T16:33:33.764Z"
     }
   ],
   "rebaselines": [
