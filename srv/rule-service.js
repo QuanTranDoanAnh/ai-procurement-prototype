@@ -4,6 +4,7 @@
 // and signed-off tabs are final. The comment of the workbook is data: it is returned as written
 // and never selects an action, a condition or a text.
 import cds from "@sap/cds";
+import { localizeRows } from "../db/seed/german.js";
 import { personOf } from "./readiness/register.js";
 import { determineScopes } from "./readiness/store.js";
 import { activate, rebuildOpenItems } from "./rules/review.js";
@@ -366,6 +367,9 @@ export default class RuleService extends cds.ApplicationService {
       );
       return SELECT.one.from(RuleVersions).where({ version: version.version });
     });
+
+    // Seeded texts written by people, in the language of the request (S12-02, D-064)
+    this.after("READ", "*", (rows, req) => localizeRows(rows, req.locale));
 
     return super.init();
   }

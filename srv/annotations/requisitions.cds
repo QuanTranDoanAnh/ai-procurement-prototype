@@ -71,7 +71,8 @@ annotate service.PurchaseRequisitionItems with {
     }
   };
   performedOnSite   @title: '{i18n>PerformedOnSite}';
-  quantity          @title: '{i18n>Quantity}'  @Measures.Unit: unit;
+  quantity          @title: '{i18n>Quantity}'  @Measures.Unit: unitText;
+  unitText          @title: '{i18n>Unit}'  @Core.Computed;
   unit              @title: '{i18n>Unit}'  @readonly;
   value             @title: '{i18n>Value}'  @Measures.ISOCurrency: currency_code;
   currency          @readonly;

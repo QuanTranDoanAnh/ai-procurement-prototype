@@ -10,7 +10,7 @@ export const BUYER = { name: "Anna Becker", address: "anna.becker@customer-procu
 /** The last sentence of every reply and holding reply: the supplier can contact the buyer again */
 export const CONTACT_AGAIN = {
   en: `If you have any further questions, you are welcome to contact me again: ${BUYER.name}, Buyer, Operating Company A, ${BUYER.address}`,
-  de: `Bei weiteren Fragen können Sie sich gern wieder an mich wenden: ${BUYER.name}, Einkäuferin, Operating Company A, ${BUYER.address}`,
+  de: `Bei weiteren Fragen können Sie sich gern wieder an mich wenden: ${BUYER.name}, Einkäuferin, Betriebsgesellschaft A, ${BUYER.address}`,
 };
 
 /** A reply on the standard template: salutation, the answer, the sentence that the supplier can contact the buyer again */

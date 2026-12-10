@@ -137,7 +137,8 @@
               "controlConfiguration": {
                 "@com.sap.vocabularies.UI.v1.LineItem": {
                   "tableSettings": {
-                    "type": "ResponsiveTable"
+                    "type": "ResponsiveTable",
+                    "disableCopyToClipboard": true
                   }
                 }
               },
@@ -174,6 +175,14 @@
                         "anchor": "OpenReadiness"
                       }
                     }
+                  }
+                }
+              },
+              "controlConfiguration": {
+                "history/@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "disableCopyToClipboard": true
                   }
                 }
               }

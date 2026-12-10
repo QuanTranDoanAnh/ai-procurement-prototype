@@ -3,6 +3,8 @@
 import cds from "@sap/cds";
 import { Outcome, approveQuestionnaire, sendQuestionnaire } from "./sim/slp.js";
 import { localDate } from "./readiness/store.js";
+import { reset } from "./demo/reset.js";
+import { time } from "./texts.js";
 
 const text = (key, locale, args) => cds.i18n.messages.at(key, locale ?? "", args);
 
@@ -40,6 +42,13 @@ export default class SlpService extends cds.ApplicationService {
 
     this.on("sendQuestionnaire", SlpQuestionnaires, simulated(sendQuestionnaire, "SLP_SENT_DONE", "SLP_CANNOT_SEND"));
     this.on("approveQuestionnaire", SlpQuestionnaires, simulated(approveQuestionnaire, "SLP_APPROVED_DONE", "SLP_CANNOT_APPROVE"));
+
+    this.on("resetDemoData", async (req) => {
+      const done = await reset(new Date());
+      const message = text("DEMO_RESET_DONE", req.locale, [time(done, req.locale)]);
+      req.info({ message, numericSeverity: 1 });
+      return message;
+    });
 
     return super.init();
   }

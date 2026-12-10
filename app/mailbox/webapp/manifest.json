@@ -205,6 +205,15 @@
         }
       }
     },
+    "extends": {
+      "extensions": {
+        "sap.ui.controllerExtensions": {
+          "sap.fe.templates.ListReport.ListReportController#ws.mailbox::InquiryMessageList": {
+            "controllerName": "ws.mailbox.ext.controller.MessageList"
+          }
+        }
+      }
+    },
     "rootView": {
       "viewName": "sap.fe.templates.RootContainer.view.NavContainer",
       "type": "XML",

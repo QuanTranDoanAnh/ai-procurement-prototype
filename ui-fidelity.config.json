@@ -173,6 +173,21 @@
       ]
     },
     {
+      "name": "slp-list",
+      "url": "/launchpad.html#SlpSupplier-display",
+      "waitFor": ".sapUiMdcTable",
+      "steps": [
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        ".sapFDynamicPage",
+        ".sapUiMdcTable",
+        "[id*='ResetDemoData'], [id$='resetDemoData']"
+      ]
+    },
+    {
       "name": "slp-supplier",
       "url": "/launchpad.html#SlpSupplier-display&/SlpSuppliers('100482')",
       "waitFor": ".sapUxAPObjectPageLayout .sapUiMdcTable",
@@ -572,6 +587,125 @@
       "steps": [
         {
           "pause": 2000
+        },
+        {
+          "click": "#shell-header"
+        },
+        {
+          "pause": 800
+        }
+      ],
+      "expect": [
+        "[id*='InquiryMessagePage'] .sapUxAPObjectPageLayout"
+      ]
+    },
+    {
+      "name": "readiness-supplier-de",
+      "url": "/launchpad.html?sap-language=de#SupplierReadiness-display&/SupplierScopes('SCP-0001')",
+      "waitFor": ".sapUxAPObjectPageLayout .sapUiMdcTable",
+      "expect": [
+        ".sapUxAPObjectPageLayout",
+        "[id$='fe::FacetSection::Requirements']"
+      ],
+      "steps": [
+        {
+          "pause": 1500
+        }
+      ]
+    },
+    {
+      "name": "slp-supplier-de",
+      "url": "/launchpad.html?sap-language=de#SlpSupplier-display&/SlpSuppliers('100482')",
+      "waitFor": ".sapUxAPObjectPageLayout .sapUiMdcTable",
+      "expect": [
+        ".sapUxAPObjectPageLayout",
+        ".sapUiMdcTable"
+      ],
+      "steps": [
+        {
+          "pause": 1500
+        }
+      ]
+    },
+    {
+      "name": "requisition-warning-de",
+      "url": "/launchpad.html?sap-language=de#PurchaseRequisition-manage&/PurchaseRequisitionItems(requisitionNumber='10004512',itemNumber=10,IsActiveEntity=true)",
+      "waitFor": ".sapUxAPObjectPageLayout .sapMMsgStripWarning:visible",
+      "expect": [
+        ".sapUxAPObjectPageLayout",
+        ".sapUxAPObjectPageLayout .sapMMsgStripWarning"
+      ]
+    },
+    {
+      "name": "decision-request-de",
+      "user": "jonas",
+      "url": "/launchpad.html?sap-language=de#ExceptionRequest-decide&/ExceptionRequests('EXC-1007')",
+      "waitFor": "[id*='ExceptionDecision'] .sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        "[id*='ExceptionDecision'] .sapUxAPObjectPageLayout"
+      ]
+    },
+    {
+      "name": "rules-proposal-de",
+      "user": "katrin",
+      "url": "/launchpad.html?sap-language=de#QualificationRule-review&/RuleVersions('2027-01')/proposals(ruleVersion_version='2027-01',tab_code='HSE',workbookRow=302)",
+      "waitFor": "[id*='RuleProposalDetail'] .sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 2000
+        },
+        {
+          "click": "[id$='RuleVersionDetail--fe::FacetSection::Proposals-anchor']"
+        },
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id*='RuleVersionDetail--fe::table::proposals'] .sapMSFI"
+        },
+        {
+          "pause": 800
+        }
+      ],
+      "expect": [
+        ".sapFFCL",
+        "[id*='RuleProposalDetail'] .sapUxAPObjectPageLayout",
+        "[id$='proposedText']"
+      ]
+    },
+    {
+      "name": "open-items-list-de",
+      "user": "miriam",
+      "url": "/launchpad.html?sap-language=de#OpenItem-display",
+      "waitFor": ".sapUiMdcTable .sapMListTblRow",
+      "steps": [
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        ".sapFDynamicPage",
+        ".sapUiMdcTable"
+      ]
+    },
+    {
+      "name": "mailbox-draft-de",
+      "url": "/launchpad.html?sap-language=de#SupplierInquiry-answer&/InquiryMessages('M1')",
+      "waitFor": "[id*='InquiryMessagePage'] .sapUxAPObjectPageLayout",
+      "steps": [
+        {
+          "pause": 2000
+        },
+        {
+          "click": "[id$='InquiryMessagePage--fe::CustomSection::Draft-anchor']"
+        },
+        {
+          "pause": 800
         },
         {
           "click": "#shell-header"

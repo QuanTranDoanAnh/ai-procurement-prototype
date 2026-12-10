@@ -55,4 +55,10 @@ service SlpService @(path: '/odata/v4/slp') {
 
   @readonly
   entity SupplierStatuses  as projection on db.SupplierStatuses;
+
+  /**
+   * Restores the seed state of all data while the service runs (slice S12, D-063). For the
+   * presenter, so any signed-in user. Also called by `npm run reset`.
+   */
+  action resetDemoData() returns String;
 }

@@ -233,8 +233,8 @@ annotate service.InquiryMessages with @(
     Label : '{i18n>History}',
     Target: 'history/@UI.PresentationVariant#History'
   }],
-  // Header: edit and switch the draft. The footer holds sending and routing, custom actions with the
-  // action confirmation (D-058)
+  // Header: edit and switch the draft. Sending and routing are buttons inside their sections, with the
+  // action confirmation (D-058, Q-009 option 1)
   UI.Identification     : [
     {
       $Type : 'UI.DataFieldForAction',
