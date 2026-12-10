@@ -751,3 +751,21 @@ Next:
 
 Gates: verify pass, verify:ui pass (16:51, state of review round 2; the state committed now equals it)
 Open: DEF-013, Q-013
+
+## 2026-12-10 S13 Model answers through a simulated SAP Business AI API: DEF-013 fixed, D-066, review round 5 passed, ready for review
+
+Done:
+- Q-013 answered (option 1). The ID prefix did not work in SAP Fiori elements; the AI notice above "Summary Written By" is written out in the note. DEF-013 fixed.
+- Review round 4: V12, the routing looked AI-written. D-066 (owner's choice in the session): group "Routing Proposal" after the note, without an AI notice, with the line "not created with AI"; screen `mailbox-routing-proposal` registered.
+- Found: stopping the server left its `cds watch` parent running; nine such processes competed for port 4004. Claude Code was not allowed to end them; noted in the handover.
+- `npm run verify:ui` 19:11: pass, 80 runs, 0 errors; all 80 screenshots looked at, none loading. Review round 5: both routing screens pass.
+- Handover `docs/control/handovers/S13.md` completed.
+
+In progress:
+- none
+
+Next:
+- Project owner: review of S13.
+
+Gates: verify pass, verify:ui pass
+Open: none

@@ -20,7 +20,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-010 | The AI notice of the mailbox list (DEF-011) cannot carry the AI icon or lose its close button through the public API of SAP Fiori elements. Keep it, or replace it? | S12 | Visual review of mailbox-list (V11) | answered | 2026-12-10 |
 | Q-011 | The UI check passes screens caught while still loading (DEF-012). Should the check wait for SAP Fiori elements to finish loading and fail on loading placeholders? | S12 | Screenshots after the merge of S12 | answered | 2026-12-10 |
 | Q-012 | Real model answers through a simulated SAP Business AI API (proposal `docs/control/proposals/AI-MOCK-API.md`): approve DEV-001 and D-065, change the brief, and start slice S13? | S13 | Owner's request of 10 December 2026 | answered | 2026-12-10 |
-| Q-013 | How should the routing summary of the agent's note carry its AI notice (DEF-013)? | S13 | Visual review of S13, rounds 1 to 3 | open | 2026-12-10 |
+| Q-013 | How should the routing summary of the agent's note carry its AI notice (DEF-013)? | S13 | Visual review of S13, rounds 1 to 3 | answered | 2026-12-10 |
 
 ## Q-001
 
@@ -231,3 +231,5 @@ Options:
 Recommendation: 1. It is the pattern of the other three places, and the cause of the failure of attempt 3 is known and avoided by the ID prefix.
 
 Blocked until the answer: `status.mjs ready S13` (DEF-013 is an open defect of S13).
+
+Answer of 10 December 2026 (project owner, in the working session): option 1, the AI notice directly above "Summary Written By", included with an ID prefix. Entered by Claude Code on the owner's instruction.
