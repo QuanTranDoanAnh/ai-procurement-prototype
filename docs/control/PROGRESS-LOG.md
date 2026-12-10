@@ -666,3 +666,19 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: none
+
+## 2026-12-10 Proposal: model answers through a simulated SAP Business AI API (branch docs/20261210_02_ai-mock-api-proposal)
+
+Done:
+- Proposal `docs/control/proposals/AI-MOCK-API.md` on the owner's request: six AI places of the prototype, a simulated SAP Business AI API that forwards to the OpenAI API, `prepared` and `live` modes, risks, and a draft of slice S13.
+- DEV-001, D-065 and Q-012 entered as proposed / open.
+- `.env.example` with the settings; `.env` is ignored by git.
+
+In progress:
+- none. No application code written.
+
+Next:
+- Project owner: answer Q-012, approve or reject DEV-001 and D-065; if approved, change the brief and save `docs/slices/S13.md`, then `/slice-start S13`.
+
+Gates: verify not run (documents and an example config only), verify:ui not run
+Open: Q-012, DEV-001, D-065
