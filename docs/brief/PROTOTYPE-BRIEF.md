@@ -57,7 +57,8 @@ Each item traces to a principle of the intent description (P1 to P9).
 | Reading of PDF, Word, Excel and PowerPoint attachments (prepared results) | Live document extraction |
 | German and English | Other languages; phone layout |
 | Mock users with roles; seeded, resettable data | Real sign-on; the identity set-up across Microsoft Entra ID and SAP; persistence across restarts |
-| | An assistant pane or chat; the one assistant of the customer; supplier performance |
+| From slice S14: "Procurement Assistant (simulated)", the one assistant of the solution architecture (section 6.4) as a separate app: questions about the data with the records and statuses returned by the services (S14); later an agent that only prepares actions, each confirmed by a person (S15). DEV-002, D-067 | An assistant pane or chat inside the other apps; Microsoft 365 Copilot, Dr. Clara or SAP Joule as real channels |
+| | The one assistant of the customer as a real channel; supplier performance |
 
 ## 5. What is simulated
 
@@ -99,7 +100,7 @@ The journeys are those of `docs/standards/procurement-ai-user-journeys.md`.
 | Topic | Choice |
 |---|---|
 | Service | SAP Cloud Application Programming Model (CAP), Node.js, SQLite in memory, mock authentication. As set up in slice S0 |
-| UI | SAP Fiori elements for OData V4 for lists and pages. Custom UI only for the AI notice, the action confirmation of the exception request and, where annotations cannot place them, the warning in the requisition and the line that says where a result comes from |
+| UI | SAP Fiori elements for OData V4 for lists and pages. Custom UI only for the AI notice, the action confirmation of the exception request and, where annotations cannot place them, the warning in the requisition and the line that says where a result comes from. From slice S14 also the conversation screen of the Procurement Assistant (DEV-002) |
 | SAPUI5 version | As decided in slice S0 and recorded in `docs/control/DECISIONS.md` |
 | Shell and theme | Launchpad sandbox, theme `sap_horizon`, compact density on desktop |
 | Rules | The readiness check is code that reads the rule data. It is deterministic and has tests. The same function serves the readiness view and the requisition |
