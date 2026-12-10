@@ -769,3 +769,18 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: none
+
+## 2026-12-10 Proposal: AI workspace (branch docs/20261210_01_ai-workspace-proposal)
+
+Done:
+- Proposal `docs/control/proposals/AI-WORKSPACE.md` on the owner's request: the "one assistant" of the solution architecture (section 6.4) as a separate app; S14 questions with records and statuses returned by the services; S15 an agent that only prepares actions, each confirmed by a person; modes as in S13; risks; drafts of S14 and S15.
+- DEV-002, D-067 proposed; Q-014 open.
+
+In progress:
+- none. No application code written.
+
+Next:
+- Project owner: answer Q-014; if approved, change the brief and save `docs/slices/S14.md`.
+
+Gates: verify not run (documents only), verify:ui not run
+Open: Q-014, DEV-002, D-067

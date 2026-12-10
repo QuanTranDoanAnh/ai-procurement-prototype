@@ -21,6 +21,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-011 | The UI check passes screens caught while still loading (DEF-012). Should the check wait for SAP Fiori elements to finish loading and fail on loading placeholders? | S12 | Screenshots after the merge of S12 | answered | 2026-12-10 |
 | Q-012 | Real model answers through a simulated SAP Business AI API (proposal `docs/control/proposals/AI-MOCK-API.md`): approve DEV-001 and D-065, change the brief, and start slice S13? | S13 | Owner's request of 10 December 2026 | answered | 2026-12-10 |
 | Q-013 | How should the routing summary of the agent's note carry its AI notice (DEF-013)? | S13 | Visual review of S13, rounds 1 to 3 | answered | 2026-12-10 |
+| Q-014 | AI workspace (proposal `docs/control/proposals/AI-WORKSPACE.md`): approve DEV-002 and D-067, change the brief, and plan slices S14 (questions) and S15 (agent)? | S14 | Owner's request of 10 December 2026 | answered | 2026-12-10 |
 
 ## Q-001
 
@@ -233,3 +234,18 @@ Recommendation: 1. It is the pattern of the other three places, and the cause of
 Blocked until the answer: `status.mjs ready S13` (DEF-013 is an open defect of S13).
 
 Answer of 10 December 2026 (project owner, in the working session): option 1, the AI notice directly above "Summary Written By", included with an ID prefix. Entered by Claude Code on the owner's instruction.
+
+## Q-014
+
+Context: the owner asked for an AI workspace where users chat with the AI about the app data and instruct an agent. The project rules and the brief exclude an assistant pane and chat (version 3 retired the assistant); the solution architecture plans the "one assistant" as a later component whose host is the customer's open point O8. Proposal: `docs/control/proposals/AI-WORKSPACE.md`.
+
+Options:
+1. Approve DEV-002 and D-067; the owner changes the brief and saves the drafts of sections 6 and 7 of the proposal as `docs/slices/S14.md` and later `S15.md`. S14 (questions) first, S15 (agent) after S14 is accepted.
+2. Only S14: questions, read-only. The agent waits for the customer's answer to O8 and to the principle that people stay accountable.
+3. Do not build it in the prototype; put O8 ("one place for questions") to the customer at the next demo first.
+
+Recommendation: 1, with S15 only after S14 has been shown to the customer. The read-only part shows the planned later component with little risk; the agent is the part most likely to meet the customer's "the control must sit in the transaction".
+
+Blocked until the answer: all code of the proposal.
+
+Answer of 10 December 2026 (project owner, in the working session): option 1. DEV-002 and D-067 approved. S14 first; S15 after S14 has been accepted and shown to the customer. Before code: the owner changes the brief and saves `docs/slices/S14.md` and the S14 entry of `status.json` (protected).
