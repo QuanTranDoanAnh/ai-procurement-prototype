@@ -103,7 +103,7 @@
     {
       "id": "S12",
       "title": "Demo hardening",
-      "state": "ready_for_review",
+      "state": "accepted",
       "started": "2026-12-05T06:06:10.464Z",
       "branch": "feature/20261205_02_s12-demo-hardening",
       "readyAt": "2026-12-10T02:17:23.987Z"
