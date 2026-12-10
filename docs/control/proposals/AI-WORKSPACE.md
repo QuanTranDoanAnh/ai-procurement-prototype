@@ -1,6 +1,6 @@
 # Proposal: an AI workspace, with questions about the app data and an agent that prepares actions
 
-Status: proposed, waiting for the project owner (Q-014, DEV-002, D-067). Written 10 December 2026 on the owner's request. Nothing of it is built.
+Status: approved by the project owner on 10 December 2026 (Q-014 option 1; DEV-002 and D-067 approved). S14 first, S15 after S14 has been accepted and shown to the customer. Nothing of it is built yet.
 
 ## 1. What the owner asked for
 
