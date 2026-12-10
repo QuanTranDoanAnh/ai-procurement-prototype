@@ -31,7 +31,7 @@
 					<IllustratedMessage id="empty" illustrationType="sapIllus-BeforeSearch" title="{i18n>emptyTitle}" description="{i18n>emptyText}"
 						enableVerticalResponsiveness="true" visible="{= ${view>/turns}.length === 0 }" />
 					<VBox id="turns" items="{view>/turns}">
-						<VBox class="sapUiMediumMarginBottom">
+						<VBox class="sapUiSmallMarginBottom">
 							<Title text="{view>question}" level="H3" titleStyle="H5" wrapping="true" />
 							<!-- A statement of the app: not AI content -->
 							<MessageStrip text="{view>text}" type="Information" showIcon="true" class="sapUiSmallMarginTop" visible="{= ${view>unsupported} === true }" />
@@ -41,8 +41,7 @@
 									<core:Fragment fragmentName="ws.reuse.fragments.AINotice" type="XML" />
 									<Label text="{i18n>sourceLabel}" showColon="true" class="sapUiSmallMarginTop" />
 									<Text text="{view>sourceText}" />
-									<Label text="{i18n>answerLabel}" showColon="true" class="sapUiSmallMarginTop" />
-									<Text text="{view>text}" app:aiGenerated="true" />
+									<Text text="{view>text}" app:aiGenerated="true" class="sapUiSmallMarginTop" />
 								</VBox>
 							</Panel>
 							<!-- The records: stored results of rules, people and the mailbox, not AI content -->

@@ -103,7 +103,7 @@ describe("S14-01: the suggested questions, prepared mode", () => {
     const a = await ask({ question: "How many suppliers are in Germany?" });
     assert.equal(a.unsupported, true);
     assert.equal(a.records.length, 0);
-    assert.match(a.text, /answers the suggested questions only/);
+    assert.match(a.text, /this app answers the suggested questions only/);
     assert.equal(calls.length, 0, "no request to the model service");
   });
 });

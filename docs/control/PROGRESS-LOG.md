@@ -832,3 +832,20 @@ Next:
 
 Gates: verify pass, verify:ui not run
 Open: none
+
+## 2026-12-10 S14 Procurement Assistant, questions about the data: review rounds 1 to 3, ready for review
+
+Done:
+- Review round 1 (all four screens needed changes): DynamicPage with title hierarchy, answer and records in separate panels (PF-12), app statements as information strip, Ask button with the AI icon (UI-AI-04), illustration before the first question, prepared Nordwind answer names the missing requirements.
+- Rounds 2 and 3: wording of the statement, label "Answer:" removed, German records title and answer sentence, spacing. assistant-start passes; V4 (standard ObjectListItem layout) and V24 (functions not named; known gap) are left to the owner.
+- Final `npm run verify:ui` 23:31: 88 runs, 0 errors; all 88 screenshots looked at, none loading. Live screenshots retaken with the new layout.
+- Handover `docs/control/handovers/S14.md`.
+
+In progress:
+- none
+
+Next:
+- Project owner: review of S14. S15 (the agent) after S14 has been accepted and shown to the customer.
+
+Gates: verify pass, verify:ui pass
+Open: none
