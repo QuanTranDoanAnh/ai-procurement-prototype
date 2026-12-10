@@ -6,7 +6,7 @@ sap.ui.define(["sap/ui/core/mvc/Controller", "sap/ui/model/json/JSONModel"], fun
 
   return Controller.extend("ws.assistant.controller.Main", {
     onInit: function () {
-      this.state = new JSONModel({ suggestions: [], turns: [], busy: false });
+      this.state = new JSONModel({ suggestions: [], turns: [], busy: false, question: "" });
       this.getView().setModel(this.state, "view");
       this.loadSuggestions();
     },
@@ -22,9 +22,11 @@ sap.ui.define(["sap/ui/core/mvc/Controller", "sap/ui/model/json/JSONModel"], fun
       this.ask(suggestion.text, suggestion.id);
     },
 
-    onPost: function (event) {
-      const question = String(event.getParameter("value") ?? "").trim();
-      if (question) this.ask(question, null);
+    onAsk: function () {
+      const question = String(this.state.getProperty("/question") ?? "").trim();
+      if (!question) return;
+      this.state.setProperty("/question", "");
+      this.ask(question, null);
     },
 
     ask: async function (question, suggestion) {

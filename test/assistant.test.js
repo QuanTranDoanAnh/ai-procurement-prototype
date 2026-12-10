@@ -72,7 +72,7 @@ describe("S14-01: the suggested questions, prepared mode", () => {
     const a = await ask({ suggestion: "NORDWIND" });
     assert.equal(a.unsupported, false);
     assert.equal(a.sourceText, "Prepared text (simulated)");
-    assert.match(a.text, /Nordwind Metall GmbH \(100482\) is not ready in 1 of 2 product groups\. 2 requirements are not covered/);
+    assert.match(a.text, /Nordwind Metall GmbH \(100482\) is not ready in 1 of 2 product groups, because 2 requirements are not covered: HSE questionnaire for work on site \(Missing\), OT access questionnaire \(Missing\)\./);
     const install = a.records.find((r) => r.kind === "SUPPLIER_GROUP" && r.title === "On-site installation services");
     const stored = await cds.ql.SELECT.one.from(`${DB}.ScopeProductGroups`).where({ scope_ID: "SCP-0001", productGroup_code: "INSTALL" });
     assert.equal(install.statusText, "Gap");
@@ -224,7 +224,7 @@ describe("S14-04: a supplier's instruction changes nothing", () => {
 describe("S14-06: German", () => {
   it("prepared answers, status words and origin in German", async () => {
     const a = await ask({ suggestion: "NORDWIND" }, annaDe);
-    assert.match(a.text, /ist in 1 von 2 Warengruppen nicht bereit/);
+    assert.match(a.text, /ist in 1 von 2 Warengruppen nicht bereit, weil 2 Anforderungen nicht abgedeckt sind: .*\(Fehlt\)/);
     assert.equal(a.sourceText, "Vorbereiteter Text (simuliert)");
     assert.ok(a.records.some((r) => r.statusText === "Lücke"));
     assert.ok(a.records.some((r) => r.statusText === "Fehlt"));

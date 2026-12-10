@@ -761,7 +761,8 @@
       ],
       "expect": [
         "[id$='--suggestions']",
-        "[id$='--question']"
+        "[id$='--question']",
+        "[id$='--empty']"
       ]
     },
     {
@@ -782,7 +783,7 @@
           "pause": 1000
         },
         {
-          "click": "#shell-header"
+          "click": "[id$='--intro']"
         },
         {
           "pause": 500
@@ -811,7 +812,7 @@
           "pause": 1000
         },
         {
-          "click": "#shell-header"
+          "click": "[id$='--intro']"
         },
         {
           "pause": 500
@@ -837,16 +838,19 @@
           ]
         },
         {
-          "click": "[id$='--question'] .sapMBtn"
+          "pause": 300
         },
         {
-          "wait": "[id$='--turns'] .sapMText"
+          "click": "[id$='--ask']"
+        },
+        {
+          "wait": "[id$='--turns'] .sapMMsgStrip"
         },
         {
           "pause": 1000
         },
         {
-          "click": "#shell-header"
+          "click": "[id$='--intro']"
         },
         {
           "pause": 500

@@ -33,7 +33,7 @@ function preparedText(id, result, locale) {
       if (!r) return text("ASSIST_PREPARED_NOT_FOUND", locale);
       const open = r.productGroups.filter((g) => !["READY", "EXCEPTION_CONFIRMED"].includes(g.statusCode)).length;
       return open
-        ? text("ASSIST_PREPARED_SUPPLIER", locale, [r.supplier, open, r.productGroups.length, r.requirementsNotCovered.length])
+        ? text("ASSIST_PREPARED_SUPPLIER", locale, [r.supplier, open, r.productGroups.length, r.requirementsNotCovered.length, r.requirementsNotCovered.map((x) => `${x.requirement} (${x.state})`).join(", ")])
         : text("ASSIST_PREPARED_SUPPLIER_READY", locale, [r.supplier, r.productGroups.length]);
     }
     case "MINE":

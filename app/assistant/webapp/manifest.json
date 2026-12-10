@@ -54,7 +54,8 @@
       "libs": {
         "sap.m": {},
         "sap.ui.core": {},
-        "ws.reuse": {}
+        "ws.reuse": {},
+        "sap.f": {}
       }
     },
     "contentDensities": {

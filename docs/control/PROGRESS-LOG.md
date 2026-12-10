@@ -818,3 +818,17 @@ Next:
 
 Gates: verify pass, verify:ui not run
 Open: none
+
+## 2026-12-10 S14: full UI check stopped by low memory
+
+Done:
+- Live server on 4004 ended; a fresh prepared-mode server started; `npm run verify:ui` started.
+
+In progress:
+- Both were stopped by Claude Code because the computer was critically low on memory. Leftover `cds watch` processes from earlier starts were still running (four node processes) and take memory.
+
+Next:
+- Owner: end all node processes and free memory. Then one prepared-mode server, `npm run reset`, `npm run verify:ui`, screenshots, visual review, handover.
+
+Gates: verify pass, verify:ui not run
+Open: none
