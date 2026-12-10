@@ -1,6 +1,6 @@
 # Proposal: answers of a real model through a simulated SAP Business AI API
 
-Status: proposed, waiting for the project owner (Q-012, DEV-001, D-065). Written 10 December 2026 on the owner's request. Nothing of it is built.
+Status: approved by the project owner on 10 December 2026 (Q-012 option 1; DEV-001 and D-065 approved). Written 10 December 2026 on the owner's request. Nothing of it is built yet; it waits for the change of the brief and for `docs/slices/S13.md`.
 
 ## 1. What the owner asked for
 

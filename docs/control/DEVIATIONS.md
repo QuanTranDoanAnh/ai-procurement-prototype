@@ -8,7 +8,7 @@ To propose a deviation, append a row and, below the table, a section with the sa
 
 | ID | Rule | Where | Reason | Status | Date |
 |---|---|---|---|---|---|
-| DEV-001 | CLAUDE.md rule 4 ("No network call to another host"); brief section 7 ("No model call") | `srv/sim/sap-ai.js` (planned, slice S13) | Server-side calls to `api.openai.com` behind a simulated SAP Business AI API, only with `SAP_AI_MODE=live` and a key in `.env`, so that the drafted reply, the agent's note, the explanation and the drafted justification come from a model | proposed | 2026-12-10 |
+| DEV-001 | CLAUDE.md rule 4 ("No network call to another host"); brief section 7 ("No model call") | `srv/sim/sap-ai.js` (planned, slice S13) | Server-side calls to `api.openai.com` behind a simulated SAP Business AI API, only with `SAP_AI_MODE=live` and a key in `.env`, so that the drafted reply, the agent's note, the explanation and the drafted justification come from a model | approved | 2026-12-10 |
 
 ## DEV-001
 
@@ -19,3 +19,5 @@ What cannot be met: CLAUDE.md rule 4 allows no network call to another host, and
 Limits proposed: one host (`api.openai.com`, or `OPENAI_BASE_URL`), called only from the server, only in `live` mode with a key; `prepared` mode is the default and the fallback, and tests and the gates run in it. The browser calls only the prototype's own service. Prepared texts stay for every place.
 
 Effect on the user: answers in the mailbox, the explanation and the drafted justification come from a model, with the AI notice and a source line naming the simulated SAP Business AI and the model. Details: `docs/control/proposals/AI-MOCK-API.md`.
+
+Status change of 10 December 2026 (DEV-001): approved by the project owner, answer of 10 December 2026 (project owner, in the working session): Q-012 option 1. Entered by Claude Code on the owner's instruction.
