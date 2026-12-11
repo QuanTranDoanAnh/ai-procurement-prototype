@@ -127,7 +127,7 @@
     {
       "id": "S15",
       "title": "Procurement Assistant: the agent prepares actions",
-      "state": "ready_for_review",
+      "state": "accepted",
       "started": "2026-12-11T02:41:41.245Z",
       "branch": "feature/20261211_01_s15-assistant-agent-prepares-actions",
       "readyAt": "2026-12-11T08:17:12.317Z"
