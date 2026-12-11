@@ -203,6 +203,42 @@ async function openItems(_args, { locale, user }) {
   return { data: { found: data.length, items: data }, records, origin: { kind: "REGISTER", time: new Date().toISOString() } };
 }
 
+/**
+ * One record with its stored status, for the conversation after a person confirmed an action (S15):
+ * an exception request by its number, a requirement by scope|product group|requirement, or a
+ * message by its ID. Reads only.
+ */
+export async function recordOf(kind, key, locale) {
+  if (kind === "REQUEST") {
+    const r = await SELECT.one.from(`${DB}.ExceptionRequests`).where({ requestNumber: key });
+    if (!r) return null;
+    const state = (await names("ExceptionRequestStates", [r.state_code], locale)).get(r.state_code);
+    const requirement = (await names("Requirements", [r.requirement_code], locale)).get(r.requirement_code);
+    const fn = (await names("Functions", [r.function_code], locale)).get(r.function_code);
+    const supplier = await SELECT.one.from(`${DB}.Suppliers`).columns("name").where({ supplierNumber: r.supplier_supplierNumber });
+    return { kind: "REQUEST", title: `${r.requestNumber} · ${requirement}`, subtitle: `${supplier?.name} · ${fn} · ${r.requestedBy}`, statusText: state, criticality: REQUEST_CRITICALITY[r.state_code] ?? 0, target: requestTarget(r.requestNumber) };
+  }
+  if (kind === "REQUIREMENT") {
+    // key: scope|product group|requirement
+    const [scope_ID, productGroup_code, requirement_code] = String(key).split("|");
+    const r = await SELECT.one.from(`${DB}.ScopeRequirements`).where({ scope_ID, productGroup_code, requirement_code });
+    if (!r) return null;
+    const scope = await SELECT.one.from(`${DB}.SupplierScopes`).columns("supplier_supplierNumber").where({ ID: scope_ID });
+    const supplier = await SELECT.one.from(`${DB}.Suppliers`).columns("supplierNumber", "name").where({ supplierNumber: scope?.supplier_supplierNumber });
+    const state = (await names("RequirementStates", [r.state_code], locale)).get(r.state_code);
+    const requirement = (await names("Requirements", [r.requirement_code], locale)).get(r.requirement_code);
+    const group = (await names("ProductGroups", [r.productGroup_code], locale)).get(r.productGroup_code);
+    return { kind: "REQUIREMENT", title: requirement, subtitle: `${supplier?.name} (${supplier?.supplierNumber}) · ${group} · ${await sourceText(r.tab_code, r.workbookRow, locale)}`, statusText: state, criticality: r.criticality, target: requirementTarget(scope_ID, productGroup_code, requirement_code) };
+  }
+  if (kind === "MESSAGE") {
+    const m = await SELECT.one.from(`${DB}.InquiryMessages`).where({ messageId: key });
+    if (!m) return null;
+    const state = (await names("MessageStates", [m.state_code], locale)).get(m.state_code);
+    return { kind: "MESSAGE", title: `${m.messageId} · ${m.subject}`, subtitle: m.senderName, statusText: state, criticality: MESSAGE_CRITICALITY[m.state_code] ?? 0, target: messageTarget(m.messageId) };
+  }
+  return null;
+}
+
 /** The tools, by name, with the JSON schema the model sees */
 export const TOOLS = {
   findGaps: {

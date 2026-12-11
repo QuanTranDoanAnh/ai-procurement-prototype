@@ -29,6 +29,8 @@ sap.ui.define(["sap/ui/core/Fragment", "sap/ui/model/json/JSONModel", "sap/m/Mes
      * @param {function(string): void} options.done called with the result after the action was confirmed
      * @param {function(string, string): Promise<string>} [options.execute] executes the confirmed action
      *   with its ID and content; by default the unbound service action confirmAction
+     * @param {function(): void} [options.cancelled] called after the preparation was discarded with
+     *   Cancel or Escape (S15: the conversation says that nothing was done)
      */
     open: async function (options) {
       const card = new JSONModel({ busy: true, action: { aiGenerated: false } });
@@ -49,6 +51,7 @@ sap.ui.define(["sap/ui/core/Fragment", "sap/ui/model/json/JSONModel", "sap/m/Mes
             if (action().id) await cancelAction(options.model, action().id);
           } finally {
             close();
+            if (options.cancelled) options.cancelled();
           }
         },
         onConfirm: async function () {
@@ -68,7 +71,10 @@ sap.ui.define(["sap/ui/core/Fragment", "sap/ui/model/json/JSONModel", "sap/m/Mes
         },
         onAfterClose: function () {
           // Closed with Escape: the preparation is discarded as with Cancel
-          if (!finished && action().id) cancelAction(options.model, action().id).catch(() => undefined);
+          if (!finished && action().id) {
+            cancelAction(options.model, action().id).catch(() => undefined);
+            if (options.cancelled) options.cancelled();
+          }
           dialog.destroy();
         }
       };

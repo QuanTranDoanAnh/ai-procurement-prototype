@@ -76,6 +76,7 @@ A decision that changes the data model, the screen structure, the demo script or
 | D-066 | Message page of the mailbox: "Proposed Routing" and "Escalation Chain" move out of the agent's note into a group "Routing Proposal" of their own, after the note, without an AI notice and with a line saying they come from the escalation chain and not from AI | S13 | approved | 2026-12-10 |
 | D-067 | The AI workspace is the "one assistant" of the solution architecture, section 6.4, shown as a separate app beside the embedded controls: S14 answers questions with the records and statuses returned by the services (skills qualification, supplier inquiry, my open items); S15 lets an agent call only the prepare operations, each confirmed by a person | S14 | approved | 2026-12-10 |
 | D-068 | Title of the app of S14: "Ask about Procurement Data (simulated)", a function and no persona (UI-CNV-08), instead of "Procurement Assistant (simulated)" in the slice text; no avatar and no name in the conversation | S14 | approved | 2026-12-10 |
+| D-069 | The agent of S15 prepares through the existing prepare operations of the readiness and inquiry services, called in-process as the signed-in user; the app confirms and cancels through the existing confirm operations of those services, in the action confirmation of `ws.reuse`. The agent acts only on suppliers and messages named in the user's own words, at most five actions per instruction. Seed: a prepared justification for Salzach Anlagentechnik GmbH, HSE questionnaire (suggested instruction) | S15 | approved | 2026-12-11 |
 
 Approvals of 29 November 2026: the project owner confirmed version 2 of the brief and the demo script, including the positions C1 to C7, and the decisions D-001, D-003 and D-007 to D-011. The confirmation was given in the working session in which these documents were prepared, and was entered here on the owner's instruction.
 
@@ -249,3 +250,18 @@ Status change of 10 December 2026 (D-067): approved by the project owner, answer
 ## D-068
 
 Context: UI-CNV-08 (SHOULD): the solution has no assistant persona of its own, no name, avatar or logo. The slice text named the app "Procurement Assistant (simulated)". Claude Code proposed a functional title with the plan of S14; the project owner approved "Ask about Procurement Data", with "(simulated)" as for every simulated app (CLAUDE.md rule 4).
+
+## D-069
+
+Context: slice S15 lets the agent of "Ask about Procurement Data (simulated)" prepare actions that a person confirms one by one. The plan of S15 was approved by the project owner on 11 December 2026 with option (a) for the records of the suggested instructions.
+
+Decision:
+- The prepare tools call the existing bound operations `prepareExceptionRequest` (ReadinessService) and `prepareSend`, `prepareRoute` (InquiryService) in-process, within the request of the instruction (same user, language and transaction). Their role checks and refusals apply unchanged; a refusal reaches the model and the user in the service's words. No new operation writes data.
+- The app opens the action confirmation of `ws.reuse` with what the prepare operation returned and executes a confirmed action with the existing operations `confirmAction`, `approveAndSend` and `route`, through OData models of the readiness and inquiry services (file `AssistantActionConfirmation.js`, UI-CNV-05). Cancel and Escape call `cancelAction`. The shared `ActionConfirmation` got an optional `cancelled` callback, so the conversation can say that nothing was done.
+- Two limits that do not depend on the model: an action is prepared only for a supplier (number or first word of its name) or a message (its ID) named in the user's own words of this screen; at most five actions per instruction.
+- A prepared action shows no status word of its own (UI standards 6.4); after Confirm the item shows the result line of the service and the record with its stored status.
+- A reply text proposed by the model replaces the draft only in the confirmation; the closing sentence that the mailbox requires is added. `editDraft` is not offered to the agent.
+- Preparing an exception request runs the readiness check of the supplier again, as the readiness view does when it is read; only the time of the check changes. The test of S15-02 compares all tables with that time left out.
+- Seed data: a prepared justification for Salzach Anlagentechnik GmbH, On-site installation services, HSE questionnaire for work on site, in English and German, for the suggested instruction. No step of the demo script uses Salzach. The suggested instructions for the mailbox use M5 and M7; the runbook places them after flow F, with "Reset demo data" before the next run (S15-07, option a).
+
+Status change of 11 December 2026 (D-069): approved by the project owner in the working session. Entered by Claude Code on the owner's instruction.

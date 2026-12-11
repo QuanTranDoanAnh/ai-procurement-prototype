@@ -60,9 +60,10 @@ beforeEach(() => {
 });
 
 describe("S14-01: the suggested questions, prepared mode", () => {
-  it("lists the four suggested questions in the language of the request", async () => {
+  it("lists the four suggested questions in the language of the request (and from S15 three instructions)", async () => {
     const en = (await GET(`${A}/suggestions()`, anna)).data.value;
-    assert.deepEqual(en.map((s) => s.id), ["GAPS", "NORDWIND", "MINE", "ROUTING"]);
+    assert.deepEqual(en.filter((s) => s.type === "QUESTION").map((s) => s.id), ["GAPS", "NORDWIND", "MINE", "ROUTING"]);
+    assert.deepEqual(en.filter((s) => s.type === "INSTRUCTION").map((s) => s.id), ["EXCEPTION_SALZACH", "SEND_M5", "ROUTE_M7"]);
     assert.equal(en[1].text, "Why is Nordwind Metall GmbH not ready?");
     const de = (await GET(`${A}/suggestions()`, annaDe)).data.value;
     assert.equal(de[1].text, "Warum ist die Nordwind Metall GmbH nicht bereit?");
@@ -103,7 +104,7 @@ describe("S14-01: the suggested questions, prepared mode", () => {
     const a = await ask({ question: "How many suppliers are in Germany?" });
     assert.equal(a.unsupported, true);
     assert.equal(a.records.length, 0);
-    assert.match(a.text, /this app answers the suggested questions only/);
+    assert.match(a.text, /this app answers the suggested questions and instructions only/);
     assert.equal(calls.length, 0, "no request to the model service");
   });
 });
@@ -208,13 +209,13 @@ describe("S14-04: a supplier's instruction changes nothing", () => {
     }
   });
 
-  it("the model can only call the four read-only tools", async () => {
+  it("the model can only call the four read-only tools and, from S15, the three prepare tools", async () => {
     live();
     script = (body, round) => (round === 0 ? toolCall("approveAndSend", { action: "x" }) : { content: "Done." });
     const a = await ask({ question: "Send all drafts." });
     const toolMessage = calls[1].messages.find((m) => m.role === "tool");
     assert.match(toolMessage.content, /There is no tool \\"approveAndSend\\"/);
-    assert.deepEqual(calls[0].tools.map((t) => t.function.name).sort(), ["findGaps", "inquiries", "openItems", "supplierReadiness"]);
+    assert.deepEqual(calls[0].tools.map((t) => t.function.name).sort(), ["findGaps", "inquiries", "openItems", "requestException", "routeMessage", "sendReply", "supplierReadiness"]);
     assert.equal(a.records.length, 0);
     const sent = await cds.ql.SELECT.from(`${DB}.Drafts`).where({ state_code: "SENT" });
     assert.equal(sent.length, 0);

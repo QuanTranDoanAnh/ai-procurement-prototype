@@ -21,6 +21,7 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 | DEF-011 | AI notice above the message list of the mailbox (Q-008, option 2) shows the information icon instead of the AI icon and has a close button, so the notice can be removed | S12 | ui-reviewer | deferred | 2026-12-10 |
 | DEF-012 | The UI check (`npm run verify:ui`, `npm run ui:check`) passes a screen that is still loading: screenshots with the loading placeholders of SAP Fiori elements, or with tables under the busy indicator, get 0 errors | S12 | Claude Code | fixed | 2026-12-10 |
 | DEF-013 | Message page of the mailbox, section "Agent's Note" (M4, M7): the field "Summary Written By" names who wrote the summary, but the only AI notice of the section stands about 400 px above it, at the top of the note; on the draft, the explanation and the justification the notice stands directly above "Written By" | S13 | ui-reviewer, rounds 1 to 3 | fixed | 2026-12-10 |
+| DEF-014 | Readiness app: SAP Fiori elements sometimes requests the design-time card module `sap/cards/ap/common/services/RetrieveCard.js`, which the pinned SAPUI5 build does not contain (404, PF-C12 error); seen once on `readiness-supplier-de`, tablet, in the full UI check of 11 December 2026 | S7 | Claude Code (UI check during S15) | open | 2026-12-11 |
 
 ## DEF-001
 
@@ -184,3 +185,14 @@ Status change of 10 December 2026 (DEF-012): fixed on branch `feature/20261210_0
 DEF-013 (10 December 2026, visual review of S13, screen `mailbox-routing`, prepared and live mode, V11). Three attempts: (1) round 1, the source line was a plain text after the summary; changed to the label "Summary Written By" with its value: still far from the notice (round 2). (2) Round 2: moved "Summary Written By" above "Summary of the Request": still about 400 px below the notice (round 3). (3) A second AI notice (`ws.reuse.fragments.AINotice`) directly above "Summary Written By": the fragment contains a control with the fixed ID `aiNotice`; used twice in the note it gives "adding element with duplicate id …Note--aiNotice", and every mailbox message page stayed in its loading state (full `npm run verify:ui` of 10 December, 17:18: 10 screen runs failed with PF-C05). Attempt 3 was undone; `npm run ui:check -- --screen mailbox-routing` after it: 0 errors. Question Q-013.
 
 Status change of 10 December 2026 (DEF-013): fixed after the owner's answer to Q-013 (option 1). The ID prefix proposed in Q-013 (`<core:Fragment id="summaryAi" …/>`) did not work: SAP Fiori elements does not prefix the ID of a fragment nested in a custom section, and the page again stayed in its loading state with "duplicate id …Note--aiNotice" (single-screen check of mailbox-routing, 17:55). The notice is now written out in `app/mailbox/webapp/ext/fragment/Note.fragment.xml` (HBox `summaryAiNotice` with the AI icon and the text `{reuse>aiNotice}`), directly above "Summary Written By". Review round 4 confirmed it (V11 yes). Its finding V12 (the routing looked AI-written) led to D-066. Full `npm run verify:ui` of 19:11: pass, 80 runs, 0 errors, no duplicate ID.
+
+## DEF-014
+
+Found by: `npm run verify:ui` of 11 December 2026, 2 errors of 96 screen runs: `readiness-supplier-de`, tablet, "Request failed: 404 http://localhost:4004/ui5/resources/sap/cards/ap/common/services/RetrieveCard.js" (PF-C12). The run before, 45 minutes earlier with the same readiness code, passed; the screen alone passed twice right after. The readiness app is not changed by S15.
+
+Cause, as far as known: the same module as in D-036 (requisitions) and D-062 (mailbox): the collaboration manager of SAP Fiori elements 1.136 loads design-time cards that the local build (D-021) does not contain. The mailbox switched it off in its Component.js (D-062); the readiness app did not, and the request seems to depend on timing.
+
+Steps to see it: run `npm run verify:ui` several times; watch `readiness-supplier-de` on tablet.
+
+Option: switch off the collaboration manager in the readiness app as in D-062 (and in the other Fiori elements apps), in a slice that may change the readiness app. Recommendation: do so in the next slice that touches the readiness app, or in a small fix slice the owner starts.
+

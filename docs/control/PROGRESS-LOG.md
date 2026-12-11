@@ -849,3 +849,81 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: none
+
+## 2026-12-11 S15 Procurement Assistant, the agent prepares actions: plan approved, build started
+
+Done:
+- Slice started on `feature/20261211_01_s15-assistant-agent-prepares-actions`. Plan approved by the project owner with option (a): the suggested instructions use Salzach Anlagentechnik GmbH (HSE questionnaire for work on site), M5 (send) and M7 (route); the runbook places the agent's steps after flow F, with "Reset demo data" before the next run.
+
+In progress:
+- Prepare tools in the assistant service, prepared actions in the conversation with the existing action confirmation, tests, screens.
+
+Next:
+- Build, tests, screens, `/slice-verify`.
+
+Gates: verify not run, verify:ui not run
+Open: none
+
+## 2026-12-11 S15 build: service, app, tests; full UI check stopped by low memory
+
+Done:
+- Prepare tools (`srv/assistant/actions.js`) that call the existing prepare operations in the request of the instruction; limits: only suppliers and messages named in the user's words, at most five actions. Suggested instructions EXCEPTION_SALZACH, SEND_M5, ROUTE_M7 with prepared answers; `record()` for the status after Confirm. Prepared justification for Salzach, HSE questionnaire (seed). D-069 proposed.
+- App: suggested instructions, panel "Prepared Actions", `AssistantActionConfirmation.js` with the existing confirm and cancel operations; `cancelled` callback in `ws.reuse` ActionConfirmation. Texts in English and German. Runbook section 11.
+- Tests `test/assistant-agent.test.js` (13, pass); S14 tests updated for seven suggestions and seven tools. `npm run verify` passed once before the last text changes.
+- Screens assistant-instruction, assistant-confirmation, assistant-discarded, assistant-instruction-de registered; single-screen checks passed for three, assistant-discarded fixed after its first run (click on a scrolled element); screenshots looked at.
+
+In progress:
+- Full `npm run verify:ui`: stopped by Claude Code because the computer was critically low on memory; the prepared-mode server was stopped too. Not verified after the last changes (shorter answer text, input label, empty origin line hidden, scroll step).
+
+Next:
+- Owner frees memory (an earlier test run that was stopped may have left node processes). Then a prepared-mode server, `npm run verify:ui`, look at all screenshots, `/slice-verify`.
+
+Gates: verify pass (before the last text changes), verify:ui not run to the end
+Open: none (D-069 proposed)
+
+## 2026-12-11 S15 checks: full UI check passed once, then failed once (DEF-014), third run stopped by low memory
+
+Done:
+- Full `npm run verify:ui` 04:31 (prepared mode): all gates passed, 48 screens on desktop and tablet. Screenshots of the four S15 screens looked at; assistant-instruction and -de scroll to the prepared action after a step change (rechecked singly, pass).
+- Screenshots after Confirm (S15-04) taken with a probe on the running app: exception request EXC-1012 "Requested", reply to M5 "Answered".
+- Live mode with the owner's key: the three suggested instructions prepare their action; a free instruction prepared both Nordwind requests; "Confirm EXC-1007" was refused with who decides; "Route all e-mails" asked for message IDs.
+- Second full `npm run verify:ui`: 2 errors on `readiness-supplier-de` tablet (404 of `sap/cards/ap/.../RetrieveCard.js`); the screen alone passed twice. Recorded as DEF-014 (readiness app, S7; not changed by S15).
+
+In progress:
+- Third full `npm run verify:ui` and the prepared-mode server: stopped by Claude Code because the computer was critically low on memory.
+
+Next:
+- Owner frees memory. Then a prepared-mode server, `npm run verify:ui`, ui-reviewer, handover.
+
+Gates: verify pass, verify:ui fail (DEF-014, intermittent), last run not finished
+Open: DEF-014 (S7); D-069 proposed
+
+## 2026-12-11 S15 visual review rounds 1 to 3; stopped before the handover at the owner's time limit
+
+Done:
+- Round 1 of ui-reviewer: fixed the answer and strip texts (true after Confirm or Cancel), origin line for the records of an instruction (PF-12), the listed record read again after Confirm (one state per record), "(simulated)" in the request result, labels "Object"/"To" from the confirmation, separators and gaps, "Record Now:" only for a new record; new screen assistant-confirmation-de. Round 2: one "no" (V13, no reason in words): the prepared answer now begins with the reason. Round 3: V13 met; V5 "no" on assistant-instruction (desktop: AI notice line cut under the header at the scroll position of the check; tablet: row subtitle cut by the ObjectListItem).
+- Full `npm run verify:ui` 13:27 local time: all gates passed, 49 screens, desktop and tablet. Handover draft `docs/control/handovers/S15.md` written.
+
+In progress:
+- Not committed; slice not set to ready. Stopped at the owner's instruction (stop if the full check could not finish before 13:30): fixing the V5 point needs another full run.
+
+Next:
+- Change the last step of assistant-instruction to show the start of the answer; full `npm run verify:ui`; reviewer round 4; final handover; commit; `node scripts/status.mjs ready S15`.
+
+Gates: verify pass, verify:ui pass (13:27)
+Open: DEF-014 (S7); D-069 proposed
+
+## 2026-12-11 S15 Procurement Assistant, the agent prepares actions: ready for review
+
+Done:
+- assistant-instruction scrolls to the start of the answer (V5 of round 3). Full `npm run verify:ui` 08:16 UTC: all gates passed, 49 screens, desktop and tablet. Visual review round 4: passes.
+- Handover `docs/control/handovers/S15.md`.
+
+In progress:
+- none
+
+Next:
+- Project owner: review of S15; decision on D-069 (proposed); DEF-014 (S7) in a later slice.
+
+Gates: verify pass, verify:ui pass
+Open: DEF-014 (S7); D-069 proposed

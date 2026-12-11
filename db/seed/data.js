@@ -420,4 +420,11 @@ export const preparedJustifications = [
     "Nordwind Metall GmbH installs mechanical replacement parts on our sites. The supplier has no access to control systems or networks, and its staff always works accompanied by our site team.",
     "Nordwind Metall GmbH montiert an unseren Standorten mechanische Ersatzteile. Der Lieferant hat keinen Zugang zu Steuerungssystemen oder Netzwerken, und seine Mitarbeiter arbeiten immer in Begleitung unseres Standortteams.",
   ],
+  // S15 (D-069): the suggested instruction of "Ask about Procurement Data (simulated)" requests this
+  // exception; no step of the demo script uses Salzach
+  [
+    "100497", "INSTALL", "HSEQ",
+    "Salzach Anlagentechnik GmbH built the original line and extends it during the planned shutdown. Its staff works under our permit-to-work system and is briefed by our HSE team before each assignment.",
+    "Die Salzach Anlagentechnik GmbH hat die ursprüngliche Linie gebaut und erweitert sie während des geplanten Stillstands. Ihre Mitarbeiter arbeiten nach unserem Erlaubnisscheinverfahren und werden vor jedem Einsatz von unserem HSE-Team unterwiesen.",
+  ],
 ];
