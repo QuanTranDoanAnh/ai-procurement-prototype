@@ -18,6 +18,22 @@
           "annotations": [],
           "odataVersion": "4.0"
         }
+      },
+      "readinessService": {
+        "uri": "/odata/v4/readiness/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "odataVersion": "4.0"
+        }
+      },
+      "inquiryService": {
+        "uri": "/odata/v4/inquiry/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "odataVersion": "4.0"
+        }
       }
     },
     "crossNavigation": {
@@ -88,6 +104,22 @@
       "": {
         "dataSource": "mainService",
         "preload": true,
+        "settings": {
+          "operationMode": "Server",
+          "autoExpandSelect": true
+        }
+      },
+      "readiness": {
+        "dataSource": "readinessService",
+        "preload": false,
+        "settings": {
+          "operationMode": "Server",
+          "autoExpandSelect": true
+        }
+      },
+      "inquiry": {
+        "dataSource": "inquiryService",
+        "preload": false,
         "settings": {
           "operationMode": "Server",
           "autoExpandSelect": true

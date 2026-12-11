@@ -4,7 +4,11 @@
 	     controls, no avatar and no name of an assistant (UI-CNV-08). Each answer is AI content in a panel of
 	     its own, with its AI notice and "Written By" (UI-AI-01); the records it is based on are in a second
 	     panel, with their status as stored and where they come from, without an AI notice (PF-12). A
-	     statement of the app (prepared mode, no answer) is an information strip, not AI content. -->
+	     statement of the app (prepared mode, no answer) is an information strip, not AI content.
+	     From S15 (D-069) an instruction may return prepared actions: each one is shown with its recipient
+	     and object and opens the existing action confirmation; the item adds no status word of its own
+	     (UI standards 6.4), and after Confirm it shows the result of the service and the record with its
+	     stored status. -->
 	<App id="app">
 		<f:DynamicPage id="page" busy="{view>/busy}" busyIndicatorDelay="0" toggleHeaderOnTitleClick="false" headerPinned="true">
 			<f:title>
@@ -19,7 +23,12 @@
 					<VBox id="header">
 						<Text id="intro" text="{i18n>intro}" />
 						<Label id="suggestionsLabel" text="{i18n>suggestionsTitle}" showColon="true" class="sapUiSmallMarginTop" />
-						<HBox id="suggestions" wrap="Wrap" class="sapUiTinyMarginTop" items="{view>/suggestions}">
+						<HBox id="suggestions" wrap="Wrap" class="sapUiTinyMarginTop" items="{view>/questions}">
+							<Button text="{view>text}" icon="sap-icon://ai" press=".onSuggestion" app:aiAction="true"
+								class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+						</HBox>
+						<Label id="instructionsLabel" text="{i18n>instructionsTitle}" showColon="true" class="sapUiSmallMarginTop" />
+						<HBox id="instructions" wrap="Wrap" class="sapUiTinyMarginTop" items="{view>/instructions}">
 							<Button text="{view>text}" icon="sap-icon://ai" press=".onSuggestion" app:aiAction="true"
 								class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
 						</HBox>
@@ -46,8 +55,8 @@
 							</Panel>
 							<!-- The records: stored results of rules, people and the mailbox, not AI content -->
 							<Panel headerText="{i18n>recordsTitle}" class="sapUiSmallMarginTop" visible="{= ${view>records}.length > 0 }">
-								<Text text="{view>originText}" />
-								<List items="{path: 'view>records', templateShareable: false}" class="sapUiSmallMarginTop">
+								<Text text="{view>originText}" visible="{= !!${view>originText} }" />
+								<List items="{path: 'view>records', templateShareable: false}" showSeparators="Inner" class="sapUiSmallMarginTop">
 									<ObjectListItem title="{view>title}" type="Navigation" press=".onOpenRecord">
 										<attributes>
 											<ObjectAttribute text="{view>subtitle}" />
@@ -60,10 +69,41 @@
 									</ObjectListItem>
 								</List>
 							</Panel>
+							<!-- The actions the agent prepared (S15): nothing is done until the person confirms each one -->
+							<Panel headerText="{i18n>actionsTitle}" class="sapUiSmallMarginTop" visible="{= ${view>actions}.length > 0 }">
+								<MessageStrip text="{i18n>actionsText}" type="Information" showIcon="true" visible="{= ${view>openActions} > 0 }" class="sapUiSmallMarginBottom" />
+								<List items="{path: 'view>actions', templateShareable: false}" showSeparators="Inner">
+									<CustomListItem>
+										<VBox class="sapUiSmallMarginBeginEnd sapUiSmallMarginTopBottom">
+											<Title text="{view>name}" level="H4" titleStyle="H6" wrapping="true" />
+											<Label text="{reuse>labelObject}" showColon="true" class="sapUiTinyMarginTop" />
+											<Text text="{view>object}" />
+											<Label text="{reuse>labelRecipient}" showColon="true" class="sapUiTinyMarginTop" />
+											<Text text="{view>system}" />
+											<Button text="{i18n>reviewButton}" press=".onReviewAction" visible="{= ${view>state} === 'OPEN' }" class="sapUiSmallMarginTop" />
+											<MessageStrip text="{view>resultText}" type="Success" showIcon="true" visible="{= ${view>state} === 'CONFIRMED' }" class="sapUiSmallMarginTop" />
+											<MessageStrip text="{i18n>actionDiscarded}" type="Information" showIcon="true" visible="{= ${view>state} === 'DISCARDED' }" class="sapUiSmallMarginTop" />
+											<Label text="{i18n>actionRecord}" showColon="true" visible="{= ${view>record}.length > 0 }" class="sapUiSmallMarginTop" />
+											<List items="{path: 'view>record', templateShareable: false}" showSeparators="None" visible="{= ${view>record}.length > 0 }">
+												<ObjectListItem title="{view>title}" type="Navigation" press=".onOpenRecord">
+													<attributes>
+														<ObjectAttribute text="{view>subtitle}" />
+													</attributes>
+													<firstStatus>
+														<ObjectStatus text="{view>statusText}"
+															state="{= ${view>criticality} === 1 ? 'Error' : ${view>criticality} === 2 ? 'Warning' : ${view>criticality} === 3 ? 'Success' : ${view>criticality} === 5 ? 'Information' : 'None' }"
+															icon="{= ${view>criticality} === 1 ? 'sap-icon://error' : ${view>criticality} === 2 ? 'sap-icon://alert' : ${view>criticality} === 3 ? 'sap-icon://sys-enter-2' : ${view>criticality} === 5 ? 'sap-icon://information' : '' }" />
+													</firstStatus>
+												</ObjectListItem>
+											</List>
+										</VBox>
+									</CustomListItem>
+								</List>
+							</Panel>
 						</VBox>
 					</VBox>
 					<!-- The question: asking starts the AI, so the button carries the AI icon (UI-AI-04) -->
-					<Panel id="askPanel" headerText="{i18n>inputLabel}" class="sapUiSmallMarginTop">
+					<Panel id="askPanel" headerText="{i18n>inputLabel}">
 						<VBox id="askBox">
 						<Label id="questionLabel" text="{i18n>questionLabel}" labelFor="question" showColon="true" />
 						<TextArea id="question" rows="2" width="100%" placeholder="{i18n>inputPlaceholder}" value="{view>/question}"

@@ -155,7 +155,7 @@ The gates (`npm test`, `npm run verify`, `npm run verify:ui`) run in prepared mo
 
 ## 10. Ask about Procurement Data (slice S14)
 
-The tile **Ask about Procurement Data (simulated)** opens one screen where a user asks questions about the data of the prototype. It stands for the "one assistant" of the solution architecture (section 6.4), whose host the customer still chooses (Microsoft 365 Copilot, Dr. Clara or SAP Joule; open point O8). It reads only: it sends, requests and decides nothing.
+The tile **Ask about Procurement Data (simulated)** opens one screen where a user asks questions about the data of the prototype. It stands for the "one assistant" of the solution architecture (section 6.4), whose host the customer still chooses (Microsoft 365 Copilot, Dr. Clara or SAP Joule; open point O8). From slice S15 it can also prepare actions (section 11); it decides nothing.
 
 - Each answer carries the AI notice and "Written By". Below it, **Based on These Records** lists the records with their status as stored by the services, the origin ("Determined by rule, rule version …, data of …") and a link: pressing a record opens it in its app.
 - The status of a record never comes from the model; the model only writes the answer text.
@@ -165,3 +165,25 @@ The tile **Ask about Procurement Data (simulated)** opens one screen where a use
 - The data is the data of the last readiness check; after an action in another app, the answer reflects it once that app has been opened again (the readiness check runs when its screens are read).
 
 Say to the customer: this is the later "one assistant" beside the controls, not instead of them. The warning at the requisition and the readiness view stay where the work happens. Put O8 to the customer: where should questions go?
+
+## 11. The agent prepares actions (slice S15)
+
+In the same app, a user may instruct the agent to **request an exception, send a drafted reply or route a supplier's e-mail**. The agent only prepares: it calls the same prepare operation as the button in the readiness view or the mailbox, as the signed-in person. Nothing is requested, sent or routed until the person presses Confirm in the action confirmation of that one action.
+
+Run these steps **after flow F** of the demo script: they send M5 and route M7, which steps F7 and F11 show unanswered. Before the next run of the demo, choose **Reset demo data** (step Z2).
+
+| Step | Who | Action | Expected on screen |
+|---|---|---|---|
+| G1 | Anna | Opens **Ask about Procurement Data (simulated)** and chooses the suggested instruction "Request an exception for the HSE questionnaire for work on site of Salzach Anlagentechnik GmbH." | The answer with the AI notice says that one action is prepared and nothing has been requested yet. Below it the requirement with its state "Missing" and, under **Prepared Actions**, "Request Exception" with object and recipient and the button **Review and Confirm** |
+| G2 | Anna | Chooses **Review and Confirm** | The action confirmation as in step C1: to HSE, Operating Company A; object with HSE tab, row 214; Anna as acting person; the justification with the AI notice and "Written By"; the effect; "Nothing has been sent yet."; Confirm, Edit, Cancel |
+| G3 | Anna | Chooses **Confirm** | "Request EXC-… sent. The function receives a card." Below it the request with the state "Requested" and a link to it |
+| G4 | Anna | Chooses the suggested instruction "Route M7 about the qualification status.", then **Review and Confirm**, then **Cancel** | The item says "Cancelled. Nothing was requested, sent or routed." M7 still shows "Needs routing" in the mailbox |
+| G5 | Anna | Chooses the suggested instruction "Send the drafted reply to M5 …", **Review and Confirm**, **Confirm** | "Sent (simulated) to …"; below it M5 with the state "Answered" |
+| G6 | Anna | Asks "Confirm EXC-1007." (live mode) | The agent says that a person of the function decides a request, in the decision app; nothing is prepared |
+
+What the presenter should say:
+- The agent works through the same operations as the buttons, with the same checks: a person without the role, a requirement that already has a request, or a message without a routing proposal gets the reason of the service.
+- It acts only on suppliers and messages that the user's own words name (a message by its ID, such as M7). A supplier's e-mail cannot point it at another record.
+- At most five actions are prepared for one instruction, and each one is confirmed on its own. Deciding an exception, signing off a tab, activating a rule version and the actions in SAP Ariba SLP (simulated) are not open to the agent at all.
+- **Prepared mode** (default): the three suggested instructions run with prepared answers; any other instruction gets the statement of prepared mode. **Live mode**: the model chooses the tools; in a reply it proposes, the closing sentence that the supplier can contact the buyer again is added, and the person can edit the text in the confirmation.
+- Known: a preparation that is neither confirmed nor cancelled (the user leaves the screen) stays stored and does nothing, as in the readiness view and the mailbox.

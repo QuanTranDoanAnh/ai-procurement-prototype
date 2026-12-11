@@ -859,6 +859,173 @@
       "expect": [
         "[id$='--turns']"
       ]
+    },
+    {
+      "name": "assistant-instruction",
+      "url": "/launchpad.html#ProcurementData-ask",
+      "waitFor": "[id$='--instructions'] .sapMBtn",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='--instructions'] .sapMBtn:has-text('Salzach')"
+        },
+        {
+          "wait": "[id$='--turns'] .sapMLIB .sapMBtn"
+        },
+        {
+          "pause": 1000
+        },
+        {
+          "click": "[id$='--turns'] .sapMPanelHdr:has-text('Answer')"
+        },
+        {
+          "pause": 500
+        }
+      ],
+      "expect": [
+        "[id$='--turns'] .sapMLIB .sapMBtn",
+        "[id$='--turns'] .sapMObjLItem"
+      ]
+    },
+    {
+      "name": "assistant-confirmation",
+      "url": "/launchpad.html#ProcurementData-ask",
+      "waitFor": "[id$='--instructions'] .sapMBtn",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='--instructions'] .sapMBtn:has-text('Salzach')"
+        },
+        {
+          "wait": "[id$='--turns'] .sapMLIB .sapMBtn"
+        },
+        {
+          "pause": 1000
+        },
+        {
+          "click": "[id$='--turns'] .sapMLIB .sapMBtn"
+        },
+        {
+          "wait": "[id$='-confirm--actionSystem']"
+        },
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        "[id$='-confirm--actionConfirmation']",
+        "[id$='-confirm--aiNotice']"
+      ]
+    },
+    {
+      "name": "assistant-discarded",
+      "url": "/launchpad.html#ProcurementData-ask",
+      "waitFor": "[id$='--instructions'] .sapMBtn",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='--instructions'] .sapMBtn:has-text('M7')"
+        },
+        {
+          "wait": "[id$='--turns'] .sapMLIB .sapMBtn"
+        },
+        {
+          "pause": 1000
+        },
+        {
+          "click": "[id$='--turns'] .sapMLIB .sapMBtn"
+        },
+        {
+          "wait": "[id$='-confirm--actionSystem']"
+        },
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='-confirm--actionCancel']"
+        },
+        {
+          "wait": "[id$='--turns'] .sapMLIB .sapMMsgStrip"
+        },
+        {
+          "pause": 1000
+        },
+        {
+          "click": "[id$='--title']"
+        },
+        {
+          "pause": 500
+        }
+      ],
+      "expect": [
+        "[id$='--turns'] .sapMLIB .sapMMsgStrip"
+      ]
+    },
+    {
+      "name": "assistant-instruction-de",
+      "url": "/launchpad.html?sap-language=de#ProcurementData-ask",
+      "waitFor": "[id$='--instructions'] .sapMBtn",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='--instructions'] .sapMBtn:has-text('M5')"
+        },
+        {
+          "wait": "[id$='--turns'] .sapMLIB .sapMBtn"
+        },
+        {
+          "pause": 1000
+        },
+        {
+          "click": "[id$='--askPanel'] .sapMPanelHdr"
+        },
+        {
+          "pause": 500
+        }
+      ],
+      "expect": [
+        "[id$='--turns'] .sapMLIB .sapMBtn"
+      ]
+    },
+    {
+      "name": "assistant-confirmation-de",
+      "url": "/launchpad.html?sap-language=de#ProcurementData-ask",
+      "waitFor": "[id$='--instructions'] .sapMBtn",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='--instructions'] .sapMBtn:has-text('M5')"
+        },
+        {
+          "wait": "[id$='--turns'] .sapMLIB .sapMBtn"
+        },
+        {
+          "pause": 1000
+        },
+        {
+          "click": "[id$='--turns'] .sapMLIB .sapMBtn"
+        },
+        {
+          "wait": "[id$='-confirm--actionSystem']"
+        },
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        "[id$='-confirm--actionConfirmation']",
+        "[id$='-confirm--aiNotice']"
+      ]
     }
   ]
 }
