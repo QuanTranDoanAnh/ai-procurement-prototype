@@ -77,6 +77,7 @@ A decision that changes the data model, the screen structure, the demo script or
 | D-067 | The AI workspace is the "one assistant" of the solution architecture, section 6.4, shown as a separate app beside the embedded controls: S14 answers questions with the records and statuses returned by the services (skills qualification, supplier inquiry, my open items); S15 lets an agent call only the prepare operations, each confirmed by a person | S14 | approved | 2026-12-10 |
 | D-068 | Title of the app of S14: "Ask about Procurement Data (simulated)", a function and no persona (UI-CNV-08), instead of "Procurement Assistant (simulated)" in the slice text; no avatar and no name in the conversation | S14 | approved | 2026-12-10 |
 | D-069 | The agent of S15 prepares through the existing prepare operations of the readiness and inquiry services, called in-process as the signed-in user; the app confirms and cancels through the existing confirm operations of those services, in the action confirmation of `ws.reuse`. The agent acts only on suppliers and messages named in the user's own words, at most five actions per instruction. Seed: a prepared justification for Salzach Anlagentechnik GmbH, HSE questionnaire (suggested instruction) | S15 | approved | 2026-12-11 |
+| D-070 | MCP adapter of S16: endpoint `/mcp` with the streamable HTTP transport of the MCP TypeScript SDK (`@modelcontextprotocol/sdk`, exact version pinned, new runtime dependency), mounted on the Express server of CAP; seven tools over the existing tools of S14 and S15; API key per demo user; an action prepared through MCP is confirmed in the panel "Prepared Actions" of "Ask about Procurement Data (simulated)"; at most five actions per call | S16 | approved | 2026-12-27 |
 
 Approvals of 29 November 2026: the project owner confirmed version 2 of the brief and the demo script, including the positions C1 to C7, and the decisions D-001, D-003 and D-007 to D-011. The confirmation was given in the working session in which these documents were prepared, and was entered here on the owner's instruction.
 
@@ -265,3 +266,16 @@ Decision:
 - Seed data: a prepared justification for Salzach Anlagentechnik GmbH, On-site installation services, HSE questionnaire for work on site, in English and German, for the suggested instruction. No step of the demo script uses Salzach. The suggested instructions for the mailbox use M5 and M7; the runbook places them after flow F, with "Reset demo data" before the next run (S15-07, option a).
 
 Status change of 11 December 2026 (D-069): approved by the project owner in the working session. Entered by Claude Code on the owner's instruction.
+
+## D-070
+
+Context: the project owner develops a Copilot Studio agent that is to use the same core service as the SAP Fiori apps through an MCP server (Q-015; proposal `docs/control/proposals/MCP-ADAPTER.md`). The solution architecture places an MCP adapter in front of the core service that never calls a back end (sections 10.4 and 10.6).
+
+Decision:
+- Library: the MCP TypeScript SDK, pinned to an exact version, with the streamable HTTP transport that Copilot Studio requires, mounted on the Express server of CAP. Considered: a hand-written JSON-RPC handler on `express` (no new dependency, more protocol code to get right). The exact API of the SDK and of the mounting in CAP is looked up before code; not verified at the time of this entry.
+- Tools: `findGaps`, `supplierReadiness`, `inquiries`, `openItems` (S14, read only) and `requestException`, `sendReply`, `routeMessage` (S15, prepare only), with the names and schemas of `TOOLS` and `PREPARE_TOOLS`; no other operation is reachable.
+- Identity: one API key per demo user in `.env`; the adapter runs the tools as that mocked user. The target (OAuth with a token exchange, F13) is not built.
+- Confirmation: an action prepared through MCP is stored as today (`PreparedActions`, `PreparedMailActions`) and is listed and confirmed by the same user in the panel "Prepared Actions" of "Ask about Procurement Data (simulated)", in the existing action confirmation.
+- Injection: the adapter cannot see the user's own words, so the limit "named in the user's words" of D-069 does not apply; it prepares only for the supplier or message the call names, at most five actions per call, and nothing happens without a person's Confirm.
+
+Status change of 27 December 2026 (D-070): approved by the project owner, answer of 27 December 2026 (project owner, in the working session): Q-015, the recommended option on all five points. Entered by Claude Code on the owner's instruction.

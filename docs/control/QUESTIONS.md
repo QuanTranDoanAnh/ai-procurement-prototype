@@ -22,6 +22,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-012 | Real model answers through a simulated SAP Business AI API (proposal `docs/control/proposals/AI-MOCK-API.md`): approve DEV-001 and D-065, change the brief, and start slice S13? | S13 | Owner's request of 10 December 2026 | answered | 2026-12-10 |
 | Q-013 | How should the routing summary of the agent's note carry its AI notice (DEF-013)? | S13 | Visual review of S13, rounds 1 to 3 | answered | 2026-12-10 |
 | Q-014 | AI workspace (proposal `docs/control/proposals/AI-WORKSPACE.md`): approve DEV-002 and D-067, change the brief, and plan slices S14 (questions) and S15 (agent)? | S14 | Owner's request of 10 December 2026 | answered | 2026-12-10 |
+| Q-015 | MCP adapter (proposal `docs/control/proposals/MCP-ADAPTER.md`): so that a Copilot Studio agent uses the same core service as the SAP Fiori apps; change the brief and plan slice S16? Which reachability, place of confirmation and library? | S16 | Owner's request of 27 December 2026 | answered | 2026-12-27 |
 
 ## Q-001
 
@@ -249,3 +250,23 @@ Recommendation: 1, with S15 only after S14 has been shown to the customer. The r
 Blocked until the answer: all code of the proposal.
 
 Answer of 10 December 2026 (project owner, in the working session): option 1. DEV-002 and D-067 approved. S14 first; S15 after S14 has been accepted and shown to the customer. Before code: the owner changes the brief and saves `docs/slices/S14.md` and the S14 entry of `status.json` (protected).
+
+## Q-015
+
+Context: the owner is developing a Copilot Studio agent outside this repository that is to connect through an MCP server to the same service as the SAP Fiori apps, with SAP S/4HANA integrated behind it. The solution architecture plans this as the "MCP adapter" (figure 1, sections 10.4 and 10.6): the adapter calls the core service through the gateway and never a back end; SAP S/4HANA is reached outbound from the core service. The SAP Fiori apps call the core service over OData, not MCP; what they share with the agent is the core service. The prototype has no MCP feature today; the SAP MCP servers of `.mcp.json` are development tools. Proposal: `docs/control/proposals/MCP-ADAPTER.md`.
+
+Points to decide:
+1. Scope.
+   a. Build S16 as in the proposal: `/mcp` (streamable HTTP) in the CAP server with the four read tools of S14 and the three prepare tools of S15; confirmation stays in SAP Fiori; SAP S/4HANA stays simulated behind the core service.
+   b. Read tools only; the prepare tools follow once the place of confirmation has been shown to the customer.
+   c. Do not build it; take O13 (integration pattern Copilot to SAP) and F13 (identity) to the customer first.
+2. Reachability from Copilot Studio (cloud): a tunnel from the demo computer during the demo; a deployment to SAP BTP (its own slice); or no Copilot Studio in the prototype, proven with a local MCP client.
+3. Place where a person confirms an action prepared through MCP: the panel "Prepared Actions" of "Ask about Procurement Data (simulated)"; a section in "My Open Items"; or the existing place of each action.
+4. Library: the MCP TypeScript SDK, pinned (new runtime dependency, D-070), or a hand-written JSON-RPC handler on `express`.
+5. Prompt injection: the adapter cannot see the user's own words (S15-05 relies on them). Accept the per-call limit of five actions plus confirmation by a person, or require Copilot Studio to pass the user's instruction to the adapter.
+
+Recommendation: 1a, 2 tunnel for the demo (the BTP deployment as a later slice if the customer wants it), 3 the panel "Prepared Actions" (it exists and already shows the action confirmation for prepared actions), 4 the SDK, 5 per-call limit plus confirmation. This shows the box "MCP adapter" of the architecture working against the real rule code without breaking "rules decide, people stay accountable" or "systems of record stay untouched". Point 2 tunnel needs DEV-003 (an inbound endpoint reachable from another host).
+
+Blocked until the answer: all code of the proposal; DEV-003 and D-070 are written after the answer.
+
+Answer of 27 December 2026 (project owner, in the working session): the recommended option on all five points: 1a, S16 as in the proposal; 2 a tunnel from the demo computer for the demo; 3 the panel "Prepared Actions" of "Ask about Procurement Data (simulated)"; 4 the MCP TypeScript SDK, pinned; 5 the per-call limit of five actions plus confirmation by a person. DEV-003 and D-070 approved with this answer. Before code: the owner changes the brief and saves `docs/slices/S16.md` and the S16 entry of `status.json` (protected). Entered by Claude Code on the owner's instruction.
