@@ -7,6 +7,7 @@
 // questionnaires, the requests, the requisitions and the messages are then as at start.
 import cds from "@sap/cds";
 import { loadCheckHistory, loadSeed } from "../../db/seed/index.js";
+import { seedAgentAction } from "../mcp/adapter.js";
 import { determineAll } from "../readiness/store.js";
 
 /** Rows of each table as deployed from db/data, keyed by table name */
@@ -35,6 +36,8 @@ export async function seed(start = new Date()) {
   // records what the check gave.
   await determineAll(start);
   await loadCheckHistory();
+  // S16 (D-072): one exception request prepared through the MCP adapter, waiting for Ben
+  await seedAgentAction(start);
 }
 
 /** Restores the seed state of all data. Returns the time of the reset. */

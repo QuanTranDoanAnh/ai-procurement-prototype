@@ -427,4 +427,11 @@ export const preparedJustifications = [
     "Salzach Anlagentechnik GmbH built the original line and extends it during the planned shutdown. Its staff works under our permit-to-work system and is briefed by our HSE team before each assignment.",
     "Die Salzach Anlagentechnik GmbH hat die ursprüngliche Linie gebaut und erweitert sie während des geplanten Stillstands. Ihre Mitarbeiter arbeiten nach unserem Erlaubnisscheinverfahren und werden vor jedem Einsatz von unserem HSE-Team unterwiesen.",
   ],
+  // S16 (D-071, D-072): the action prepared through the MCP adapter at the start of the service
+  // requests this exception; no step of the demo script uses Emmental Feinmechanik AG
+  [
+    "100504", "ELEC", "HRQ",
+    "Emmental Feinmechanik AG has answered most of the human rights questionnaire and has announced the remaining answers for the end of the month. Until then we order only catalogue components for our test benches, in small quantities.",
+    "Die Emmental Feinmechanik AG hat den Menschenrechtsfragebogen größtenteils beantwortet und die übrigen Antworten zum Monatsende angekündigt. Bis dahin bestellen wir nur Katalogkomponenten für unsere Prüfstände, in kleinen Mengen.",
+  ],
 ];

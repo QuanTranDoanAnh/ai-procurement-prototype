@@ -23,6 +23,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-013 | How should the routing summary of the agent's note carry its AI notice (DEF-013)? | S13 | Visual review of S13, rounds 1 to 3 | answered | 2026-12-10 |
 | Q-014 | AI workspace (proposal `docs/control/proposals/AI-WORKSPACE.md`): approve DEV-002 and D-067, change the brief, and plan slices S14 (questions) and S15 (agent)? | S14 | Owner's request of 10 December 2026 | answered | 2026-12-10 |
 | Q-015 | MCP adapter (proposal `docs/control/proposals/MCP-ADAPTER.md`): so that a Copilot Studio agent uses the same core service as the SAP Fiori apps; change the brief and plan slice S16? Which reachability, place of confirmation and library? | S16 | Owner's request of 27 December 2026 | answered | 2026-12-27 |
+| Q-016 | DEF-015: the page header of the S16 panel screens ends 12 px short of the right edge where the page scrolls at first rendering. Fix in the app, accept as a layout of the framework in the headless check, or check in a real browser first? | S16 | Visual review of S16, round 1 (V4); `/slice-handover` | answered | 2026-12-27 |
 
 ## Q-001
 
@@ -270,3 +271,19 @@ Recommendation: 1a, 2 tunnel for the demo (the BTP deployment as a later slice i
 Blocked until the answer: all code of the proposal; DEV-003 and D-070 are written after the answer.
 
 Answer of 27 December 2026 (project owner, in the working session): the recommended option on all five points: 1a, S16 as in the proposal; 2 a tunnel from the demo computer for the demo; 3 the panel "Prepared Actions" of "Ask about Procurement Data (simulated)"; 4 the MCP TypeScript SDK, pinned; 5 the per-call limit of five actions plus confirmation by a person. DEV-003 and D-070 approved with this answer. Before code: the owner changes the brief and saves `docs/slices/S16.md` and the S16 entry of `status.json` (protected). Entered by Claude Code on the owner's instruction.
+
+## Q-016
+
+Context: DEF-015. The ui-reviewer answered V4 "no" on assistant-agent-channel (tablet) and assistant-agent-channel-de (desktop, tablet): a grey strip of 12 px to the right of the white page header. The other two points of round 1 are fixed: the empty state no longer shows under the panel (V10), and the focus ring on the shell title is gone after a click into the page (V10), as on the S14 and S15 screens. The cause of the strip is known (the DynamicPage keeps a scrollbar offset of 12 px computed at first rendering; the headless browser has no scrollbar width); three attempts with steps of the screen did not change it, and the project rule stops further attempts without an answer.
+
+Options:
+1. Change the app so that the panel is not part of the first rendering: load the actions prepared through MCP after the page has rendered, for example on the event `afterRendering` of the view or with a short delay, so that the DynamicPage computes the offset again as on the S14 screens. Small change in `Main.controller.js`; it fixes the cause in the app, not in the check.
+2. Accept it as a layout of SAPUI5 in the headless check: in a desktop browser with classic scrollbars the 12 px are taken by the scrollbar. Record DEF-015 as deferred, the reviewer's V4 as answered with this reason in the handover.
+3. Check in a real browser first (the owner, or Claude Code with the owner's Chrome) and decide between 1 and 2 by what a person sees.
+
+Recommendation: 3, then 1 if the strip shows in a real browser, else 2. Option 1 without option 3 could change a correct layout to fix a screenshot.
+
+Blocked until the answer: the second round of the visual review, the handover report, the commit and `status.mjs ready S16`.
+
+Answer of 27 December 2026 (project owner, in the working session): the recommendation: option 3, a check in a real browser first; then option 1 if the strip shows there, else option 2. Entered by Claude Code on the owner's instruction.
+

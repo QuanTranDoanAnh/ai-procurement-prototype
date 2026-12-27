@@ -9,7 +9,10 @@
 // (srv/assistant/actions.js). The answer returns each prepared action; the person confirms or
 // cancels each one in the app, in the existing action confirmation. Nothing here confirms anything.
 import cds from "@sap/cds";
-import { text } from "./texts.js";
+import { text, time } from "./texts.js";
+import { openAgentActions } from "./mcp/adapter.js";
+import { describeExceptionPreparation } from "./readiness-service.js";
+import { describeMailPreparation } from "./inquiry-service.js";
 import { TOOLS, originLine, recordOf, runTool as runReadTool } from "./assistant/tools.js";
 import { MAX_ACTIONS, PREPARE_TOOLS } from "./assistant/actions.js";
 import * as ai from "./sim/sap-ai.js";
@@ -160,6 +163,17 @@ export default class AssistantService extends cds.ApplicationService {
     this.on("suggestions", (req) =>
       Object.entries(SUGGESTIONS).map(([id, s]) => ({ id, text: text(`ASSIST_SUGGEST_${id}`, req.locale), type: s.instruction ? "INSTRUCTION" : "QUESTION" })),
     );
+
+    // The open actions prepared through the MCP adapter (S16, D-071), in the viewer's language; reads only
+    this.on("agentActions", async (req) => {
+      const actions = [];
+      for (const { row, prep } of await openAgentActions(req.user.id)) {
+        const shown = row.service === "readiness" ? await describeExceptionPreparation(prep, req.user, req.locale) : await describeMailPreparation(prep, req.user, req.locale);
+        if (!shown) continue;
+        actions.push({ ...shown, kind: row.kind, service: row.service, recordKey: row.recordKey, contentLabel: shown.contentLabel ?? null, channelText: text("ASSIST_AGENT_CHANNEL", req.locale, [time(row.preparedAt, req.locale)]) });
+      }
+      return actions;
+    });
 
     // The record of a confirmed action with its stored status (S15); reads only
     this.on("record", (req) => recordOf(req.data.kind, String(req.data.key ?? ""), req.locale));

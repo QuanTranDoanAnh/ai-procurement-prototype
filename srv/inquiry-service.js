@@ -230,6 +230,56 @@ async function historyDetail(row, locale) {
   }
 }
 
+/** What the action confirmation shows of a prepared send, in the language of the request */
+async function describeSend(id, msg, draft, user, locale) {
+  const kind = await nameOf("DraftKinds", draft.kind_code, locale);
+  const language = await nameOf("MessageLanguages", draft.language_code, locale);
+  return {
+    id,
+    name: text("MAIL_SEND_NAME", locale, [kind]),
+    system: text("MAIL_SEND_SYSTEM", locale, [msg.senderAddress]),
+    object: text("MAIL_OBJECT", locale, [msg.messageId, msg.subject]),
+    actor: personOf(user),
+    content: draft.currentText,
+    contentLabel: text("MAIL_CONTENT_TEXT", locale),
+    aiGenerated: true,
+    sourceText: sourceLine(await draftSource(draft), locale),
+    effect: text(draft.kind_code === "REPLY" ? "MAIL_SEND_EFFECT_REPLY" : "MAIL_SEND_EFFECT_HOLDING", locale, [language]),
+  };
+}
+
+/** What the action confirmation shows of a prepared routing, in the language of the request */
+async function describeRoute(id, msg, routing, user, locale) {
+  const summary = await summaryOf(msg.messageId, routing, locale);
+  return {
+    id,
+    name: text("MAIL_ROUTE_NAME", locale),
+    system: text("MAIL_ROUTE_SYSTEM", locale, [await recipientText(routing.recipient, locale)]),
+    object: text("MAIL_OBJECT", locale, [msg.messageId, msg.subject]),
+    actor: personOf(user),
+    content: summary.text,
+    contentLabel: text("MAIL_CONTENT_SUMMARY", locale),
+    aiGenerated: true,
+    sourceText: sourceLine(summary, locale),
+    effect: text("MAIL_ROUTE_EFFECT", locale),
+  };
+}
+
+/**
+ * Slice S16 (D-071): a stored preparation of PreparedMailActions described again for the action
+ * confirmation, in the language of the request; null if its message, draft or routing is gone
+ */
+export async function describeMailPreparation(prep, user, locale) {
+  const msg = await SELECT.one.from(`${DB}.InquiryMessages`).where({ messageId: prep.message_messageId });
+  if (!msg) return null;
+  if (prep.kind === "Route") {
+    const routing = await SELECT.one.from(`${DB}.RoutingProposals`).where({ message_messageId: msg.messageId });
+    return routing && !routing.routedAt ? describeRoute(prep.ID, msg, routing, user, locale) : null;
+  }
+  const draft = await SELECT.one.from(`${DB}.Drafts`).where({ message_messageId: msg.messageId, kind_code: prep.draftKind_code, language_code: prep.language_code });
+  return draft ? describeSend(prep.ID, msg, draft, user, locale) : null;
+}
+
 export default class InquiryService extends cds.ApplicationService {
   init() {
     const { InquiryMessages, Attachments, ClassificationPhrases, HistoryEntries } = this.entities;
@@ -284,40 +334,13 @@ export default class InquiryService extends cds.ApplicationService {
     }));
 
     this.on("prepareSend", InquiryMessages, guard(async (req) => {
-      const locale = req.locale;
       const { msg, draft, id } = await mailbox.prepareSend(messageIdOf(req), req.user);
-      const kind = await nameOf("DraftKinds", draft.kind_code, locale);
-      const language = await nameOf("MessageLanguages", draft.language_code, locale);
-      return {
-        id,
-        name: text("MAIL_SEND_NAME", locale, [kind]),
-        system: text("MAIL_SEND_SYSTEM", locale, [msg.senderAddress]),
-        object: text("MAIL_OBJECT", locale, [msg.messageId, msg.subject]),
-        actor: personOf(req.user),
-        content: draft.currentText,
-        contentLabel: text("MAIL_CONTENT_TEXT", locale),
-        aiGenerated: true,
-        sourceText: sourceLine(await draftSource(draft), locale),
-        effect: text(draft.kind_code === "REPLY" ? "MAIL_SEND_EFFECT_REPLY" : "MAIL_SEND_EFFECT_HOLDING", locale, [language]),
-      };
+      return describeSend(id, msg, draft, req.user, req.locale);
     }));
 
     this.on("prepareRoute", InquiryMessages, guard(async (req) => {
-      const locale = req.locale;
       const { msg, routing, id } = await mailbox.prepareRoute(messageIdOf(req), req.user);
-      const summary = await summaryOf(msg.messageId, routing, locale);
-      return {
-        id,
-        name: text("MAIL_ROUTE_NAME", locale),
-        system: text("MAIL_ROUTE_SYSTEM", locale, [await recipientText(routing.recipient, locale)]),
-        object: text("MAIL_OBJECT", locale, [msg.messageId, msg.subject]),
-        actor: personOf(req.user),
-        content: summary.text,
-        contentLabel: text("MAIL_CONTENT_SUMMARY", locale),
-        aiGenerated: true,
-        sourceText: sourceLine(summary, locale),
-        effect: text("MAIL_ROUTE_EFFECT", locale),
-      };
+      return describeRoute(id, msg, routing, req.user, req.locale);
     }));
 
     this.on("approveAndSend", guard(async (req) => {

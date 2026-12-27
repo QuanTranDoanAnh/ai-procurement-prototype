@@ -47,6 +47,8 @@ service AssistantService @(path: '/odata/v4/assistant') {
     effect       : String(300);
     /** The object it acts on: the requirement or the message */
     recordKey    : String(200);
+    /** S16: who prepared it through which channel and when, for an action prepared through MCP */
+    channelText  : String(300);
   }
 
   /** The answer to one question */
@@ -90,4 +92,11 @@ service AssistantService @(path: '/odata/v4/assistant') {
    * message ID. Reads only.
    */
   function record(kind : String(20), key : String(200))                              returns Record;
+
+  /**
+   * The open actions the signed-in user prepared through the MCP adapter (S16, D-071), described in
+   * the language of the request, each to be confirmed or cancelled in the action confirmation.
+   * Reads only.
+   */
+  function agentActions()                                                             returns many PreparedAction;
 }

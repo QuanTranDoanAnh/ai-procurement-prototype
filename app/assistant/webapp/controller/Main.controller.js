@@ -3,14 +3,57 @@
 // through the navigation service of the launchpad. Nothing of the conversation is stored.
 // From S15 (D-069) an instruction may return actions the agent prepared; each opens the existing
 // action confirmation (AssistantActionConfirmation), and only the person's Confirm executes it.
+// From S16 (D-071) the panel above the conversation lists the actions an agent outside the app
+// prepared for this person through the MCP adapter, with the same action confirmation.
 sap.ui.define(["sap/ui/core/mvc/Controller", "sap/ui/model/json/JSONModel", "./AssistantActionConfirmation"], function (Controller, JSONModel, AssistantActionConfirmation) {
   "use strict";
 
   return Controller.extend("ws.assistant.controller.Main", {
     onInit: function () {
-      this.state = new JSONModel({ questions: [], instructions: [], turns: [], busy: false, question: "" });
+      this.state = new JSONModel({ questions: [], instructions: [], turns: [], agentActions: [], busy: false, question: "" });
       this.getView().setModel(this.state, "view");
       this.loadSuggestions();
+      this.loadAgentActions();
+    },
+
+    /** The open actions prepared through the MCP adapter for the signed-in user (S16) */
+    loadAgentActions: async function () {
+      const binding = this.getOwnerComponent().getModel().bindContext("/agentActions()");
+      const result = await binding.requestObject();
+      const actions = (result?.value ?? []).map((a) => Object.assign({}, a, { state: "OPEN", resultText: "", record: [] }));
+      this.state.setProperty("/agentActions", actions);
+    },
+
+    onRefreshAgentActions: function () {
+      this.loadAgentActions();
+    },
+
+    /** Opens the action confirmation of an action prepared through the MCP adapter (S16) */
+    onReviewAgentAction: function (event) {
+      const button = event.getSource();
+      const context = button.getBindingContext("view");
+      const action = context.getObject();
+      const path = context.getPath();
+      const component = this.getOwnerComponent();
+      const finish = (state, resultText) => {
+        this.state.setProperty(path + "/state", state);
+        this.state.setProperty(path + "/resultText", resultText);
+      };
+      return AssistantActionConfirmation.open({
+        owner: button,
+        model: component.getModel(action.service),
+        action,
+        done: async (result) => {
+          const i18n = this.getView().getModel("i18n").getResourceBundle();
+          finish("CONFIRMED", action.kind === "EXCEPTION" ? i18n.getText("requestSent", [result]) : result);
+          // The record as its service stores it now: the request an exception creates, or the message
+          const kind = action.kind === "EXCEPTION" ? "REQUEST" : "MESSAGE";
+          const key = action.kind === "EXCEPTION" ? result : action.recordKey;
+          const record = await component.getModel().bindContext("/record(kind='" + kind + "',key='" + encodeURIComponent(key) + "')").requestObject().catch(() => null);
+          if (record?.title) this.state.setProperty(path + "/record", [record]);
+        },
+        cancelled: () => finish("DISCARDED", "")
+      });
     },
 
     loadSuggestions: async function () {
