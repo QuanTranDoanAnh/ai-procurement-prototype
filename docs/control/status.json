@@ -135,9 +135,10 @@
     {
       "id": "S16",
       "title": "MCP adapter for an agent outside the prototype",
-      "state": "in_progress",
+      "state": "ready_for_review",
       "started": "2026-12-27T14:10:43.571Z",
-      "branch": "feature/20261227_02_s16-mcp-adapter"
+      "branch": "feature/20261227_02_s16-mcp-adapter",
+      "readyAt": "2026-12-27T15:31:47.048Z"
     }
   ],
   "rebaselines": [
