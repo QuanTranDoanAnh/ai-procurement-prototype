@@ -58,6 +58,7 @@ Each item traces to a principle of the intent description (P1 to P9).
 | German and English | Other languages; phone layout |
 | Mock users with roles; seeded, resettable data | Real sign-on; the identity set-up across Microsoft Entra ID and SAP; persistence across restarts |
 | From slice S14: "Procurement Assistant (simulated)", the one assistant of the solution architecture (section 6.4) as a separate app: questions about the data with the records and statuses returned by the services (S14); later an agent that only prepares actions, each confirmed by a person (S15). DEV-002, D-067 | An assistant pane or chat inside the other apps; Microsoft 365 Copilot, Dr. Clara or SAP Joule as real channels |
+| From slice S16: an MCP adapter (`/mcp`) in front of the core service, which an agent outside the prototype (a Copilot Studio agent) may call with the read tools of S14 and the prepare tools of S15; each prepared action is confirmed by a person in SAP Fiori. DEV-003, D-070 | The Copilot Studio agent itself; OAuth and token exchange; a deployment to SAP BTP; confirming, deciding, sending or routing through MCP |
 | | The one assistant of the customer as a real channel; supplier performance |
 
 ## 5. What is simulated
@@ -105,6 +106,7 @@ The journeys are those of `docs/standards/procurement-ai-user-journeys.md`.
 | Shell and theme | Launchpad sandbox, theme `sap_horizon`, compact density on desktop |
 | Rules | The readiness check is code that reads the rule data. It is deterministic and has tests. The same function serves the readiness view and the requisition |
 | AI | Prepared texts by default (`SAP_AI_MODE=prepared`). From slice S13, in `live` mode, the drafted reply and the agent's note of the mailbox, the explanation of a requirement and the drafted justification of an exception request come from a model through a simulated SAP Business AI API that forwards to the OpenAI API (DEV-001, D-065); the prepared text is the fallback. Classifications and proposed rule conditions stay prepared texts |
+| Agent channel | From slice S16, an MCP endpoint `/mcp` (streamable HTTP, MCP TypeScript SDK, D-070) in the CAP server; one API key per demo user. Inbound only; reachable from outside only through a tunnel opened for the demo (DEV-003). SAP S/4HANA and SAP Ariba SLP stay simulated behind the core service |
 | Status | The fixed words of the UI design standards, section 6, with their semantic states. A gap is never shown as an error |
 | Run | `npm start` on `http://localhost:4004` |
 | Standards | `docs/standards/procurement-ai-ui-standards.md` and `tools/ws-ui-lint/prototype/UI-FIDELITY-RULES.md` |
