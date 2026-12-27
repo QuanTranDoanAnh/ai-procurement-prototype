@@ -1,6 +1,6 @@
 # Proposal: an MCP adapter, so that a Copilot Studio agent uses the same core service as the SAP Fiori apps
 
-Status: proposed on 27 December 2026; waiting for the project owner (Q-015). Nothing of it is built.
+Status: approved by the project owner on 27 December 2026 (Q-015, the recommended option on all five points; DEV-003 and D-070 approved). Nothing of it is built.
 
 ## 1. What the owner asked for
 
@@ -111,4 +111,4 @@ The official MCP TypeScript SDK (`@modelcontextprotocol/sdk`), pinned to an exac
 
 ## 7. Decisions asked of the project owner
 
-See Q-015 in `docs/control/QUESTIONS.md`. DEV-003 and D-070 are written once the owner has chosen the options.
+See Q-015 in `docs/control/QUESTIONS.md`, DEV-003 in `docs/control/DEVIATIONS.md` and D-070 in `docs/control/DECISIONS.md`.
