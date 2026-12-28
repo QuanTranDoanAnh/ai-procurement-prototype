@@ -25,6 +25,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-015 | MCP adapter (proposal `docs/control/proposals/MCP-ADAPTER.md`): so that a Copilot Studio agent uses the same core service as the SAP Fiori apps; change the brief and plan slice S16? Which reachability, place of confirmation and library? | S16 | Owner's request of 27 December 2026 | answered | 2026-12-27 |
 | Q-016 | DEF-015: the page header of the S16 panel screens ends 12 px short of the right edge where the page scrolls at first rendering. Fix in the app, accept as a layout of the framework in the headless check, or check in a real browser first? | S16 | Visual review of S16, round 1 (V4); `/slice-handover` | answered | 2026-12-27 |
 | Q-017 | More read tools for the MCP adapter (proposal `docs/control/proposals/MCP-READ-TOOLS.md`): add `preparedActions`, `getRecord`, `requisitionCheck`, `ruleOpenItems` and `whoAmI` as slice S17? What does `ruleOpenItems` return, and does `preparedActions` list only actions prepared through MCP? | S17 | Proposal of S17; brief, `docs/slices/S17.md` and the S17 entry of `status.json` (owner) | answered | 2026-12-28 |
+| Q-018 | Six MCP tools proposed by the owner for the Copilot Studio agent (`get_supplier_readiness`, `get_requirement_trace`, `list_suppliers_with_gap`, `get_my_exception_requests`, `prepare_exception_request`, `submit_exception_request`): which to add in a slice S18, under which names, and may an exception request be submitted through MCP after the buyer confirms in a card in Copilot? | S18 | Proposal and draft of S18 | open | 2026-12-28 |
 
 ## Q-001
 
@@ -311,3 +312,33 @@ Answer of 28 December 2026 (project owner, in the working session) on point 1: "
 Answer of 28 December 2026 (project owner, in the working session) on points 2 and 3: "go with your picks", which is 2a and 3a. Status set to answered. D-073 records the five tools. Entered by Claude Code on the owner's instruction.
 
 Blocked until the answer (now answered): the tool descriptions of `ruleOpenItems` and `preparedActions` in the draft of S17. Still open, with the owner: the change of the brief, `docs/slices/S17.md` and the S17 entry of `status.json`; all code of S17. S17 cannot start before S16 is accepted and merged.
+
+## Q-018
+
+Context: on 28 December 2026 the owner listed six MCP tools for the Copilot Studio agent and asked whether they can be shown with the current services and demo data. Claude Code checked them against the code and against the seed data (in memory, not on the running app). The tools of S16 and S17 are named in camelCase; S17 (five more read tools, D-073) is ready for review and not yet merged.
+
+| Proposed tool | Kind | What exists | What is missing | Demo data |
+|---|---|---|---|---|
+| `get_supplier_readiness` | read | `supplierReadiness` (S14, S16): status per product group and the requirements not covered | The counts per product group ("3 of 5 covered") | Nordwind Metall GmbH (100482), on-site installation services: Gap, 5 requirements apply, 2 not covered (HSE and OT questionnaires); steel components: Ready |
+| `get_requirement_trace` | read | Partly in `supplierReadiness`: tab and row of the rule and the function | A tool that returns requirement, rule row, rule version, function and the representative of the function in the approver directory | Nordwind, HSE questionnaire: HSE tab row 214, rule version 2026-12 (active), function HSE, representative Katrin Vogel; OT questionnaire: OT tab row 57, function OT, Jonas Weber |
+| `list_suppliers_with_gap` | read | `findGaps` (S14, S16), filters product group, operating company, country | nothing | As in the suggested question GAPS of S14 |
+| `get_my_exception_requests` | read | Partly in `openItems`: only the requests that still wait | A tool that lists all requests of the user of the key with their state | Anna: 5 requests (3 Exception confirmed, 1 Requested, 1 Due for review); Ben: 4 (1 confirmed, 1 rejected, 2 requested) |
+| `prepare_exception_request` | prepare | `requestException` (S15, S16): stores a preparation, requests nothing | The ID of the preparation in the result, as the "draft id" | Any supplier with a requirement not covered, for example Salzach Anlagentechnik GmbH, HSE questionnaire |
+| `submit_exception_request` | write | The service operation `confirmAction(action, justification)`; only the person who prepared the action may confirm it | An MCP tool that calls it. Out of scope of S16 and S17; against the answer to Q-015 (point 3) and D-070 (confirmation in SAP Fiori) | as above |
+
+Points to decide:
+1. The read tools and the draft ID.
+   a. Slice S18: the counts in `supplierReadiness`, two new read tools (requirement trace, my exception requests) and the ID of the preparation in the result of `requestException`. Each reads through the existing services as the user of the key, as in S16 and S17.
+   b. None of it; the agent works with the twelve tools of S17.
+2. Names.
+   a. Keep the names of S16 and S17 (camelCase); the new tools get names in the same style. Copilot Studio chooses tools by their descriptions, not by their names.
+   b. Rename all tools to the style of the owner's list (`get_supplier_readiness`, …). Changes the names of S16 and S17, their tests and the runbook.
+   c. Offer both names. Not recommended: the agent would see two tools for the same thing.
+3. `submit_exception_request`: confirming through MCP after the buyer confirms in a card in Copilot.
+   a. Not built. A person confirms in SAP Fiori, in the panel "Prepared Actions from the Agent Channel", as decided in Q-015 and D-070. The agent's answer links there.
+   b. Built in a slice of its own, after a deviation: the tool accepts only a preparation that the user of the same key made through MCP and that still waits; it requests the exception through `confirmAction` as that user; the result says what was requested; the panel in SAP Fiori stays. Risk: the adapter cannot see whether the buyer pressed the button in the card. It sees only that the agent called the tool with the buyer's key. "A person confirms" then rests on the agent and on a confirmation that Copilot Studio asks for before the tool runs; whether and how Copilot Studio enforces that is not verified.
+   c. As b, in S18 together with point 1.
+
+Recommendation: 1a, 2a, 3a. Point 1 adds what the agent needs to answer the owner's questions without changing a principle: the data is all stored, and the tools only read or prepare. Point 3 changes who can see that a person confirmed: in SAP Fiori the service knows the person pressed Confirm; through MCP it would only know the agent called. If the customer wants the confirmation in the card, 3b in a slice of its own makes that a recorded decision with its own tests, and the confirmation in SAP Fiori remains as the fallback.
+
+Blocked until the answer: a proposal and a draft of `docs/slices/S18.md` (protected; saved by the owner). S18 cannot start before S17 is accepted and merged.
