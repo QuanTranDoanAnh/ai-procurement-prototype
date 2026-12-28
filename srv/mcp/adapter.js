@@ -14,6 +14,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { TOOLS, originLine, runTool as runReadTool } from "../assistant/tools.js";
 import { PREPARE_TOOLS } from "../assistant/actions.js";
+import { MCP_READ_TOOLS } from "./read-tools.js";
 import { text } from "../texts.js";
 
 const DB = "ws.procurement";
@@ -25,7 +26,7 @@ export const MAX_OPEN = 5;
 /** Where the person confirms an action prepared through MCP */
 const PANEL = "ProcurementData-ask";
 
-/** The tools offered through MCP: the read tools of S14 and the prepare tools of S15 (D-070) */
+/** The tools offered through MCP: the read tools of S14, the prepare tools of S15 (D-070) and the read tools of S17 (D-073) */
 function mcpTools() {
   const confirmIn = " The person who called confirms or cancels it in SAP Fiori, in the app Ask about Procurement Data (simulated), panel Prepared Actions from the Agent Channel.";
   const read = Object.entries(TOOLS).map(([name, t]) => ({ name, description: t.description, inputSchema: t.parameters }));
@@ -39,7 +40,8 @@ function mcpTools() {
     }
     return { name, description: description + confirmIn, inputSchema };
   });
-  return [...read, ...prepare];
+  const agentRead = Object.entries(MCP_READ_TOOLS).map(([name, t]) => ({ name, description: t.description, inputSchema: t.inputSchema }));
+  return [...read, ...prepare, ...agentRead];
 }
 
 /** The demo user an API key belongs to: keys from MCP_KEY_<USER> in .env, users from package.json */
@@ -92,7 +94,8 @@ export async function openAgentActions(userId) {
 export async function callTool(name, args, { user, locale, base }) {
   const read = TOOLS[name];
   const prepare = PREPARE_TOOLS[name];
-  if (!read && !prepare) return { content: [{ type: "text", text: text("MCP_UNKNOWN_TOOL", locale, [name]) }], isError: true };
+  const agentRead = MCP_READ_TOOLS[name];
+  if (!read && !prepare && !agentRead) return { content: [{ type: "text", text: text("MCP_UNKNOWN_TOOL", locale, [name]) }], isError: true };
   const input = args && typeof args === "object" ? { ...args } : {};
   if (name === "sendReply") delete input.text;
   return cds.tx({ user, locale }, async () => {
@@ -102,11 +105,11 @@ export async function callTool(name, args, { user, locale, base }) {
     if (prepare && (await openAgentActions(user.id)).length >= MAX_OPEN) {
       return answer({ prepared: false, reason: text("MCP_LIMIT", locale, [MAX_OPEN, panel]) });
     }
-    const result = prepare ? await prepare.run(input, ctx) : await runReadTool(name, input, ctx);
+    const result = prepare ? await prepare.run(input, ctx) : agentRead ? await agentRead.run(input, ctx) : await runReadTool(name, input, ctx);
     const body = {
       data: result.data,
       records: (result.records ?? []).map((r) => ({ title: r.title, subtitle: r.subtitle, status: r.statusText, link: link(r.target) })),
-      origin: originLine([result.origin], text, locale) || null,
+      origin: result.originText ?? (originLine([result.origin], text, locale) || null),
       systems: text("MCP_SYSTEMS", locale),
     };
     if (prepare && result.action) {

@@ -23,6 +23,7 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 | DEF-013 | Message page of the mailbox, section "Agent's Note" (M4, M7): the field "Summary Written By" names who wrote the summary, but the only AI notice of the section stands about 400 px above it, at the top of the note; on the draft, the explanation and the justification the notice stands directly above "Written By" | S13 | ui-reviewer, rounds 1 to 3 | fixed | 2026-12-10 |
 | DEF-014 | Readiness app: SAP Fiori elements sometimes requests the design-time card module `sap/cards/ap/common/services/RetrieveCard.js`, which the pinned SAPUI5 build does not contain (404, PF-C12 error); seen once on `readiness-supplier-de`, tablet, in the full UI check of 11 December 2026 | S7 | Claude Code (UI check during S15) | open | 2026-12-11 |
 | DEF-015 | Panel "Prepared Actions from the Agent Channel": where the page can scroll when it first renders (German desktop, both tablet shots), the white page header ends 12 px short of the right edge and leaves a grey strip; the title of the DynamicPage keeps `right: 12px` while its scroll container has no scrollbar width in the headless browser | S16 | ui-reviewer (S16, round 1, V4) | deferred | 2026-12-27 |
+| DEF-016 | Screen `open-items-list`: a focus rectangle around the app title "Open Items" in the shell bar (desktop and tablet), and on desktop about 40 % of the viewport empty below the six rows | S10 | ui-reviewer (S17 handover) | open | 2026-12-28 |
 
 ## DEF-001
 
@@ -212,3 +213,12 @@ Not verified: whether a person sees the strip in a desktop browser with classic 
 
 Status change of 27 December 2026 (DEF-015): deferred, on the project owner's answer to Q-016 (option 3, then option 2 because the strip does not show in a real browser). Check in Chrome on Windows (the owner's browser, through Claude in Chrome), signed in as Ben, `launchpad.html?sap-language=de#ProcurementData-ask`, window 1552 × 880: the content wrapper has a visible scrollbar of 15 px (`offsetWidth` 1536, `clientWidth` 1521), the title has `right: 15px`, and the white header ends at x = 1521, where the scrollbar begins; no strip shows. The strip is the scrollbar offset of the DynamicPage in the headless browser of the UI check, which draws no scrollbar. Not checked in a real browser at tablet width; the mechanism is the same. The app is not changed.
 
+## DEF-016
+
+Observed: visual review at the handover of S17, screen `open-items-list` (desktop and tablet), V4 and V10: the shell-bar title "Open Items" has a dark focus rectangle, as after keyboard focus; no other screen of the review shows it. V9 (desktop only): below the six rows of the list, the lower part of the viewport stays empty grey.
+
+Steps: `npm run ui:check -- --screen open-items-list`, or open the tile "Open Items" in the launchpad as any user; look at `ui-fidelity/shots/open-items-list-desktop.png`.
+
+Not caused by S17: the screenshot of this run is the same as the one committed with S10 on 5 December 2026 (commit c79d553), compared side by side. S17 changes no screen and no code of `app/`. The empty space follows from the six open items of the seed data. The S14 and S15 screens remove a similar focus ring with a click step into the page after load; the screen `open-items-list` has no such step.
+
+Not fixed in S17, whose scope has no screen change. Options for the owner: a step in `ui-fidelity.config.json` that clicks into the page after load, as on the S14 to S16 screens (likely the focus is left by the start of the check, not by the app; not verified); or accept both as they are.

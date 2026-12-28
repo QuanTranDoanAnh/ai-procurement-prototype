@@ -140,10 +140,13 @@
       "branch": "feature/20261227_02_s16-mcp-adapter",
       "readyAt": "2026-12-27T15:31:47.048Z"
     },
-	{
+    {
       "id": "S17",
       "title": "More read tools for the MCP adapter",
-      "state": "not_started"
+      "state": "accepted",
+      "started": "2026-12-28T11:00:45.629Z",
+      "branch": "feature/20261228_02_s17-mcp-read-tools",
+      "readyAt": "2026-12-28T11:56:11.232Z"
     }
   ],
   "rebaselines": [
