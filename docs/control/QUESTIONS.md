@@ -24,6 +24,7 @@ To ask, append a row. Below the table, add a section with the same ID: the conte
 | Q-014 | AI workspace (proposal `docs/control/proposals/AI-WORKSPACE.md`): approve DEV-002 and D-067, change the brief, and plan slices S14 (questions) and S15 (agent)? | S14 | Owner's request of 10 December 2026 | answered | 2026-12-10 |
 | Q-015 | MCP adapter (proposal `docs/control/proposals/MCP-ADAPTER.md`): so that a Copilot Studio agent uses the same core service as the SAP Fiori apps; change the brief and plan slice S16? Which reachability, place of confirmation and library? | S16 | Owner's request of 27 December 2026 | answered | 2026-12-27 |
 | Q-016 | DEF-015: the page header of the S16 panel screens ends 12 px short of the right edge where the page scrolls at first rendering. Fix in the app, accept as a layout of the framework in the headless check, or check in a real browser first? | S16 | Visual review of S16, round 1 (V4); `/slice-handover` | answered | 2026-12-27 |
+| Q-017 | More read tools for the MCP adapter (proposal `docs/control/proposals/MCP-READ-TOOLS.md`): add `preparedActions`, `getRecord`, `requisitionCheck`, `ruleOpenItems` and `whoAmI` as slice S17? What does `ruleOpenItems` return, and does `preparedActions` list only actions prepared through MCP? | S17 | Proposal of S17; brief, `docs/slices/S17.md` and the S17 entry of `status.json` (owner) | answered | 2026-12-28 |
 
 ## Q-001
 
@@ -287,3 +288,26 @@ Blocked until the answer: the second round of the visual review, the handover re
 
 Answer of 27 December 2026 (project owner, in the working session): the recommendation: option 3, a check in a real browser first; then option 1 if the strip shows there, else option 2. Entered by Claude Code on the owner's instruction.
 
+## Q-017
+
+Context: after S16 the owner asked whether more tools should be added to the MCP adapter. S16-01 allows exactly seven tools, so any new tool needs a new slice. The ID Q-016 is taken on the S16 branch (DEF-015), which is not merged yet; this question uses Q-017 so that the two do not clash. Proposal: `docs/control/proposals/MCP-READ-TOOLS.md`.
+
+Points to decide:
+1. Scope.
+   a. The five read tools of the proposal: `preparedActions`, `getRecord`, `requisitionCheck`, `ruleOpenItems`, `whoAmI`. No new prepare tool.
+   b. Only `preparedActions` and `requisitionCheck`, the two that matter most for the demo.
+   c. As a, plus the prepare tools `withdrawRequest` and `answerQuestion`, each with its own confirmation in the panel "Prepared Actions from the Agent Channel".
+2. What `ruleOpenItems` returns.
+   a. The open items of `RuleService.OpenItems`, as the app "Open Items" shows them to the same user, plus the rule proposals that wait for the tab owner of the key.
+   b. Only the rule proposals that wait for the tab owner of the key.
+3. What `preparedActions` lists.
+   a. Only the actions prepared through MCP (`agentActions()` of S16), the same list as the panel "Prepared Actions from the Agent Channel".
+   b. Also the actions prepared in the app "Ask about Procurement Data (simulated)" itself. That needs a new read operation.
+
+Recommendation: 1a, 2a, 3a. Every tool then calls an operation or entity that exists and that the same user can already read in SAP Fiori. No new confirmation UI, no change of the data model and no new dependency are needed. `checkWithoutSupplier` is left out because every call stores a lookup scope.
+
+Answer of 28 December 2026 (project owner, in the working session) on point 1: "go with your picks", given to the list of five read tools without new prepare tools, which is 1a. Entered by Claude Code.
+
+Answer of 28 December 2026 (project owner, in the working session) on points 2 and 3: "go with your picks", which is 2a and 3a. Status set to answered. D-073 records the five tools. Entered by Claude Code on the owner's instruction.
+
+Blocked until the answer (now answered): the tool descriptions of `ruleOpenItems` and `preparedActions` in the draft of S17. Still open, with the owner: the change of the brief, `docs/slices/S17.md` and the S17 entry of `status.json`; all code of S17. S17 cannot start before S16 is accepted and merged.
