@@ -1045,3 +1045,23 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: DEF-014 (S7); DEF-015 deferred; DEF-016; DEF-017
+
+## 2026-12-28 S19 Fix the open defects DEF-014, DEF-016 and DEF-017
+
+Done:
+- Slice started on feature/20261229_02_s19-defect-fixes; plan approved by the project owner.
+- DEF-014: collaboration manager off in readiness, decisions, openitems, requisitions, rules and slp (D-075); fixed.
+- DEF-016 (a): Chrome check: the focus rectangle comes from the launchpad sandbox after a deep link, not from the tile; click step on #shell-header added to open-items-list and open-items-list-de; screenshots without the rectangle. (b) not changed.
+- DEF-017: Chrome check in a 1024 px frame: header ends where the 15 px scrollbar begins, no strip; same mechanism as DEF-015; not changed.
+- npm run verify pass; npm run verify:ui twice in full, pass, 0 errors, 350 warnings each, no sap/cards/ap request; server in prepared mode.
+- Visual review (one round): no "no" caused by S19; all findings in the screenshots on main and recorded earlier (DEF-003, S10 and S12 handovers).
+- Handover docs/control/handovers/S19.md.
+
+In progress:
+- none
+
+Next:
+- Project owner: review of S19; decide on deferral of DEF-016 (b) and DEF-017.
+
+Gates: verify pass, verify:ui pass (twice)
+Open: DEF-015 deferred; DEF-016 (b); DEF-017
