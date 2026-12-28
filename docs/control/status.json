@@ -159,9 +159,10 @@
     {
       "id": "S19",
       "title": "Fix the open defects DEF-014, DEF-016 and DEF-017",
-      "state": "in_progress",
+      "state": "ready_for_review",
       "started": "2026-12-28T17:29:56.372Z",
-      "branch": "feature/20261229_02_s19-defect-fixes"
+      "branch": "feature/20261229_02_s19-defect-fixes",
+      "readyAt": "2026-12-28T18:03:54.911Z"
     }
   ],
   "rebaselines": [
