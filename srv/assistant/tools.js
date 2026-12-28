@@ -23,7 +23,7 @@ const MESSAGE_CRITICALITY = { DRAFT_READY: 5, NEEDS_ROUTING: 2, ANSWERED: 3, ROU
 const norm = (s) => String(s ?? "").toLocaleLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").trim();
 
 /** The code of a code list entry named by code or by name, in English or the language of the request */
-async function codeOf(entity, term, locale) {
+export async function codeOf(entity, term, locale) {
   if (!term) return null;
   const t = norm(term);
   const rows = await SELECT.from(`${DB}.${entity}`).columns("code", "name");
@@ -34,7 +34,7 @@ async function codeOf(entity, term, locale) {
 }
 
 /** Suppliers named by number or by a part of the name */
-async function suppliersMatching(term) {
+export async function suppliersMatching(term) {
   const t = norm(term);
   if (!t) return [];
   const all = await SELECT.from(`${DB}.Suppliers`).columns("supplierNumber", "name", "country");
@@ -42,9 +42,9 @@ async function suppliersMatching(term) {
 }
 
 const scopeTarget = (id) => `SupplierReadiness-display&/SupplierScopes('${id}')`;
-const requirementTarget = (id, group, requirement) =>
+export const requirementTarget = (id, group, requirement) =>
   `${scopeTarget(id)}/requirements(scope_ID='${id}',productGroup_code='${group}',requirement_code='${requirement}')`;
-const requestTarget = (number) => `ExceptionRequest-decide&/ExceptionRequests('${number}')`;
+export const requestTarget = (number) => `ExceptionRequest-decide&/ExceptionRequests('${number}')`;
 const messageTarget = (id) => `SupplierInquiry-answer&/InquiryMessages('${id}')`;
 
 /** The latest check of the scopes, for the origin line */
@@ -108,6 +108,8 @@ async function supplierReadiness({ supplier } = {}, { locale }) {
   const reqs = ids.length
     ? await SELECT.from(`${DB}.ScopeRequirements`).where({ scope_ID: { in: ids }, conditional: false, state_code: { "not in": COVERED_STATE } }).orderBy("sortOrder")
     : [];
+  // The requirements that apply without a condition, per scope and product group, for the counts (S18, D-074)
+  const applying = ids.length ? await SELECT.from(`${DB}.ScopeRequirements`).columns("scope_ID", "productGroup_code", "state_code").where({ scope_ID: { in: ids }, conditional: false }) : [];
   const groupNames = await names("ProductGroups", [...groups, ...reqs].map((g) => g.productGroup_code), locale);
   const statusNames = await names("QualificationStatuses", groups.map((g) => g.status_code), locale);
   const stateNames = await names("RequirementStates", reqs.map((r) => r.state_code), locale);
@@ -128,7 +130,14 @@ async function supplierReadiness({ supplier } = {}, { locale }) {
         criticality: g.criticality,
         target: scopeTarget(scope.ID),
       });
-      entry.productGroups.push({ productGroup: groupNames.get(g.productGroup_code), status: statusNames.get(g.status_code), statusCode: g.status_code });
+      const ofGroup = applying.filter((r) => r.scope_ID === scope.ID && r.productGroup_code === g.productGroup_code);
+      entry.productGroups.push({
+        productGroup: groupNames.get(g.productGroup_code),
+        status: statusNames.get(g.status_code),
+        statusCode: g.status_code,
+        requirementsApplying: ofGroup.length,
+        requirementsCovered: ofGroup.filter((r) => COVERED_STATE.includes(r.state_code)).length,
+      });
     }
     for (const r of reqs.filter((x) => x.scope_ID === scope.ID)) {
       const source = await sourceText(r.tab_code, r.workbookRow, locale);

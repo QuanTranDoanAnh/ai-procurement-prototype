@@ -115,7 +115,8 @@ export async function callTool(name, args, { user, locale, base }) {
     if (prepare && result.action) {
       const a = result.action;
       await INSERT.into(`${DB}.AgentChannelActions`).entries({ ID: a.id, service: a.service, kind: a.kind, preparedBy: user.id, preparedAt: new Date().toISOString(), recordKey: a.recordKey });
-      body.action = { name: a.name, recipient: a.system, object: a.object, textWrittenBy: a.aiGenerated ? a.sourceText : null };
+      // The ID of the preparation ("draft ID", S18, D-074): the key the panel confirms; no MCP tool accepts it
+      body.action = { id: a.id, name: a.name, recipient: a.system, object: a.object, textWrittenBy: a.aiGenerated ? a.sourceText : null };
       body.status = text("MCP_PREPARED", locale, [a.name, panel]);
     } else if (prepare) {
       body.status = text("MCP_REFUSED", locale, [result.data?.reason ?? ""]);
