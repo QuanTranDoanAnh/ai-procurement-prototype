@@ -147,6 +147,11 @@
       "started": "2026-12-28T11:00:45.629Z",
       "branch": "feature/20261228_02_s17-mcp-read-tools",
       "readyAt": "2026-12-28T11:56:11.232Z"
+    },
+	{
+      "id": "S18",
+      "title": "Requirement trace, my exception requests and the draft ID for the MCP adapter",
+      "state": "not_started"
     }
   ],
   "rebaselines": [
