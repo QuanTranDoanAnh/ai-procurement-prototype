@@ -24,6 +24,7 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 | DEF-014 | Readiness app: SAP Fiori elements sometimes requests the design-time card module `sap/cards/ap/common/services/RetrieveCard.js`, which the pinned SAPUI5 build does not contain (404, PF-C12 error); seen once on `readiness-supplier-de`, tablet, in the full UI check of 11 December 2026 | S7 | Claude Code (UI check during S15) | open | 2026-12-11 |
 | DEF-015 | Panel "Prepared Actions from the Agent Channel": where the page can scroll when it first renders (German desktop, both tablet shots), the white page header ends 12 px short of the right edge and leaves a grey strip; the title of the DynamicPage keeps `right: 12px` while its scroll container has no scrollbar width in the headless browser | S16 | ui-reviewer (S16, round 1, V4) | deferred | 2026-12-27 |
 | DEF-016 | Screen `open-items-list`: a focus rectangle around the app title "Open Items" in the shell bar (desktop and tablet), and on desktop about 40 % of the viewport empty below the six rows | S10 | ui-reviewer (S17 handover) | open | 2026-12-28 |
+| DEF-017 | Screens `assistant-answer` and `assistant-answer-de`, tablet: a grey strip of about 12 px to the right of the white page header, as in DEF-015, outside the screens DEF-015 names | S14 | ui-reviewer (S18 handover) | open | 2026-12-28 |
 
 ## DEF-001
 
@@ -222,3 +223,13 @@ Steps: `npm run ui:check -- --screen open-items-list`, or open the tile "Open It
 Not caused by S17: the screenshot of this run is the same as the one committed with S10 on 5 December 2026 (commit c79d553), compared side by side. S17 changes no screen and no code of `app/`. The empty space follows from the six open items of the seed data. The S14 and S15 screens remove a similar focus ring with a click step into the page after load; the screen `open-items-list` has no such step.
 
 Not fixed in S17, whose scope has no screen change. Options for the owner: a step in `ui-fidelity.config.json` that clicks into the page after load, as on the S14 to S16 screens (likely the focus is left by the start of the check, not by the app; not verified); or accept both as they are.
+
+## DEF-017
+
+Observed: visual review at the handover of S18, screens `assistant-answer` and `assistant-answer-de` on the tablet viewport (1024 px), V4: the white page header (title, intro, suggestions) ends at about x 1012; the 12 px to its right are grey, from the shell bar down to the end of the header.
+
+Steps: `npm run ui:check -- --screen assistant-answer`; look at `ui-fidelity/shots/assistant-answer-tablet.png` and `assistant-answer-de-tablet.png`.
+
+Not caused by S18 or S16: the screenshot committed with S15 (commit 79dc9e8, 11 December 2026) shows the same strip, compared side by side by Claude Code; S18 changes no screen and no code of `app/`. The mechanism is likely the one of DEF-015 (the DynamicPage keeps a scrollbar offset computed at first rendering; the headless browser draws no scrollbar), on a page that scrolls at tablet width; not verified for these screens.
+
+Not fixed in S18, whose scope has no screen change. Options for the owner: treat it with DEF-015 (deferred: in a real browser the scrollbar takes the 12 px), or look at it in a real browser at tablet width first.

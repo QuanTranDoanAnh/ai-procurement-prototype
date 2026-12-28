@@ -188,7 +188,7 @@ What the presenter should say:
 - **Prepared mode** (default): the three suggested instructions run with prepared answers; any other instruction gets the statement of prepared mode. **Live mode**: the model chooses the tools; in a reply it proposes, the closing sentence that the supplier can contact the buyer again is added, and the person can edit the text in the confirmation.
 - Known: a preparation that is neither confirmed nor cancelled (the user leaves the screen) stays stored and does nothing, as in the readiness view and the mailbox.
 
-## 12. An agent outside the prototype: the MCP adapter (slices S16 and S17)
+## 12. An agent outside the prototype: the MCP adapter (slices S16 to S18)
 
 The prototype offers an MCP endpoint, `/mcp`, so that an agent outside it (for example a Copilot Studio agent) uses the **same core service as the SAP Fiori apps**: the same readiness rules, the same role checks, the same "a person confirms" rule. This is the box "MCP adapter" of the target architecture (solution architecture, figure 1). The agent can read readiness, gaps, supplier e-mails and open items, and **prepare** exception requests, replies and routings. It cannot confirm, decide, send or route anything: the person who called confirms each prepared action in SAP Fiori.
 
@@ -208,8 +208,8 @@ Anna sees no such panel unless an agent prepared something for her.
 
 1. In `.env`, set a long random key for each demo user who may call, for example `MCP_KEY_ANNA=…` (see `.env.example`). Without a key, every call to `/mcp` is refused. Restart the service.
 2. Connect an MCP client with the transport **streamable HTTP** to `http://localhost:4004/mcp`, with the header `Authorization: Bearer <key>` (or `X-API-Key: <key>`). For example: the MCP Inspector (`npx @modelcontextprotocol/inspector`), or Claude Code with an HTTP server entry and the header. The header `Accept-Language: de` gives German texts.
-3. The client lists twelve tools: `findGaps`, `supplierReadiness`, `inquiries`, `openItems` (read, S16); `requestException`, `sendReply`, `routeMessage` (prepare only, S16); and `preparedActions`, `getRecord`, `requisitionCheck`, `ruleOpenItems`, `whoAmI` (read, S17; see the table below).
-4. Call `requestException` with `{"supplier": "Salzach Anlagentechnik GmbH", "requirement": "HSE questionnaire for work on site"}` with Anna's key. The result says "Prepared, not carried out" and links to the app.
+3. The client lists fourteen tools: `findGaps`, `supplierReadiness`, `inquiries`, `openItems` (read, S16); `requestException`, `sendReply`, `routeMessage` (prepare only, S16); `preparedActions`, `getRecord`, `requisitionCheck`, `ruleOpenItems`, `whoAmI` (read, S17); and `requirementTrace`, `myExceptionRequests` (read, S18; see the tables below).
+4. Call `requestException` with `{"supplier": "Salzach Anlagentechnik GmbH", "requirement": "HSE questionnaire for work on site"}` with Anna's key. The result says "Prepared, not carried out", links to the app and carries the ID of the preparation (`action.id`, S18). No tool accepts that ID: the request is created only by Confirm in SAP Fiori.
 5. As Anna, open **Ask about Procurement Data (simulated)**, choose **Refresh** in the panel, then **Review and Confirm**, as in H1 to H3.
 
 The five read tools of slice S17 (D-073). Each reads through the same service as the SAP Fiori app named; none of them prepares, confirms or decides anything.
@@ -223,6 +223,25 @@ The five read tools of slice S17 (D-073). Each reads through the same service as
 | `whoAmI` | "As whom are you connected?" | none | The demo user of the key, with name and roles |
 
 `requisitionCheck` and `ruleOpenItems` run the readiness check before they read, as the two apps do when they open; this updates the time of the check and the derived open items, and nothing else.
+
+Slice S18 (D-074). Both new tools read the stored results only and write nothing.
+
+| Tool | Example question to the agent | Arguments the agent sends | What comes back |
+|---|---|---|---|
+| `supplierReadiness` (changed) | "How ready is Nordwind Metall GmbH?" | `{"supplier": "100482"}` | As before, and for each product group the number of requirements that apply and the number covered: on-site installation services Gap, 3 of 5 covered; steel components Ready, 3 of 3 |
+| `requirementTrace` | "Why does Nordwind Metall GmbH need the HSE questionnaire for work on site, and who decides an exception?" | `{"supplier": "Nordwind Metall GmbH", "requirement": "HSE questionnaire for work on site"}` | State Missing; HSE tab, row 214; rule version 2026-12; owner of the tab and representative of HSE for Operating Company A: Katrin Vogel; links to the requirement and the rule version. The OT questionnaire leads to OT tab, row 57, and Jonas Weber |
+| `myExceptionRequests` | "Which exception requests have I made, and what became of them?" | none, or `{"state": "Rejected"}` | Every request of the user of the key in every state: Anna 5 (3 confirmed, 1 requested, 1 due for review), Ben 4 (1 confirmed, 1 rejected, 2 requested) after a reset |
+
+The tools of the owner's list of 28 December 2026 (Q-018) map to the adapter as follows. The names keep the style of S16 (D-074); a Copilot Studio agent chooses tools by their descriptions.
+
+| Owner's list | Tool of the adapter |
+|---|---|
+| `get_supplier_readiness` | `supplierReadiness` |
+| `get_requirement_trace` | `requirementTrace` |
+| `list_suppliers_with_gap` | `findGaps` |
+| `get_my_exception_requests` | `myExceptionRequests` |
+| `prepare_exception_request` | `requestException` (returns the ID of the preparation) |
+| `submit_exception_request` | none: the person confirms in SAP Fiori, panel **Prepared Actions from the Agent Channel** (Q-015, D-070, D-074) |
 
 ### With a Copilot Studio agent (DEV-003)
 

@@ -72,9 +72,9 @@ describe("S17-01: twelve tools", () => {
     const { tools } = await annaMcp.listTools();
     assert.deepEqual(
       tools.map((t) => t.name).sort(),
-      [...Object.keys(TOOLS), ...Object.keys(PREPARE_TOOLS), ...S17].sort(),
+      [...Object.keys(TOOLS), ...Object.keys(PREPARE_TOOLS), ...S17, "requirementTrace", "myExceptionRequests"].sort(), // S18 adds two (D-074)
     );
-    assert.equal(tools.length, 12);
+    assert.equal(tools.length, 14);
     for (const name of S17) assert.deepEqual(tools.find((t) => t.name === name).inputSchema, MCP_READ_TOOLS[name].inputSchema, name);
   });
 

@@ -1012,3 +1012,36 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: DEF-014 (S7); DEF-015 deferred; DEF-016
+
+## 2026-12-28 S18 Requirement trace, my exception requests and the draft ID: start
+
+Done:
+- Branch feature/20261228_05_s18-mcp-trace-requests; slice started. Plan approved by the project owner, including the link to the rule as the rule version page and the counts reaching the data of the Fiori assistant tool.
+
+In progress:
+- Counts in supplierReadiness; requirementTrace and myExceptionRequests in srv/mcp/read-tools.js; draft ID in the MCP result of requestException; tests; runbook.
+
+Next:
+- npm run verify, npm run verify:ui, /slice-verify.
+
+Gates: verify not run, verify:ui not run
+Open: none
+
+## 2026-12-28 S18 Requirement trace, my exception requests and the draft ID: ready for review
+
+Done:
+- supplierReadiness: requirementsApplying and requirementsCovered per product group (records unchanged). srv/mcp/read-tools.js: requirementTrace and myExceptionRequests (stored data only). srv/mcp/adapter.js: action.id in the result of the prepare tools. Helpers of srv/assistant/tools.js exported. Texts MCP_TRACE_NOT_FOUND, MCP_STATE_NOT_FOUND in EN and DE.
+- test/mcp-trace-requests.test.js (11 tests, S18-01 to S18-06); S16 and S17 tests: count of tools 14.
+- docs/DEMO-RUNBOOK.md section 12: fourteen tools, table of S18, mapping of the owner's six tools.
+- npm run verify pass; npm run verify:ui pass (52 screens, 0 errors, 350 warnings as before), server in prepared mode, stopped after the run.
+- Visual review (one round): no regression; the tablet strip of assistant-answer and assistant-answer-de is there since S15 (compared with 79dc9e8): DEF-017.
+- Handover docs/control/handovers/S18.md.
+
+In progress:
+- none
+
+Next:
+- Project owner: review of S18.
+
+Gates: verify pass, verify:ui pass
+Open: DEF-014 (S7); DEF-015 deferred; DEF-016; DEF-017

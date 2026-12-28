@@ -9,8 +9,9 @@
 // warning and the open items are the ones the apps show. They create no scope and add no product
 // group; readinessTarget is never called.
 import cds from "@sap/cds";
-import { names, text, time } from "../texts.js";
-import { personOf } from "../readiness/register.js";
+import { conditionText, names, sourceText, text, time } from "../texts.js";
+import { personOf, REQUEST_CRITICALITY } from "../readiness/register.js";
+import { codeOf, requirementTarget, suppliersMatching } from "../assistant/tools.js";
 
 const DB = "ws.procurement";
 const { SELECT } = cds.ql;
@@ -175,7 +176,111 @@ async function whoAmI(_args, ctx) {
   };
 }
 
-/** The read tools of S17, by name, with the JSON schema the MCP client sees (D-073) */
+// ---------------------------------------------------------------- S18 (D-074)
+// Both read the stored results only, as the tools of S14 do: they do not run the check.
+
+const ruleVersionTarget = (version) => `QualificationRule-review&/RuleVersions('${version}')`;
+
+/** Requirement → rule row → rule version → function → person of the approver directory */
+async function requirementTrace({ supplier, requirement, productGroup }, ctx) {
+  const { locale } = ctx;
+  const notFound = () => ({ data: { found: 0, note: text("MCP_TRACE_NOT_FOUND", locale, [supplier || "–", requirement || "–"]) }, records: [], originText: null });
+  const matches = supplier ? await suppliersMatching(supplier) : [];
+  const req = await codeOf("Requirements", requirement, locale);
+  const group = productGroup ? await codeOf("ProductGroups", productGroup, locale) : null;
+  if (!matches.length || !req || (productGroup && !group)) return notFound();
+  const scopes = await SELECT.from(`${DB}.SupplierScopes`).where({ isLookup: false, supplier_supplierNumber: { in: matches.map((m) => m.supplierNumber) } });
+  const rows = scopes.length
+    ? await SELECT.from(`${DB}.ScopeRequirements`).where({ scope_ID: { in: scopes.map((s) => s.ID) }, requirement_code: req, ...(group ? { productGroup_code: group } : {}) }).orderBy("sortOrder")
+    : [];
+  if (!rows.length) return notFound();
+
+  const requirementNames = await names("Requirements", [req], locale);
+  const groupNames = await names("ProductGroups", rows.map((r) => r.productGroup_code), locale);
+  const stateNames = await names("RequirementStates", rows.map((r) => r.state_code), locale);
+  const functionNames = await names("Functions", rows.map((r) => r.function_code), locale);
+  const companyNames = await names("OperatingCompanies", scopes.map((s) => s.operatingCompany_code), locale);
+  const tabs = new Map((await SELECT.from(`${DB}.WorkbookTabs`).columns("code", "owner")).map((t) => [t.code, t.owner]));
+  const numbers = rows.map((r) => r.lastRequest_requestNumber).filter(Boolean);
+  const requests = numbers.length ? await SELECT.from(`${DB}.ExceptionRequests`).columns("requestNumber", "state_code").where({ requestNumber: { in: numbers } }) : [];
+  const requestStates = await names("ExceptionRequestStates", requests.map((r) => r.state_code), locale);
+
+  const records = [];
+  const data = [];
+  for (const r of rows) {
+    const scope = scopes.find((s) => s.ID === r.scope_ID);
+    const who = matches.find((m) => m.supplierNumber === scope.supplier_supplierNumber);
+    const directory = await SELECT.one.from(`${DB}.ApproverDirectory`).where({ function_code: r.function_code, operatingCompany_code: scope.operatingCompany_code });
+    const rule = await sourceText(r.tab_code, r.workbookRow, locale);
+    const last = requests.find((q) => q.requestNumber === r.lastRequest_requestNumber);
+    records.push({
+      kind: "REQUIREMENT",
+      title: requirementNames.get(req),
+      subtitle: `${who.name} (${who.supplierNumber}) · ${groupNames.get(r.productGroup_code)} · ${rule}`,
+      statusText: stateNames.get(r.state_code) ?? null,
+      criticality: r.criticality ?? 0,
+      target: requirementTarget(r.scope_ID, r.productGroup_code, r.requirement_code),
+    });
+    records.push({ kind: "RULE", title: rule, subtitle: r.ruleVersion, statusText: null, criticality: 0, target: ruleVersionTarget(r.ruleVersion) });
+    data.push({
+      supplier: `${who.name} (${who.supplierNumber})`,
+      operatingCompany: companyNames.get(scope.operatingCompany_code) ?? null,
+      productGroup: groupNames.get(r.productGroup_code) ?? null,
+      requirement: requirementNames.get(req),
+      state: stateNames.get(r.state_code) ?? null,
+      appliesOnlyWhen: r.conditional ? conditionText(r.conditionType_code, r.conditionValue, locale) : null,
+      rule,
+      condition: conditionText(r.conditionType_code, r.conditionValue, locale),
+      ruleVersion: r.ruleVersion,
+      tabOwner: tabs.get(r.tab_code) ?? null,
+      function: functionNames.get(r.function_code) ?? null,
+      representative: directory?.representative ?? null,
+      deputy: directory?.deputy ?? null,
+      lastRequest: last ? { request: last.requestNumber, state: requestStates.get(last.state_code) } : null,
+    });
+  }
+  const versions = [...new Set(rows.map((r) => r.ruleVersion).filter(Boolean))].join(", ");
+  const checked = scopes.map((s) => s.checkedAt).filter(Boolean).sort().at(-1);
+  return { data: { found: data.length, trace: data }, records, originText: text("ASSIST_ORIGIN_RULE", locale, [versions || "–", checked ? time(checked, locale) : "–"]) };
+}
+
+/** Every exception request of the user of the key, in every state */
+async function myExceptionRequests({ state }, ctx) {
+  const { locale, user } = ctx;
+  const code = state ? await codeOf("ExceptionRequestStates", state, locale) : null;
+  if (state && !code) return { data: { found: 0, note: text("MCP_STATE_NOT_FOUND", locale, [state]) }, records: [], originText: null };
+  const rows = await SELECT.from(`${DB}.ExceptionRequests`)
+    .where({ requestedByUser: user.id, ...(code ? { state_code: code } : {}) })
+    .orderBy("requestNumber");
+  const stateNames = await names("ExceptionRequestStates", rows.map((r) => r.state_code), locale);
+  const requirementNames = await names("Requirements", rows.map((r) => r.requirement_code), locale);
+  const groupNames = await names("ProductGroups", rows.map((r) => r.productGroup_code), locale);
+  const functionNames = await names("Functions", rows.map((r) => r.function_code), locale);
+  const numbers = [...new Set(rows.map((r) => r.supplier_supplierNumber).filter(Boolean))];
+  const suppliers = new Map((numbers.length ? await SELECT.from(`${DB}.Suppliers`).columns("supplierNumber", "name").where({ supplierNumber: { in: numbers } }) : []).map((s) => [s.supplierNumber, s.name]));
+  const records = rows.map((r) => ({
+    kind: "REQUEST",
+    title: `${r.requestNumber} · ${requirementNames.get(r.requirement_code)}`,
+    subtitle: `${suppliers.get(r.supplier_supplierNumber) ?? ""} · ${functionNames.get(r.function_code)}`,
+    statusText: stateNames.get(r.state_code) ?? null,
+    criticality: REQUEST_CRITICALITY[r.state_code] ?? 0,
+    target: requestTarget(r.requestNumber),
+  }));
+  const data = rows.map((r) => ({
+    request: r.requestNumber,
+    supplier: suppliers.get(r.supplier_supplierNumber) ?? null,
+    productGroup: groupNames.get(r.productGroup_code) ?? null,
+    requirement: requirementNames.get(r.requirement_code) ?? null,
+    function: functionNames.get(r.function_code) ?? null,
+    state: stateNames.get(r.state_code) ?? null,
+    requestedAt: r.requestedAt ? time(r.requestedAt, locale) : null,
+    decidedBy: r.decidedBy ?? null,
+    decidedAt: r.decidedAt ? time(r.decidedAt, locale) : null,
+  }));
+  return { data: { found: data.length, requests: data }, records, originText: text("ASSIST_ORIGIN_REGISTER", locale, [time(new Date().toISOString(), locale)]) };
+}
+
+/** The read tools of S17 and S18, by name, with the JSON schema the MCP client sees (D-073, D-074) */
 export const MCP_READ_TOOLS = {
   preparedActions: {
     run: preparedActions,
@@ -219,5 +324,28 @@ export const MCP_READ_TOOLS = {
     run: whoAmI,
     description: "The demo user this API key belongs to, with name and roles. The tools run as this user.",
     inputSchema: { type: "object", properties: {} },
+  },
+  requirementTrace: {
+    run: requirementTrace,
+    description:
+      "Where a requirement of a supplier comes from: its state, the rule row of the rule workbook (tab and row) with its condition, the rule version, the owner of the tab, the function and the representative and deputy of that function in the approver directory, and the last exception request. One entry per product group the requirement applies to.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        supplier: { type: "string", description: "Supplier name or six-digit supplier number" },
+        requirement: { type: "string", description: "The requirement, e.g. HSE questionnaire for work on site" },
+        productGroup: { type: "string", description: "Optional product group, e.g. On-site installation services" },
+      },
+      required: ["supplier", "requirement"],
+    },
+  },
+  myExceptionRequests: {
+    run: myExceptionRequests,
+    description:
+      "Every exception request the person who called has requested, in every state (requested, returned, confirmed, rejected, due for review, withdrawn and others), with supplier, product group, requirement, function, state and who decided. Optional filter by state.",
+    inputSchema: {
+      type: "object",
+      properties: { state: { type: "string", description: "Optional state, e.g. Requested or Exception confirmed" } },
+    },
   },
 };
