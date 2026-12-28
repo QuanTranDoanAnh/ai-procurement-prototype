@@ -81,6 +81,7 @@ A decision that changes the data model, the screen structure, the demo script or
 | D-071 | S16: an entity `AgentChannelActions` records which preparations came through the MCP adapter (preparation ID, service, kind, preparedBy, preparedAt, recordKey); the prepare operations are split into storing and describing, so that `AssistantService.agentActions()` describes an open MCP-prepared action in the viewer's language; at most five open MCP-prepared actions per user; the "named" check runs against the call's arguments; `sendReply` is offered through MCP without `text` | S16 | approved | 2026-12-27 |
 | D-072 | S16 seed: one exception request prepared through the MCP adapter for Ben (second purchaser), Emmental Feinmechanik AG (100504), Electronics, human rights questionnaire, with a prepared justification in English and German, written at the start of the service and after the reset, without a call of the model | S16 | made | 2026-12-27 |
 | D-073 | Five read tools for the MCP adapter of S17, added to the seven of D-070: `preparedActions` (only actions prepared through MCP, `agentActions()`), `getRecord` (`record()`), `requisitionCheck` (read of `PurchaseRequisitionItems` with `warningText`, never `readinessTarget`), `ruleOpenItems` (`RuleService.OpenItems` plus the rule proposals waiting for the tab owner of the key), `whoAmI` (`currentUser()` and the roles of the key). No new prepare tool | S17 | approved | 2026-12-28 |
+| D-074 | MCP adapter of S18: counts per product group in `supplierReadiness`; new read tools `requirementTrace` and `myExceptionRequests` (MCP only, stored data only); the ID of the preparation in the result of `requestException`; no tool that confirms or submits; names in the style of S16 and S17 | S18 | approved | 2026-12-28 |
 
 Approvals of 29 November 2026: the project owner confirmed version 2 of the brief and the demo script, including the positions C1 to C7, and the decisions D-001, D-003 and D-007 to D-011. The confirmation was given in the working session in which these documents were prepared, and was entered here on the owner's instruction.
 
@@ -315,3 +316,17 @@ Decision: S17 adds five read tools. Each calls an existing operation or entity a
 Considered and left out: `checkWithoutSupplier` (every call stores a lookup scope); the prepare tools `withdrawRequest`, `answerQuestion` and `addProductGroup` (each needs its own confirmation; `answerQuestion` would submit the agent's text as the purchaser's answer, see D-071); decisions, rule work, confirmations, SLP sending and approval, and `resetDemoData` (rule 6).
 
 Status change of 28 December 2026 (D-073): approved by the project owner, answer of 28 December 2026 (project owner, in the working session): Q-017, 1a, 2a and 3a. Entered by Claude Code on the owner's instruction.
+
+## D-074
+
+Context: the owner listed six MCP tools for the Copilot Studio agent (Q-018; proposal `docs/control/proposals/MCP-S18-TOOLS.md`). Four exist or exist in part after S17; one, `submit_exception_request`, would confirm through MCP.
+
+Decision:
+- `supplierReadiness` gives per product group the number of requirements that apply without a condition and the number covered (complete or exception confirmed). Records and status words stay as they are.
+- `requirementTrace` (new, MCP only): requirement, state, rule row and condition, rule version, tab owner, function, representative and deputy of the approver directory for the operating company, the last request; from the stored results, without running the check.
+- `myExceptionRequests` (new, MCP only): every exception request of the user of the key, in every state, optional filter by state.
+- `requestException` through MCP returns the ID of the preparation. No tool accepts that ID.
+- Names stay in the style of S16 and S17 (camelCase); the runbook maps the owner's names to them.
+- No tool confirms or submits an exception request: a person confirms in SAP Fiori (Q-015, D-070). Considered: a submit tool after a confirmation in a card in Copilot (Q-018, 3b), left out because the adapter cannot see that a person pressed the button.
+
+Status change of 28 December 2026 (D-074): approved by the project owner, answer of 28 December 2026 (project owner, in the working session): Q-018, 1a, 2a and 3a. Entered by Claude Code on the owner's instruction.
