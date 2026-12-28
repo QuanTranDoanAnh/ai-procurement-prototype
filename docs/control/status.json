@@ -143,7 +143,7 @@
     {
       "id": "S17",
       "title": "More read tools for the MCP adapter",
-      "state": "ready_for_review",
+      "state": "accepted",
       "started": "2026-12-28T11:00:45.629Z",
       "branch": "feature/20261228_02_s17-mcp-read-tools",
       "readyAt": "2026-12-28T11:56:11.232Z"
