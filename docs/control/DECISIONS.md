@@ -78,6 +78,7 @@ A decision that changes the data model, the screen structure, the demo script or
 | D-068 | Title of the app of S14: "Ask about Procurement Data (simulated)", a function and no persona (UI-CNV-08), instead of "Procurement Assistant (simulated)" in the slice text; no avatar and no name in the conversation | S14 | approved | 2026-12-10 |
 | D-069 | The agent of S15 prepares through the existing prepare operations of the readiness and inquiry services, called in-process as the signed-in user; the app confirms and cancels through the existing confirm operations of those services, in the action confirmation of `ws.reuse`. The agent acts only on suppliers and messages named in the user's own words, at most five actions per instruction. Seed: a prepared justification for Salzach Anlagentechnik GmbH, HSE questionnaire (suggested instruction) | S15 | approved | 2026-12-11 |
 | D-070 | MCP adapter of S16: endpoint `/mcp` with the streamable HTTP transport of the MCP TypeScript SDK (`@modelcontextprotocol/sdk`, exact version pinned, new runtime dependency), mounted on the Express server of CAP; seven tools over the existing tools of S14 and S15; API key per demo user; an action prepared through MCP is confirmed in the panel "Prepared Actions" of "Ask about Procurement Data (simulated)"; at most five actions per call | S16 | approved | 2026-12-27 |
+| D-073 | Five read tools for the MCP adapter of S17, added to the seven of D-070: `preparedActions` (only actions prepared through MCP, `agentActions()`), `getRecord` (`record()`), `requisitionCheck` (read of `PurchaseRequisitionItems` with `warningText`, never `readinessTarget`), `ruleOpenItems` (`RuleService.OpenItems` plus the rule proposals waiting for the tab owner of the key), `whoAmI` (`currentUser()` and the roles of the key). No new prepare tool | S17 | approved | 2026-12-28 |
 
 Approvals of 29 November 2026: the project owner confirmed version 2 of the brief and the demo script, including the positions C1 to C7, and the decisions D-001, D-003 and D-007 to D-011. The confirmation was given in the working session in which these documents were prepared, and was entered here on the owner's instruction.
 
@@ -279,3 +280,18 @@ Decision:
 - Injection: the adapter cannot see the user's own words, so the limit "named in the user's words" of D-069 does not apply; it prepares only for the supplier or message the call names, at most five actions per call, and nothing happens without a person's Confirm.
 
 Status change of 27 December 2026 (D-070): approved by the project owner, answer of 27 December 2026 (project owner, in the working session): Q-015, the recommended option on all five points. Entered by Claude Code on the owner's instruction.
+
+## D-073
+
+Context: after S16 the owner asked whether more tools should be added to the MCP adapter (Q-017; proposal `docs/control/proposals/MCP-READ-TOOLS.md`). D-070 allows exactly seven tools. The IDs D-071 and D-072 are taken on the S16 branch, which is not merged yet; this entry uses D-073 so that they do not clash.
+
+Decision: S17 adds five read tools. Each calls an existing operation or entity as the user of the key and writes nothing that the same read in SAP Fiori does not write.
+- `preparedActions`: `AssistantService.agentActions()`, only the actions prepared through MCP, the same list as the panel "Prepared Actions from the Agent Channel" (Q-017, 3a).
+- `getRecord`: `AssistantService.record(kind, key)` for `REQUEST`, `REQUIREMENT` and `MESSAGE`.
+- `requisitionCheck`: a read of `ReadinessService.PurchaseRequisitionItems` with `warningText`. It never calls `readinessTarget`, because that operation creates scopes and adds product groups.
+- `ruleOpenItems`: `RuleService.OpenItems`, as the app "Open Items" shows them to the same user, plus the `RuleProposals` that wait for the tab owner of the key (Q-017, 2a). The derived table `OpenItems` is rebuilt before the read, as when the app opens (D-055).
+- `whoAmI`: `ReadinessService.currentUser()` and the roles of the mocked user of the key.
+
+Considered and left out: `checkWithoutSupplier` (every call stores a lookup scope); the prepare tools `withdrawRequest`, `answerQuestion` and `addProductGroup` (each needs its own confirmation; `answerQuestion` would submit the agent's text as the purchaser's answer, see D-071); decisions, rule work, confirmations, SLP sending and approval, and `resetDemoData` (rule 6).
+
+Status change of 28 December 2026 (D-073): approved by the project owner, answer of 28 December 2026 (project owner, in the working session): Q-017, 1a, 2a and 3a. Entered by Claude Code on the owner's instruction.
