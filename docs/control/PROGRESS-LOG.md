@@ -978,3 +978,37 @@ Next:
 Gates: verify pass, verify:ui pass
 Open: DEF-014 (S7); DEF-015 deferred
 
+
+## 2026-12-28 S17 More read tools for the MCP adapter: start
+
+Done:
+- Branch feature/20261228_02_s17-mcp-read-tools; slice started. Plan approved by the project owner, including that requisitionCheck and ruleOpenItems go through the service reads, which run the check and rebuild OpenItems as the SAP Fiori apps do.
+
+In progress:
+- srv/mcp/read-tools.js with preparedActions, getRecord, requisitionCheck, ruleOpenItems, whoAmI; tests; runbook.
+
+Next:
+- Tests, npm run verify, npm run verify:ui, /slice-verify.
+
+Gates: verify not run, verify:ui not run
+Open: none
+
+## 2026-12-28 S17 More read tools for the MCP adapter: ready for review
+
+Done:
+- srv/mcp/read-tools.js: preparedActions, getRecord, requisitionCheck, ruleOpenItems, whoAmI (D-073), wired into srv/mcp/adapter.js; twelve tools. Texts MCP_ORIGIN_* and MCP_NOT_FOUND, MCP_REQUISITION_NOT_FOUND in EN and DE.
+- test/mcp-read-tools.test.js (16 tests, S17-01 to S17-07); test/mcp-adapter.test.js: count of tools in S16-01 only.
+- docs/DEMO-RUNBOOK.md section 12: the twelve tools and a table of the five new ones.
+- npm run verify pass. First npm run verify:ui failed (108 errors, connection refused): Claude Code created and deleted a temporary probe file in test/ during the run and cds watch restarted the server. Second run, nothing changed during it: pass, 52 screens, 0 errors, 350 warnings (same as committed with S16).
+- Server in .env is in live mode: one completion request ("x") from the mode check went to the configured model before the restart with SAP_AI_MODE=prepared.
+- Visual review (one round, five screens nearest to the tools): four pass; open-items-list V9 and V4 not caused by S17 (same as the S10 screenshot) recorded as DEF-016.
+- Handover docs/control/handovers/S17.md.
+
+In progress:
+- none
+
+Next:
+- Project owner: review of S17. Claude Code writes Q-018 (the six MCP tools the owner proposed on 28 December) after the handover, as agreed.
+
+Gates: verify pass, verify:ui pass
+Open: DEF-014 (S7); DEF-015 deferred; DEF-016

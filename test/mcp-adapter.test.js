@@ -71,8 +71,11 @@ after(async () => {
 describe("S16-01: the tools offered through MCP", () => {
   it("lists exactly the four read tools and the three prepare tools, with their schemas", async () => {
     const { tools } = await annaMcp.listTools();
-    assert.deepEqual(tools.map((t) => t.name).sort(), ["findGaps", "inquiries", "openItems", "requestException", "routeMessage", "sendReply", "supplierReadiness"]);
-    for (const t of tools) {
+    // S17 adds five read tools (D-073; S17-07 allows this count to change); they are tested in mcp-read-tools.test.js
+    const s17 = ["getRecord", "preparedActions", "requisitionCheck", "ruleOpenItems", "whoAmI"];
+    assert.deepEqual(tools.map((t) => t.name).filter((n) => !s17.includes(n)).sort(), ["findGaps", "inquiries", "openItems", "requestException", "routeMessage", "sendReply", "supplierReadiness"]);
+    assert.equal(tools.length, 12);
+    for (const t of tools.filter((x) => !s17.includes(x.name))) {
       const expected = structuredClone((TOOLS[t.name] ?? PREPARE_TOOLS[t.name]).parameters);
       if (t.name === "sendReply") delete expected.properties.text;
       assert.deepEqual(t.inputSchema, expected, t.name);

@@ -188,7 +188,7 @@ What the presenter should say:
 - **Prepared mode** (default): the three suggested instructions run with prepared answers; any other instruction gets the statement of prepared mode. **Live mode**: the model chooses the tools; in a reply it proposes, the closing sentence that the supplier can contact the buyer again is added, and the person can edit the text in the confirmation.
 - Known: a preparation that is neither confirmed nor cancelled (the user leaves the screen) stays stored and does nothing, as in the readiness view and the mailbox.
 
-## 12. An agent outside the prototype: the MCP adapter (slice S16)
+## 12. An agent outside the prototype: the MCP adapter (slices S16 and S17)
 
 The prototype offers an MCP endpoint, `/mcp`, so that an agent outside it (for example a Copilot Studio agent) uses the **same core service as the SAP Fiori apps**: the same readiness rules, the same role checks, the same "a person confirms" rule. This is the box "MCP adapter" of the target architecture (solution architecture, figure 1). The agent can read readiness, gaps, supplier e-mails and open items, and **prepare** exception requests, replies and routings. It cannot confirm, decide, send or route anything: the person who called confirms each prepared action in SAP Fiori.
 
@@ -208,9 +208,21 @@ Anna sees no such panel unless an agent prepared something for her.
 
 1. In `.env`, set a long random key for each demo user who may call, for example `MCP_KEY_ANNA=…` (see `.env.example`). Without a key, every call to `/mcp` is refused. Restart the service.
 2. Connect an MCP client with the transport **streamable HTTP** to `http://localhost:4004/mcp`, with the header `Authorization: Bearer <key>` (or `X-API-Key: <key>`). For example: the MCP Inspector (`npx @modelcontextprotocol/inspector`), or Claude Code with an HTTP server entry and the header. The header `Accept-Language: de` gives German texts.
-3. The client lists seven tools: `findGaps`, `supplierReadiness`, `inquiries`, `openItems` (read) and `requestException`, `sendReply`, `routeMessage` (prepare only).
+3. The client lists twelve tools: `findGaps`, `supplierReadiness`, `inquiries`, `openItems` (read, S16); `requestException`, `sendReply`, `routeMessage` (prepare only, S16); and `preparedActions`, `getRecord`, `requisitionCheck`, `ruleOpenItems`, `whoAmI` (read, S17; see the table below).
 4. Call `requestException` with `{"supplier": "Salzach Anlagentechnik GmbH", "requirement": "HSE questionnaire for work on site"}` with Anna's key. The result says "Prepared, not carried out" and links to the app.
 5. As Anna, open **Ask about Procurement Data (simulated)**, choose **Refresh** in the panel, then **Review and Confirm**, as in H1 to H3.
+
+The five read tools of slice S17 (D-073). Each reads through the same service as the SAP Fiori app named; none of them prepares, confirms or decides anything.
+
+| Tool | Example question to the agent | Arguments the agent sends | What comes back |
+|---|---|---|---|
+| `preparedActions` | "Which of my prepared actions still wait for my confirmation?" | none | The list of the panel **Prepared Actions from the Agent Channel** for the user of the key; with Ben's key after a reset, the seeded action of H1 |
+| `getRecord` | "What is the state of request EXC-1007?" | `{"kind": "REQUEST", "key": "EXC-1007"}` (also `MESSAGE` with `M5`) | The record with its stored status and a link to it; an unknown key gives "Not found" |
+| `requisitionCheck` | "Does purchase requisition 10004512 have a qualification warning?" | `{"requisition": "10004512"}` | Each item with supplier, product group, status and the warning of the app **Purchase Requisitions (simulated)**; it creates no scope and adds no product group |
+| `ruleOpenItems` | "What is open in the rule review, and which proposals wait for me?" (with Katrin's key) | none | The open items of the app **Open Items**, and the open rule proposals of the HSE tab for Katrin Vogel as its owner; with a key of a user who owns no tab, no proposals |
+| `whoAmI` | "As whom are you connected?" | none | The demo user of the key, with name and roles |
+
+`requisitionCheck` and `ruleOpenItems` run the readiness check before they read, as the two apps do when they open; this updates the time of the check and the derived open items, and nothing else.
 
 ### With a Copilot Studio agent (DEV-003)
 
