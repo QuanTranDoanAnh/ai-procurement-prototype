@@ -151,9 +151,10 @@
     {
       "id": "S18",
       "title": "Requirement trace, my exception requests and the draft ID for the MCP adapter",
-      "state": "in_progress",
+      "state": "ready_for_review",
       "started": "2026-12-28T15:42:17.567Z",
-      "branch": "feature/20261228_05_s18-mcp-trace-requests"
+      "branch": "feature/20261228_05_s18-mcp-trace-requests",
+      "readyAt": "2026-12-28T16:01:46.599Z"
     }
   ],
   "rebaselines": [
