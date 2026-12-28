@@ -156,10 +156,12 @@
       "branch": "feature/20261228_05_s18-mcp-trace-requests",
       "readyAt": "2026-12-28T16:01:46.599Z"
     },
-	{
+    {
       "id": "S19",
       "title": "Fix the open defects DEF-014, DEF-016 and DEF-017",
-      "state": "not_started"
+      "state": "in_progress",
+      "started": "2026-12-28T17:29:56.372Z",
+      "branch": "feature/20261229_02_s19-defect-fixes"
     }
   ],
   "rebaselines": [
