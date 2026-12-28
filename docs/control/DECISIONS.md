@@ -78,6 +78,8 @@ A decision that changes the data model, the screen structure, the demo script or
 | D-068 | Title of the app of S14: "Ask about Procurement Data (simulated)", a function and no persona (UI-CNV-08), instead of "Procurement Assistant (simulated)" in the slice text; no avatar and no name in the conversation | S14 | approved | 2026-12-10 |
 | D-069 | The agent of S15 prepares through the existing prepare operations of the readiness and inquiry services, called in-process as the signed-in user; the app confirms and cancels through the existing confirm operations of those services, in the action confirmation of `ws.reuse`. The agent acts only on suppliers and messages named in the user's own words, at most five actions per instruction. Seed: a prepared justification for Salzach Anlagentechnik GmbH, HSE questionnaire (suggested instruction) | S15 | approved | 2026-12-11 |
 | D-070 | MCP adapter of S16: endpoint `/mcp` with the streamable HTTP transport of the MCP TypeScript SDK (`@modelcontextprotocol/sdk`, exact version pinned, new runtime dependency), mounted on the Express server of CAP; seven tools over the existing tools of S14 and S15; API key per demo user; an action prepared through MCP is confirmed in the panel "Prepared Actions" of "Ask about Procurement Data (simulated)"; at most five actions per call | S16 | approved | 2026-12-27 |
+| D-071 | S16: an entity `AgentChannelActions` records which preparations came through the MCP adapter (preparation ID, service, kind, preparedBy, preparedAt, recordKey); the prepare operations are split into storing and describing, so that `AssistantService.agentActions()` describes an open MCP-prepared action in the viewer's language; at most five open MCP-prepared actions per user; the "named" check runs against the call's arguments; `sendReply` is offered through MCP without `text` | S16 | approved | 2026-12-27 |
+| D-072 | S16 seed: one exception request prepared through the MCP adapter for Ben (second purchaser), Emmental Feinmechanik AG (100504), Electronics, human rights questionnaire, with a prepared justification in English and German, written at the start of the service and after the reset, without a call of the model | S16 | made | 2026-12-27 |
 
 Approvals of 29 November 2026: the project owner confirmed version 2 of the brief and the demo script, including the positions C1 to C7, and the decisions D-001, D-003 and D-007 to D-011. The confirmation was given in the working session in which these documents were prepared, and was entered here on the owner's instruction.
 
@@ -279,3 +281,22 @@ Decision:
 - Injection: the adapter cannot see the user's own words, so the limit "named in the user's words" of D-069 does not apply; it prepares only for the supplier or message the call names, at most five actions per call, and nothing happens without a person's Confirm.
 
 Status change of 27 December 2026 (D-070): approved by the project owner, answer of 27 December 2026 (project owner, in the working session): Q-015, the recommended option on all five points. Entered by Claude Code on the owner's instruction.
+
+## D-071
+
+Context: plan of slice S16 (MCP adapter). An action prepared through MCP must be confirmed by the same person in the panel "Prepared Actions" of "Ask about Procurement Data (simulated)" (D-070), possibly in another language and after the call that prepared it. The prepare operations returned the text of the action confirmation only to their caller.
+
+Decision:
+- Entity `AgentChannelActions` (key: the ID of the preparation in `PreparedActions` or `PreparedMailActions`; service, kind, preparedBy, preparedAt, recordKey). A row whose preparation no longer exists (confirmed, cancelled, replaced, reset) is not listed and is removed.
+- The three prepare operations are split into storing the preparation and describing it for the action confirmation; `AssistantService.agentActions()` (reads only) describes each open MCP-prepared action of the signed-in user in the language of the request.
+- The limit of D-070 becomes at most five open MCP-prepared actions per user, because one MCP call prepares one action. The "named" check of D-069 runs against the arguments of the call. `sendReply` is offered through MCP without the parameter `text`: through MCP no model of the prototype writes the text, and the person edits it in the action confirmation.
+- Options considered: storing the confirmation text with the row (one language only, stale after an edit of the draft); a list kept in memory by the adapter (not visible in the data model, not testable through the services).
+
+Status change of 27 December 2026 (D-071): approved by the project owner with the plan of S16. Entered by Claude Code on the owner's instruction.
+
+## D-072
+
+Context: the UI check can only click, fill, press, wait and pause; it cannot call the MCP endpoint before a screen. The approved plan of S16 seeds one action prepared through MCP, with a prepared justification, on a record that no flow of the demo script uses.
+
+Decision: Emmental Feinmechanik AG (100504), Operating Company A, Electronics, human rights questionnaire (state "In progress", HR function, directory entry Claudia Wendt and Markus Seidel). No step of the demo script, the runbook, the UI check or a test used this supplier before S16. The preparation is written directly in the form the prepare operation writes (`PreparedActions` with the prepared justification, `AgentChannelActions`), 20 minutes before the start of the service, by `seedAgentAction` in `srv/mcp/adapter.js`, called from the seed and therefore also after "Reset demo data". It waits for Ben (Ben Krüger, second purchaser, "used for questions from the audience" in the demo script), not for Anna: the UI check signs in as Anna by default, and the screens of S14 and S15 stay unchanged; the S16 screens sign in as Ben. It does not go through the prepare operation, because in live mode that would call the model at every start and reset. A preparation is not a result: the state of the requirement still comes from the readiness check, and nothing is requested until Ben confirms.
+

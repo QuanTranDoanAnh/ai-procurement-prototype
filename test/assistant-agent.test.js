@@ -195,7 +195,8 @@ describe("S15-01 and S15-03: what the agent can reach", () => {
   it("the assistant service offers no operation that confirms, decides, signs off, activates or changes SAP Ariba SLP", async () => {
     const srv = cds.services.AssistantService;
     const operations = [...srv.operations].map((o) => o.name.split(".").at(-1)).sort();
-    assert.deepEqual(operations, ["ask", "record", "suggestions"]);
+    // agentActions (S16, D-071) only reads: it lists actions prepared through the MCP adapter (test/mcp-adapter.test.js)
+    assert.deepEqual(operations, ["agentActions", "ask", "record", "suggestions"]);
   });
 
   it("a model that calls a deciding operation gets no tool; nothing is decided, signed off or activated", async () => {

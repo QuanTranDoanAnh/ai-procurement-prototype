@@ -626,6 +626,25 @@ entity PreparedMailActions {
       language   : Association to MessageLanguages;
 }
 
+/**
+ * Slice S16 (D-071): a preparation in PreparedActions or PreparedMailActions that an agent outside
+ * the prototype made through the MCP adapter. It is listed in "Ask about Procurement Data
+ * (simulated)", where the person who prepared it confirms or cancels it. A row whose preparation no
+ * longer exists (confirmed, cancelled, replaced, reset) is not listed and is removed.
+ */
+entity AgentChannelActions {
+      /** The ID of the preparation in PreparedActions or PreparedMailActions */
+  key ID         : UUID;
+      /** readiness or inquiry: the service whose confirm operation executes it */
+      service    : String(20);
+      /** EXCEPTION, SEND, ROUTE */
+      kind       : String(20);
+      preparedBy : String(20);
+      preparedAt : Timestamp;
+      /** The object it acts on: scope|product group|requirement, or the message ID */
+      recordKey  : String(200);
+}
+
 // ---------------------------------------------------------------------------
 // Slice S13: answers of SAP Business AI (simulated) (D-065)
 // ---------------------------------------------------------------------------

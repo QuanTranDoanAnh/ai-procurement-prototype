@@ -37,8 +37,48 @@
 			</f:header>
 			<f:content>
 				<VBox id="content">
+					<!-- S16 (D-071): actions an agent outside the app prepared through the MCP adapter for this
+					     person; the same action confirmation as in S15, and nothing is done before Confirm -->
+					<Panel id="agentActionsPanel" visible="{= ${view>/agentActions}.length > 0 }" class="sapUiSmallMarginBottom">
+						<headerToolbar>
+							<OverflowToolbar id="agentActionsToolbar">
+								<Title id="agentActionsTitle" text="{i18n>agentActionsTitle}" level="H3" />
+								<ToolbarSpacer id="agentActionsSpacer" />
+								<Button id="agentActionsRefresh" text="{i18n>refreshButton}" press=".onRefreshAgentActions" />
+							</OverflowToolbar>
+						</headerToolbar>
+						<MessageStrip id="agentActionsText" text="{i18n>agentActionsText}" type="Information" showIcon="true" class="sapUiSmallMarginBottom" />
+						<List id="agentActions" items="{path: 'view>/agentActions', templateShareable: false}" showSeparators="Inner">
+							<CustomListItem>
+								<VBox class="sapUiSmallMarginBeginEnd sapUiSmallMarginTopBottom">
+									<Title text="{view>name}" level="H4" titleStyle="H6" wrapping="true" />
+									<Text text="{view>channelText}" />
+									<Label text="{reuse>labelObject}" showColon="true" class="sapUiTinyMarginTop" />
+									<Text text="{view>object}" />
+									<Label text="{reuse>labelRecipient}" showColon="true" class="sapUiTinyMarginTop" />
+									<Text text="{view>system}" />
+									<Button text="{i18n>reviewButton}" press=".onReviewAgentAction" visible="{= ${view>state} === 'OPEN' }" class="sapUiSmallMarginTop" />
+									<MessageStrip text="{view>resultText}" type="Success" showIcon="true" visible="{= ${view>state} === 'CONFIRMED' }" class="sapUiSmallMarginTop" />
+									<MessageStrip text="{i18n>actionDiscarded}" type="Information" showIcon="true" visible="{= ${view>state} === 'DISCARDED' }" class="sapUiSmallMarginTop" />
+									<Label text="{i18n>actionRecord}" showColon="true" visible="{= ${view>record}.length > 0 }" class="sapUiSmallMarginTop" />
+									<List items="{path: 'view>record', templateShareable: false}" showSeparators="None" visible="{= ${view>record}.length > 0 }">
+										<ObjectListItem title="{view>title}" type="Navigation" press=".onOpenRecord">
+											<attributes>
+												<ObjectAttribute text="{view>subtitle}" />
+											</attributes>
+											<firstStatus>
+												<ObjectStatus text="{view>statusText}"
+													state="{= ${view>criticality} === 1 ? 'Error' : ${view>criticality} === 2 ? 'Warning' : ${view>criticality} === 3 ? 'Success' : ${view>criticality} === 5 ? 'Information' : 'None' }"
+													icon="{= ${view>criticality} === 1 ? 'sap-icon://error' : ${view>criticality} === 2 ? 'sap-icon://alert' : ${view>criticality} === 3 ? 'sap-icon://sys-enter-2' : ${view>criticality} === 5 ? 'sap-icon://information' : '' }" />
+											</firstStatus>
+										</ObjectListItem>
+									</List>
+								</VBox>
+							</CustomListItem>
+						</List>
+					</Panel>
 					<IllustratedMessage id="empty" illustrationType="sapIllus-BeforeSearch" title="{i18n>emptyTitle}" description="{i18n>emptyText}"
-						enableVerticalResponsiveness="true" visible="{= ${view>/turns}.length === 0 }" />
+						enableVerticalResponsiveness="true" visible="{= ${view>/turns}.length === 0 &amp;&amp; ${view>/agentActions}.length === 0 }" />
 					<VBox id="turns" items="{view>/turns}">
 						<VBox class="sapUiSmallMarginBottom">
 							<Title text="{view>question}" level="H3" titleStyle="H5" wrapping="true" />

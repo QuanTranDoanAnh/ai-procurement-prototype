@@ -1026,6 +1026,73 @@
         "[id$='-confirm--actionConfirmation']",
         "[id$='-confirm--aiNotice']"
       ]
+    },
+    {
+      "name": "assistant-agent-channel",
+      "url": "/launchpad.html#ProcurementData-ask",
+      "user": "ben",
+      "waitFor": "[id$='--agentActions'] .sapMBtn",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='--intro']"
+        },
+        {
+          "pause": 500
+        }
+      ],
+      "expect": [
+        "[id$='--agentActionsPanel']",
+        "[id$='--agentActions'] .sapMBtn",
+        "[id$='--agentActionsText']"
+      ]
+    },
+    {
+      "name": "assistant-agent-channel-confirmation",
+      "url": "/launchpad.html#ProcurementData-ask",
+      "user": "ben",
+      "waitFor": "[id$='--agentActions'] .sapMBtn",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='--agentActions'] .sapMBtn"
+        },
+        {
+          "wait": "[id$='-confirm--actionSystem']"
+        },
+        {
+          "pause": 1500
+        }
+      ],
+      "expect": [
+        "[id$='-confirm--actionConfirmation']",
+        "[id$='-confirm--aiNotice']"
+      ]
+    },
+    {
+      "name": "assistant-agent-channel-de",
+      "url": "/launchpad.html?sap-language=de#ProcurementData-ask",
+      "user": "ben",
+      "waitFor": "[id$='--agentActions'] .sapMBtn",
+      "steps": [
+        {
+          "pause": 1500
+        },
+        {
+          "click": "[id$='--intro']"
+        },
+        {
+          "pause": 500
+        }
+      ],
+      "expect": [
+        "[id$='--agentActionsPanel']",
+        "[id$='--agentActions'] .sapMBtn"
+      ]
     }
   ]
 }

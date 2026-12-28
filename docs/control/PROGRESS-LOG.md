@@ -927,3 +927,54 @@ Next:
 
 Gates: verify pass, verify:ui pass
 Open: DEF-014 (S7); D-069 proposed
+
+## 2026-12-27 S16 MCP adapter: started, plan approved
+
+Done:
+- Proposal, Q-015 (answered), DEV-003 and D-070 (approved) merged into main by the owner; brief, `docs/slices/S16.md` and the S16 entry of `status.json` saved by the owner.
+- Branch `feature/20261227_02_s16-mcp-adapter`; `status.mjs start S16`. Plan approved by the project owner, with D-071 (entity `AgentChannelActions`), at most five open MCP-prepared actions per user, the "named" check against the call's arguments, and `text` dropped from the MCP schema of `sendReply`.
+- CAP MCP server not available (embedding model failed to load, connection closed); `cds.tx` and `cds.User` checked in the installed source of @sap/cds 10.2.2.
+
+In progress:
+- Building S16.
+
+Next:
+- SDK pinned and its API checked; entity, describe functions of the prepare operations, adapter, `agentActions()`, panel, seed, tests, screens, runbook.
+
+Gates: verify not run, verify:ui not run
+Open: none
+
+## 2026-12-27 S16 MCP adapter: built and verified; visual review round 1, stopped at DEF-015
+
+Done:
+- SDK `@modelcontextprotocol/sdk` 1.32.3 pinned. `srv/mcp/adapter.js`: POST `/mcp`, stateless streamable HTTP, low-level server, seven tools over the S14 and S15 tools, API key per demo user (`.env.example`), `cds.tx({ user, locale })`, limit of five open actions per user, seeded action for Ben (D-072).
+- Entity `AgentChannelActions` (D-071); prepare operations split into storing and describing (`describeExceptionPreparation`, `describeMailPreparation`); confirm, cancel and a replacing preparation remove the row. `AssistantService.agentActions()` (reads only). Panel "Prepared Actions from the Agent Channel" in `app/assistant`; empty state hidden while it lists actions. Texts in English and German. Runbook section 12.
+- `test/mcp-adapter.test.js` (18 tests, pass); S15 test of the operations of the assistant service lists `agentActions`. `npm run verify` pass; full `npm run verify:ui` pass (52 screens, desktop and tablet) before the review. Screens assistant-agent-channel, -confirmation, -de; all screenshots looked at.
+- ui-reviewer round 1: confirmation passes; panel screens "no" on V10 (empty state under the panel; focus ring on the shell title) and V4 (grey strip right of the header). V10 fixed (empty state hidden; step clicking the intro, as in S14). V4: cause found, three attempts failed: DEF-015, Q-016.
+- The server for the checks runs with `cds serve` (not `cds watch`), started by Claude Code in the background.
+
+In progress:
+- Handover stopped: waiting for the answer to Q-016. Not committed.
+
+Next:
+- After the answer: fix or defer DEF-015, full `npm run verify:ui`, reviewer round 2, handover report, commit, `status.mjs ready S16`.
+
+Gates: verify pass, verify:ui pass (before the round-1 fixes; single screens pass after them)
+Open: DEF-015, Q-016
+
+## 2026-12-27 S16 MCP adapter for an agent outside the prototype: ready for review
+
+Done:
+- Q-016 answered (check in a real browser first). Chrome on Windows: 15 px scrollbar, header ends where it begins, no strip; DEF-015 deferred, app unchanged.
+- Full `npm run verify:ui` 22:28 local time: all gates passed, 52 screens, desktop and tablet. Visual review round 2: all three S16 screens pass.
+- Handover `docs/control/handovers/S16.md`.
+
+In progress:
+- none
+
+Next:
+- Project owner: review of S16; try the endpoint from a Copilot Studio tenant through a tunnel (runbook section 12, not verified); DEF-014 (S7) in a later slice.
+
+Gates: verify pass, verify:ui pass
+Open: DEF-014 (S7); DEF-015 deferred
+

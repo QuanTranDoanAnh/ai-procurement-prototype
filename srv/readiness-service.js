@@ -284,6 +284,49 @@ async function historyDetail(row, locale) {
   return row.detail;
 }
 
+/** The prepared justification of a requirement of a supplier in the language of the request, or "" */
+async function preparedJustification(supplier, productGroup, requirement, locale) {
+  const prepared = await SELECT.one.from(`${DB}.PreparedTexts`).where({ kind: "justification", supplier_supplierNumber: supplier, productGroup_code: productGroup, requirement_code: requirement });
+  const local = prepared && locale ? await SELECT.one.from(`${DB}.PreparedTexts.texts`).where({ ID: prepared.ID, locale }) : null;
+  return prepared ? (local?.text ?? prepared.text) : "";
+}
+
+/**
+ * What the action confirmation shows of a prepared exception request (a row of PreparedActions), in
+ * the language of the request. `drafted` is where the draft came from, as the preparation drafted
+ * it; without it (S16, D-071: a preparation described again later) a draft the model wrote is found
+ * among the kept answers, and a prepared draft is shown in the language of the request.
+ */
+export async function describeExceptionPreparation(prep, user, locale, drafted = null) {
+  const objectKey = `${prep.scope_ID}|${prep.productGroup_code}|${prep.requirement_code}`;
+  let source = drafted;
+  if (!source) {
+    const kept = [await ai.stored("JUSTIFICATION", objectKey, "en"), await ai.stored("JUSTIFICATION", objectKey, "de")].find((k) => k && k.text === prep.draft);
+    source = kept
+      ? { text: prep.draft, source: "MODEL", model: kept.model }
+      : { text: (await preparedJustification(prep.supplier_supplierNumber, prep.productGroup_code, prep.requirement_code, locale)) || prep.draft || "", source: "PREPARED", reason: "OFF" };
+  }
+  const draft = source.text ?? "";
+  const row = await SELECT.one.from(`${DB}.ScopeRequirements`).columns("tab_code", "workbookRow").where({ scope_ID: prep.scope_ID, productGroup_code: prep.productGroup_code, requirement_code: prep.requirement_code });
+  const entry = await directoryEntry(prep.function_code, prep.operatingCompany_code);
+  const fn = (await names("Functions", [prep.function_code], locale)).get(prep.function_code);
+  const opco = (await names("OperatingCompanies", [prep.operatingCompany_code], locale)).get(prep.operatingCompany_code);
+  const supplier = await SELECT.one.from(`${DB}.Suppliers`).columns("name").where({ supplierNumber: prep.supplier_supplierNumber });
+  const group = (await names("ProductGroups", [prep.productGroup_code], locale)).get(prep.productGroup_code);
+  const requirement = (await names("Requirements", [prep.requirement_code], locale)).get(prep.requirement_code);
+  return {
+    id: prep.ID,
+    name: text("REQUEST_ACTION", locale),
+    system: text("REQUEST_RECIPIENT", locale, [fn, opco, addressees(entry).map((a) => a.name).join(", ")]),
+    object: text("REQUEST_OBJECT", locale, [supplier?.name, group, requirement, await sourceText(row?.tab_code, row?.workbookRow, locale)]),
+    actor: personOf(user),
+    content: draft,
+    aiGenerated: !!draft,
+    effect: text("REQUEST_EFFECT", locale, [fn]),
+    sourceText: sourceLine(source, locale),
+  };
+}
+
 export default class ReadinessService extends cds.ApplicationService {
   init() {
     const { SupplierScopes, ScopeProductGroups, ScopeRequirements, PurchaseRequisitionItems, HistoryEntries } = this.entities;
@@ -527,14 +570,7 @@ export default class ReadinessService extends cds.ApplicationService {
       const ok = await requestable(req, scope, row);
       if (!ok?.combination) return;
       const locale = req.locale;
-      const prepared = await SELECT.one.from(`${DB}.PreparedTexts`).where({
-        kind: "justification",
-        supplier_supplierNumber: scope.supplier_supplierNumber,
-        productGroup_code: row.productGroup_code,
-        requirement_code: row.requirement_code,
-      });
-      const local = prepared && locale ? await SELECT.one.from(`${DB}.PreparedTexts.texts`).where({ ID: prepared.ID, locale }) : null;
-      const preparedDraft = prepared ? (local?.text ?? prepared.text) : "";
+      const preparedDraft = await preparedJustification(scope.supplier_supplierNumber, row.productGroup_code, row.requirement_code, locale);
       // In live mode the model drafts the justification from the facts of the requirement (S13, A4);
       // the purchaser still edits and confirms it in the action confirmation
       const language = langOf(locale);
@@ -549,9 +585,8 @@ export default class ReadinessService extends cds.ApplicationService {
       const draft = drafted.text ?? "";
       await new Promise((resolve) => setTimeout(resolve, 800));
 
-      const ID = cds.utils.uuid();
-      await INSERT.into(`${DB}.PreparedActions`).entries({
-        ID,
+      const prep = {
+        ID: cds.utils.uuid(),
         preparedBy: req.user.id,
         preparedAt: new Date().toISOString(),
         scope_ID: scope.ID,
@@ -562,23 +597,9 @@ export default class ReadinessService extends cds.ApplicationService {
         function_code: row.function_code,
         draft,
         aiGenerated: !!draft,
-      });
-      const fn = (await names("Functions", [row.function_code], locale)).get(row.function_code);
-      const opco = (await names("OperatingCompanies", [scope.operatingCompany_code], locale)).get(scope.operatingCompany_code);
-      const supplier = await SELECT.one.from(`${DB}.Suppliers`).columns("name").where({ supplierNumber: scope.supplier_supplierNumber });
-      const group = (await names("ProductGroups", [row.productGroup_code], locale)).get(row.productGroup_code);
-      const requirement = (await names("Requirements", [row.requirement_code], locale)).get(row.requirement_code);
-      return {
-        id: ID,
-        name: text("REQUEST_ACTION", locale),
-        system: text("REQUEST_RECIPIENT", locale, [fn, opco, addressees(ok.entry).map((a) => a.name).join(", ")]),
-        object: text("REQUEST_OBJECT", locale, [supplier?.name, group, requirement, await sourceText(row.tab_code, row.workbookRow, locale)]),
-        actor: personOf(req.user),
-        content: draft,
-        aiGenerated: !!draft,
-        effect: text("REQUEST_EFFECT", locale, [fn]),
-        sourceText: sourceLine(drafted, locale),
       };
+      await INSERT.into(`${DB}.PreparedActions`).entries(prep);
+      return describeExceptionPreparation(prep, req.user, locale, { ...drafted, text: draft });
     });
 
     // Confirm: the only operation that creates a request, called by the user who prepared it, with
@@ -626,6 +647,7 @@ export default class ReadinessService extends cds.ApplicationService {
       );
       await INSERT.into(`${DB}.HistoryEntries`).entries(historyEntry(requestNumber, now, personOf(req.user), "REQUESTED"));
       await DELETE.from(`${DB}.PreparedActions`).where({ ID: action.ID });
+      await DELETE.from(`${DB}.AgentChannelActions`).where({ ID: action.ID });
       await determineScope(action.scope_ID);
       return requestNumber;
     });
@@ -636,6 +658,7 @@ export default class ReadinessService extends cds.ApplicationService {
       if (!action) return;
       if (action.preparedBy !== req.user.id) return req.reject(403, text("REQUEST_OTHER_USER", req.locale));
       await DELETE.from(`${DB}.PreparedActions`).where({ ID: action.ID });
+      await DELETE.from(`${DB}.AgentChannelActions`).where({ ID: action.ID });
     });
 
     /** The returned request of the requirement, for its requester only */

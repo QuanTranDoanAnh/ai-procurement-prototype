@@ -22,6 +22,7 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 | DEF-012 | The UI check (`npm run verify:ui`, `npm run ui:check`) passes a screen that is still loading: screenshots with the loading placeholders of SAP Fiori elements, or with tables under the busy indicator, get 0 errors | S12 | Claude Code | fixed | 2026-12-10 |
 | DEF-013 | Message page of the mailbox, section "Agent's Note" (M4, M7): the field "Summary Written By" names who wrote the summary, but the only AI notice of the section stands about 400 px above it, at the top of the note; on the draft, the explanation and the justification the notice stands directly above "Written By" | S13 | ui-reviewer, rounds 1 to 3 | fixed | 2026-12-10 |
 | DEF-014 | Readiness app: SAP Fiori elements sometimes requests the design-time card module `sap/cards/ap/common/services/RetrieveCard.js`, which the pinned SAPUI5 build does not contain (404, PF-C12 error); seen once on `readiness-supplier-de`, tablet, in the full UI check of 11 December 2026 | S7 | Claude Code (UI check during S15) | open | 2026-12-11 |
+| DEF-015 | Panel "Prepared Actions from the Agent Channel": where the page can scroll when it first renders (German desktop, both tablet shots), the white page header ends 12 px short of the right edge and leaves a grey strip; the title of the DynamicPage keeps `right: 12px` while its scroll container has no scrollbar width in the headless browser | S16 | ui-reviewer (S16, round 1, V4) | deferred | 2026-12-27 |
 
 ## DEF-001
 
@@ -195,4 +196,19 @@ Cause, as far as known: the same module as in D-036 (requisitions) and D-062 (ma
 Steps to see it: run `npm run verify:ui` several times; watch `readiness-supplier-de` on tablet.
 
 Option: switch off the collaboration manager in the readiness app as in D-062 (and in the other Fiori elements apps), in a slice that may change the readiness app. Recommendation: do so in the next slice that touches the readiness app, or in a small fix slice the owner starts.
+
+## DEF-015
+
+Observed: `npm run ui:check -- --screen assistant-agent-channel-de` (desktop) and `--screen assistant-agent-channel` (tablet), signed in as Ben with the seeded action prepared through MCP (D-072). The white header of the DynamicPage (title, intro, suggestions) ends at x = 1428 of 1440 (tablet: 1012 of 1024); a grey strip shows to its right. English desktop is not affected: there the page fits the window and does not scroll.
+
+Cause found with a probe in headless Chromium (Playwright, same browser as the check): on Ben's German screen the title wrapper of the DynamicPage has the inline style `right: 12px` and the header is 1428 px wide, while the content wrapper has `clientWidth` = `offsetWidth` = 1440 (no scrollbar width). On the accepted S14 screen `assistant-answer-de` (Anna, page also scrolls) the same element has `right: 0px` and the header is 1440 px: there the content changes after the user's click and the DynamicPage computes the offset again. On the S16 screens the panel arrives during the first rendering, and the offset of 12 px stays.
+
+Tried (three attempts, then stopped as the project rules require):
+1. A step clicking the panel title after load (as the S15 screens click into the page): fixed the focus ring on the shell title (V10), not the strip.
+2. A step clicking the intro text, as the S14 screens do: same result.
+3. A step pressing "Refresh" in the panel, so that the list is rendered again after load: the strip stays.
+
+Not verified: whether a person sees the strip in a desktop browser with classic scrollbars; there the 12 px would be taken by the visible scrollbar, and the header would end where the scrollbar begins. Question Q-016.
+
+Status change of 27 December 2026 (DEF-015): deferred, on the project owner's answer to Q-016 (option 3, then option 2 because the strip does not show in a real browser). Check in Chrome on Windows (the owner's browser, through Claude in Chrome), signed in as Ben, `launchpad.html?sap-language=de#ProcurementData-ask`, window 1552 × 880: the content wrapper has a visible scrollbar of 15 px (`offsetWidth` 1536, `clientWidth` 1521), the title has `right: 15px`, and the white header ends at x = 1521, where the scrollbar begins; no strip shows. The strip is the scrollbar offset of the DynamicPage in the headless browser of the UI check, which draws no scrollbar. Not checked in a real browser at tablet width; the mechanism is the same. The app is not changed.
 

@@ -105,9 +105,18 @@ export async function editDraft(messageId, text, user, person) {
   await history(messageId, person, "DRAFT_EDITED", `${draft.kind_code} ${draft.language_code}`, now);
 }
 
+/** Removes a preparation after Confirm or Cancel, with its row of the MCP adapter if it has one (S16, D-071) */
+async function dropPreparation(actionId) {
+  await DELETE.from(`${DB}.PreparedMailActions`).where({ ID: actionId });
+  await DELETE.from(`${DB}.AgentChannelActions`).where({ ID: actionId });
+}
+
 /** Records a prepared send or routing (D-058); it sends or routes nothing */
 async function prepare(msg, kind, user, draft = null) {
   const ID = cds.utils.uuid();
+  // A new preparation replaces the user's earlier one of the same kind, also one made through MCP (S16)
+  const earlier = await SELECT.from(`${DB}.PreparedMailActions`).columns("ID").where({ message_messageId: msg.messageId, preparedBy: user.id, kind });
+  if (earlier.length) await DELETE.from(`${DB}.AgentChannelActions`).where({ ID: { in: earlier.map((e) => e.ID) } });
   await DELETE.from(`${DB}.PreparedMailActions`).where({ message_messageId: msg.messageId, preparedBy: user.id, kind });
   await INSERT.into(`${DB}.PreparedMailActions`).entries({
     ID,
@@ -169,7 +178,7 @@ export async function approveAndSend(actionId, text, user, person) {
   // The send follows the edit it confirms; one millisecond later keeps the order of the history
   const sentTime = new Date(new Date(now).getTime() + 1).toISOString();
   await history(msg.messageId, person, "SENT", `${draft.kind_code} ${draft.language_code} ${changed ? "CHANGED" : "UNCHANGED"}`, sentTime);
-  await DELETE.from(`${DB}.PreparedMailActions`).where({ ID: actionId });
+  await dropPreparation(actionId);
   return { msg, draft };
 }
 
@@ -185,7 +194,7 @@ export async function route(actionId, summary, user, person) {
   await UPDATE(`${DB}.RoutingProposals`).set({ routedBy: person, routedAt: now, routedSummary: summary }).where({ message_messageId: msg.messageId });
   await UPDATE(`${DB}.InquiryMessages`).set({ state_code: "ROUTED" }).where({ messageId: msg.messageId });
   await history(msg.messageId, person, "ROUTED", routing.recipient, now);
-  await DELETE.from(`${DB}.PreparedMailActions`).where({ ID: actionId });
+  await dropPreparation(actionId);
   return { msg, routing };
 }
 
@@ -194,5 +203,5 @@ export async function cancel(actionId, user) {
   const action = actionId && (await SELECT.one.from(`${DB}.PreparedMailActions`).where({ ID: actionId }));
   if (!action) return;
   if (action.preparedBy !== user.id) refuse(403, "MAIL_OTHER_USER");
-  await DELETE.from(`${DB}.PreparedMailActions`).where({ ID: actionId });
+  await dropPreparation(actionId);
 }

@@ -132,10 +132,13 @@
       "branch": "feature/20261211_01_s15-assistant-agent-prepares-actions",
       "readyAt": "2026-12-11T08:17:12.317Z"
     },
-	{
-	  "id": "S16",
+    {
+      "id": "S16",
       "title": "MCP adapter for an agent outside the prototype",
-      "state": "not_started"
+      "state": "accepted",
+      "started": "2026-12-27T14:10:43.571Z",
+      "branch": "feature/20261227_02_s16-mcp-adapter",
+      "readyAt": "2026-12-27T15:31:47.048Z"
     }
   ],
   "rebaselines": [

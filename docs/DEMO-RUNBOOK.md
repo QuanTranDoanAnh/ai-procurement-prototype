@@ -187,3 +187,44 @@ What the presenter should say:
 - At most five actions are prepared for one instruction, and each one is confirmed on its own. Deciding an exception, signing off a tab, activating a rule version and the actions in SAP Ariba SLP (simulated) are not open to the agent at all.
 - **Prepared mode** (default): the three suggested instructions run with prepared answers; any other instruction gets the statement of prepared mode. **Live mode**: the model chooses the tools; in a reply it proposes, the closing sentence that the supplier can contact the buyer again is added, and the person can edit the text in the confirmation.
 - Known: a preparation that is neither confirmed nor cancelled (the user leaves the screen) stays stored and does nothing, as in the readiness view and the mailbox.
+
+## 12. An agent outside the prototype: the MCP adapter (slice S16)
+
+The prototype offers an MCP endpoint, `/mcp`, so that an agent outside it (for example a Copilot Studio agent) uses the **same core service as the SAP Fiori apps**: the same readiness rules, the same role checks, the same "a person confirms" rule. This is the box "MCP adapter" of the target architecture (solution architecture, figure 1). The agent can read readiness, gaps, supplier e-mails and open items, and **prepare** exception requests, replies and routings. It cannot confirm, decide, send or route anything: the person who called confirms each prepared action in SAP Fiori.
+
+### Without an agent: the seeded action
+
+At every start and after **Reset demo data**, one exception request prepared through the MCP adapter waits for **Ben** (Emmental Feinmechanik AG, human rights questionnaire). No flow of the demo script uses it.
+
+| Step | Who | Action | Expected on screen |
+|---|---|---|---|
+| H1 | Ben | Opens **Ask about Procurement Data (simulated)** | Above the conversation the panel **Prepared Actions from the Agent Channel**: an information strip that an agent outside the app prepared these actions through the MCP adapter (simulated) and that nothing is carried out before Confirm; the item "Request Exception", "Prepared through the MCP adapter (simulated agent channel)" with date and time, object and recipient, and **Review and Confirm** |
+| H2 | Ben | Chooses **Review and Confirm** | The action confirmation: to Human Rights, Operating Company A (Claudia Wendt, Markus Seidel); object Emmental Feinmechanik AG · Electronic components · Human rights questionnaire; Ben Krüger as acting person; the justification with the AI notice and "Written By: Prepared text (simulated)"; the effect; Confirm, Edit, Cancel |
+| H3 | Ben | Chooses **Confirm** | "Request EXC-… sent (simulated). The function receives a card (simulated)." and the request with the state "Requested" and a link |
+
+Anna sees no such panel unless an agent prepared something for her.
+
+### With an MCP client on this computer
+
+1. In `.env`, set a long random key for each demo user who may call, for example `MCP_KEY_ANNA=…` (see `.env.example`). Without a key, every call to `/mcp` is refused. Restart the service.
+2. Connect an MCP client with the transport **streamable HTTP** to `http://localhost:4004/mcp`, with the header `Authorization: Bearer <key>` (or `X-API-Key: <key>`). For example: the MCP Inspector (`npx @modelcontextprotocol/inspector`), or Claude Code with an HTTP server entry and the header. The header `Accept-Language: de` gives German texts.
+3. The client lists seven tools: `findGaps`, `supplierReadiness`, `inquiries`, `openItems` (read) and `requestException`, `sendReply`, `routeMessage` (prepare only).
+4. Call `requestException` with `{"supplier": "Salzach Anlagentechnik GmbH", "requirement": "HSE questionnaire for work on site"}` with Anna's key. The result says "Prepared, not carried out" and links to the app.
+5. As Anna, open **Ask about Procurement Data (simulated)**, choose **Refresh** in the panel, then **Review and Confirm**, as in H1 to H3.
+
+### With a Copilot Studio agent (DEV-003)
+
+Copilot Studio runs in Microsoft's cloud and cannot reach `localhost`. For the demo only:
+
+1. Open a tunnel from the demo computer to port 4004, for example with Microsoft dev tunnels (`devtunnel host -p 4004 --allow-anonymous`), and note the HTTPS address. Close the tunnel after the demo. The endpoint still refuses every call without a key; only illustrative data is exposed.
+2. In Copilot Studio, with generative orchestration on, add a tool of the kind **Model Context Protocol**: server URL `https://<tunnel>/mcp`, authentication **API key** in the header `Authorization` with the value `Bearer <key>`, or in the header `X-API-Key`. Not verified with a Copilot Studio tenant at the time of writing; the exact names of the settings in Copilot Studio may differ.
+3. Ask the agent, for example, "Which suppliers have a gap for on-site installation services?" or "Prepare an exception request for the HSE questionnaire of Salzach Anlagentechnik GmbH." Links in the results point to the tunnel address.
+4. Confirm the prepared action in SAP Fiori as the user whose key the agent uses (H1 to H3 with that user).
+
+### What the presenter should say
+
+- The agent calls the same core service as the SAP Fiori apps. Nothing is decided by the agent or by the adapter; a person confirms each action in SAP Fiori, and only the person of the directory decides an exception.
+- SAP S/4HANA and SAP Ariba SLP sit behind the core service, never behind the adapter. In the prototype they are simulated; every result says so.
+- At most five actions prepared through the agent channel wait for one person; a sixth is refused until one is confirmed or cancelled. A prepare tool acts only on the supplier or message the call names.
+- What differs from the target (solution architecture, sections 10.6 and 12): the target puts the gateway of SAP Integration Suite in front of the core service and identifies the person with OAuth and a token exchange at SAP Cloud Identity Services (open point F13); the prototype uses one API key per demo user, a tunnel and simulated back ends.
+- Known: an action prepared through MCP is described in the language of the person who opens the app; a reply proposed by the agent is not taken over (the person edits the text in the confirmation).
