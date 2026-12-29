@@ -245,6 +245,8 @@ The tools of the owner's list of 28 December 2026 (Q-018) map to the adapter as 
 
 ### With a Copilot Studio agent (DEV-003)
 
+Step by step, with keys, agent instructions, tool sets and demo conversations: `docs/COPILOT-STUDIO-GUIDE.md`.
+
 Copilot Studio runs in Microsoft's cloud and cannot reach `localhost`. On a server of your own, see `docs/DEPLOY-VPS.md`: no tunnel is needed there. On the demo computer, for the demo only:
 
 1. Open a tunnel from the demo computer to port 4004, for example with Microsoft dev tunnels (`devtunnel host -p 4004 --allow-anonymous`), and note the HTTPS address. Close the tunnel after the demo. The endpoint still refuses every call without a key; only illustrative data is exposed.
