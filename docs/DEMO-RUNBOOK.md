@@ -245,7 +245,7 @@ The tools of the owner's list of 28 December 2026 (Q-018) map to the adapter as 
 
 ### With a Copilot Studio agent (DEV-003)
 
-Copilot Studio runs in Microsoft's cloud and cannot reach `localhost`. For the demo only:
+Copilot Studio runs in Microsoft's cloud and cannot reach `localhost`. On a server of your own, see `docs/DEPLOY-VPS.md`: no tunnel is needed there. On the demo computer, for the demo only:
 
 1. Open a tunnel from the demo computer to port 4004, for example with Microsoft dev tunnels (`devtunnel host -p 4004 --allow-anonymous`), and note the HTTPS address. Close the tunnel after the demo. The endpoint still refuses every call without a key; only illustrative data is exposed.
 2. In Copilot Studio, with generative orchestration on, add a tool of the kind **Model Context Protocol**: server URL `https://<tunnel>/mcp`, authentication **API key** in the header `Authorization` with the value `Bearer <key>`, or in the header `X-API-Key`. Not verified with a Copilot Studio tenant at the time of writing; the exact names of the settings in Copilot Studio may differ.
