@@ -83,6 +83,7 @@ A decision that changes the data model, the screen structure, the demo script or
 | D-073 | Five read tools for the MCP adapter of S17, added to the seven of D-070: `preparedActions` (only actions prepared through MCP, `agentActions()`), `getRecord` (`record()`), `requisitionCheck` (read of `PurchaseRequisitionItems` with `warningText`, never `readinessTarget`), `ruleOpenItems` (`RuleService.OpenItems` plus the rule proposals waiting for the tab owner of the key), `whoAmI` (`currentUser()` and the roles of the key). No new prepare tool | S17 | approved | 2026-12-28 |
 | D-074 | MCP adapter of S18: counts per product group in `supplierReadiness`; new read tools `requirementTrace` and `myExceptionRequests` (MCP only, stored data only); the ID of the preparation in the result of `requestException`; no tool that confirms or submits; names in the style of S16 and S17 | S18 | approved | 2026-12-28 |
 | D-075 | Every SAP Fiori elements app switches off the collaboration manager, as the mailbox does since D-062: `isCollaborationManagerServiceEnabled` returns false in the Component.js of readiness, decisions, openitems, requisitions, rules and slp. The readiness app requested the design-time card module `sap.cards.ap` on a timing-dependent run (DEF-014). The prototype shares no cards with any channel (PF-16); nothing visible changes. Extends D-062 | S19 | made | 2026-12-29 |
+| D-076 | S20: preparing an exception request replaces the same user's earlier preparation of the same requirement (supplier, product group, operating company), also across the readiness app and the MCP adapter | S20 | approved | 2026-12-30 |
 
 Approvals of 29 November 2026: the project owner confirmed version 2 of the brief and the demo script, including the positions C1 to C7, and the decisions D-001, D-003 and D-007 to D-011. The confirmation was given in the working session in which these documents were prepared, and was entered here on the owner's instruction.
 
@@ -331,3 +332,11 @@ Decision:
 - No tool confirms or submits an exception request: a person confirms in SAP Fiori (Q-015, D-070). Considered: a submit tool after a confirmation in a card in Copilot (Q-018, 3b), left out because the adapter cannot see that a person pressed the button.
 
 Status change of 28 December 2026 (D-074): approved by the project owner, answer of 28 December 2026 (project owner, in the working session): Q-018, 1a, 2a and 3a. Entered by Claude Code on the owner's instruction.
+
+## D-076
+
+Context: DEF-020. `prepareExceptionRequest` stored a new preparation at every call, so a repeated call through MCP used up the limit of five open actions (D-071). The mailbox replaces the user's earlier preparation of the same kind and message since S16.
+
+Decision: a new preparation removes the same user's earlier one for the same supplier, product group, operating company and requirement, with its row in `AgentChannelActions`, just before it is stored. A refused call removes nothing. Consequence: a preparation in the readiness app replaces one the agent made, and the reverse; if the person then cancels, neither is left. Considered: replacing only preparations made through MCP, which leaves two competing drafts and needs the operation to know its caller.
+
+Status change of 30 December 2026 (D-076): approved by the project owner with the plan of S20. Entered by Claude Code on the owner's instruction.
