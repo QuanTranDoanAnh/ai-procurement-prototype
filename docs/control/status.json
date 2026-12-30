@@ -167,9 +167,10 @@
     {
       "id": "S20",
       "title": "Fix the MCP tool defects DEF-018, DEF-019 and DEF-020",
-      "state": "in_progress",
+      "state": "ready_for_review",
       "started": "2026-12-30T08:19:47.768Z",
-      "branch": "feature/20261230_02_s20-mcp-defect-fixes"
+      "branch": "feature/20261230_02_s20-mcp-defect-fixes",
+      "readyAt": "2026-12-30T08:53:15.815Z"
     }
   ],
   "rebaselines": [
