@@ -163,6 +163,11 @@
       "started": "2026-12-28T17:29:56.372Z",
       "branch": "feature/20261229_02_s19-defect-fixes",
       "readyAt": "2026-12-28T18:03:54.911Z"
+    },
+	{
+      "id": "S20",
+      "title": "Fix the MCP tool defects DEF-018, DEF-019 and DEF-020",
+      "state": "not_started"
     }
   ],
   "rebaselines": [
