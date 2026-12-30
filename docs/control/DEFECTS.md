@@ -25,9 +25,9 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 | DEF-015 | Panel "Prepared Actions from the Agent Channel": where the page can scroll when it first renders (German desktop, both tablet shots), the white page header ends 12 px short of the right edge and leaves a grey strip; the title of the DynamicPage keeps `right: 12px` while its scroll container has no scrollbar width in the headless browser | S16 | ui-reviewer (S16, round 1, V4) | deferred | 2026-12-27 |
 | DEF-016 | Screen `open-items-list`: a focus rectangle around the app title "Open Items" in the shell bar (desktop and tablet), and on desktop about 40 % of the viewport empty below the six rows | S10 | ui-reviewer (S17 handover) | deferred | 2026-12-28 |
 | DEF-017 | Screens `assistant-answer` and `assistant-answer-de`, tablet: a grey strip of about 12 px to the right of the white page header, as in DEF-015, outside the screens DEF-015 names | S14 | ui-reviewer (S18 handover) | deferred | 2026-12-28 |
-| DEF-018 | MCP tool `findGaps` ignores an unknown operating company and returns the suppliers of all companies without a note | S14 | Claude Code (MCP tool reference) | open | 2026-12-30 |
-| DEF-019 | MCP tool `inquiries` ignores an unknown message state and returns all e-mails without a note | S14 | Claude Code (MCP tool reference) | open | 2026-12-30 |
-| DEF-020 | MCP tool `requestException` stores a duplicate when called again for the same requirement; five repeats use up the limit of five open actions | S16 | Claude Code (MCP tool reference) | open | 2026-12-30 |
+| DEF-018 | MCP tool `findGaps` ignores an unknown operating company and returns the suppliers of all companies without a note | S14 | Claude Code (MCP tool reference) | fixed | 2026-12-30 |
+| DEF-019 | MCP tool `inquiries` ignores an unknown message state and returns all e-mails without a note | S14 | Claude Code (MCP tool reference) | fixed | 2026-12-30 |
+| DEF-020 | MCP tool `requestException` stores a duplicate when called again for the same requirement; five repeats use up the limit of five open actions | S16 | Claude Code (MCP tool reference) | fixed | 2026-12-30 |
 
 ## DEF-001
 
@@ -266,3 +266,5 @@ Not fixed: no slice is in work. Proposal as for DEF-018.
 Steps: `requestException` with `{"supplier": "Salzach", "requirement": "HSE questionnaire for work on site"}` and Anna's key, six times. Observed on 30 December 2026: five preparations are stored; the sixth call, and `sendReply` for M5 after it, are refused because of the limit of five. Expected: a repeated call replaces the earlier preparation, as `sendReply` and `routeMessage` do. Cause: `prepareExceptionRequest` in `srv/readiness-service.js` inserts without removing the user's earlier preparation of the same requirement.
 
 Not fixed: no slice is in work. Proposal as for DEF-018.
+
+Status change of 30 December 2026 (DEF-018, DEF-019, DEF-020): fixed in S20 (branch feature/20261230_02_s20-mcp-defect-fixes, commit "S20: …"). `findGaps` and `inquiries` return `found: 0` with a note for an unknown operating company or state; `prepareExceptionRequest` replaces the user's earlier preparation of the same requirement (D-076). Tests: `test/mcp-defects.test.js`; the tests of the defects failed before the fix and pass after it.

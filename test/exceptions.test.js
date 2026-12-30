@@ -77,6 +77,8 @@ describe("C1 to C3: requesting an exception (S8-02, S8-03)", () => {
     assert.match(data.content, /mechanische Ersatzteile/);
     assert.equal(data.effect, "OT erhält eine Karte. In SAP Ariba SLP ändert sich nichts.");
     await cancel(data.id, anna);
+    // This preparation replaced the one of C1 (S20, D-076); prepare again for the next tests
+    first = (await prepare("SCP-0001", "INSTALL", "OTACC")).data;
   });
 
   it("confirmAction by another user than the one who prepared is refused", async () => {

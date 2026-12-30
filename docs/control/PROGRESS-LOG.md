@@ -1065,3 +1065,38 @@ Next:
 
 Gates: verify pass, verify:ui pass (twice)
 Open: DEF-015 deferred; DEF-016 (b); DEF-017
+
+## 2026-12-30 S20 Fix the MCP tool defects DEF-018, DEF-019 and DEF-020: built, gates running
+
+Done:
+- Slice started on feature/20261230_02_s20-mcp-defect-fixes; plan approved by the project owner, including the replacement across the readiness app and the MCP adapter (D-076).
+- srv/assistant/tools.js: findGaps and inquiries return found 0 with a note for an unknown operating company or message state (DEF-018, DEF-019).
+- srv/readiness-service.js: prepareExceptionRequest replaces the same user's earlier preparation of the same requirement, with its AgentChannelActions row (DEF-020).
+- test/mcp-defects.test.js: 9 tests; the 5 tests of the defects failed before the fix. All 9 pass after it.
+- docs/MCP-TOOLS.md, DEFECTS.md, DECISIONS.md updated.
+
+In progress:
+- npm run verify:ui, server in prepared mode.
+
+Next:
+- Visual review, handover report, commit, ready for review.
+
+Gates: verify not finished, verify:ui not finished (running)
+Open: none
+
+## 2026-12-30 S20 Fix the MCP tool defects DEF-018, DEF-019 and DEF-020: ready for review
+
+Done:
+- First full gate run: test/exceptions.test.js failed, because it relied on two preparations of the same requirement (D-076). Set-up of the test adjusted, no assertion changed.
+- Second full run of npm run verify:ui: pass, 0 errors, 350 warnings as before, 398 tests; server in prepared mode.
+- Visual review (one round): no "no" caused by S20; screenshots compared with main.
+- Handover docs/control/handovers/S20.md.
+
+In progress:
+- none
+
+Next:
+- Project owner: review of S20.
+
+Gates: verify pass, verify:ui pass
+Open: none

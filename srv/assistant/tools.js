@@ -62,6 +62,7 @@ async function findGaps({ productGroup, operatingCompany, country: inCountry } =
   const group = await codeOf("ProductGroups", productGroup, locale);
   const company = await codeOf("OperatingCompanies", operatingCompany, locale);
   if (productGroup && !group) return { data: { found: 0, note: `No product group matches "${productGroup}".` }, records: [], origin: null };
+  if (operatingCompany && !company) return { data: { found: 0, note: `No operating company matches "${operatingCompany}".` }, records: [], origin: null };
   const scopes = await SELECT.from(`${DB}.SupplierScopes`).where({ isLookup: false, ...(company ? { operatingCompany_code: company } : {}) });
   const ids = scopes.map((s) => s.ID);
   const groups = ids.length
@@ -159,6 +160,7 @@ async function supplierReadiness({ supplier } = {}, { locale }) {
 /** Supplier inquiry: messages of the mailbox (simulated), optionally in one state */
 async function inquiries({ state } = {}, { locale }) {
   const code = await codeOf("MessageStates", state, locale);
+  if (state && !code) return { data: { found: 0, note: `No message state matches "${state}".` }, records: [], origin: null };
   const messages = await SELECT.from(`${DB}.InquiryMessages`).where(code ? { state_code: code } : {}).orderBy("receivedAt desc");
   const stateNames = await names("MessageStates", messages.map((m) => m.state_code), locale);
   const topicNames = await names("Topics", messages.map((m) => m.topic_code), locale);

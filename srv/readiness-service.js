@@ -598,6 +598,20 @@ export default class ReadinessService extends cds.ApplicationService {
         draft,
         aiGenerated: !!draft,
       };
+      // A new preparation replaces the user's earlier one for the same requirement, also one made
+      // through MCP, as in the mailbox (S20, D-076)
+      const same = {
+        preparedBy: prep.preparedBy,
+        supplier_supplierNumber: prep.supplier_supplierNumber,
+        productGroup_code: prep.productGroup_code,
+        operatingCompany_code: prep.operatingCompany_code,
+        requirement_code: prep.requirement_code,
+      };
+      const earlier = (await SELECT.from(`${DB}.PreparedActions`).columns("ID").where(same)).map((e) => e.ID);
+      if (earlier.length) {
+        await DELETE.from(`${DB}.AgentChannelActions`).where({ ID: { in: earlier } });
+        await DELETE.from(`${DB}.PreparedActions`).where({ ID: { in: earlier } });
+      }
       await INSERT.into(`${DB}.PreparedActions`).entries(prep);
       return describeExceptionPreparation(prep, req.user, locale, { ...drafted, text: draft });
     });
