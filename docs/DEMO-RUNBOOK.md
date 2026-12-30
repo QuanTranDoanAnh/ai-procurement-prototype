@@ -245,7 +245,7 @@ The tools of the owner's list of 28 December 2026 (Q-018) map to the adapter as 
 
 ### With a Copilot Studio agent (DEV-003)
 
-Step by step, with keys, agent instructions, tool sets and demo conversations: `docs/COPILOT-STUDIO-GUIDE.md`.
+Step by step, with keys, agent instructions, tool sets and demo conversations: `docs/COPILOT-STUDIO-GUIDE.md`. Reference of all fourteen tools: `docs/MCP-TOOLS.md`.
 
 Copilot Studio runs in Microsoft's cloud and cannot reach `localhost`. On a server of your own, see `docs/DEPLOY-VPS.md`: no tunnel is needed there. On the demo computer, for the demo only:
 
