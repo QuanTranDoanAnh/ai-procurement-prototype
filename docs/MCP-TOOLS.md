@@ -311,7 +311,7 @@ Prepares an exception request for one requirement of a supplier that is not cove
 | A request for this requirement is already open | Name the open request |
 | Nobody is named in the approver directory for the function | Point to the open items |
 
-**Note:** calling the tool twice for the same requirement stores two preparations, and both count towards the limit. Check `preparedActions` first.
+**Note:** calling the tool twice for the same requirement stores two preparations, and both count towards the limit (DEF-020). Check `preparedActions` first.
 
 ### sendReply
 
@@ -357,7 +357,7 @@ Example: M7 goes to Lukas Brandt (simulated). The agent cannot choose another re
 
 ## 6. Known limits
 
-- **Unknown filter values are ignored in two places.** `findGaps` ignores an unknown `operatingCompany`, and `inquiries` ignores an unknown `state`. Both return the unfiltered list without a note, so an agent could present it as filtered.
+- **Unknown filter values are ignored in two places.** `findGaps` ignores an unknown `operatingCompany`, and `inquiries` ignores an unknown `state`. Both return the unfiltered list without a note, so an agent could present it as filtered (DEF-018, DEF-019).
 - **Stored results.** `findGaps`, `supplierReadiness` and `requirementTrace` show the state of the last check. `origin` gives its time.
 - **Data in memory.** A restart or **Reset demo data** restores the seed data and removes prepared actions, except Ben's seeded one.
 - **Demo sign-in.** One API key per demo user stands in for the target solution, where each person signs in with OAuth.

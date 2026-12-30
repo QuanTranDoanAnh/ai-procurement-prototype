@@ -25,6 +25,9 @@ To add a defect, append a row. Put steps to reproduce and what was tried in a se
 | DEF-015 | Panel "Prepared Actions from the Agent Channel": where the page can scroll when it first renders (German desktop, both tablet shots), the white page header ends 12 px short of the right edge and leaves a grey strip; the title of the DynamicPage keeps `right: 12px` while its scroll container has no scrollbar width in the headless browser | S16 | ui-reviewer (S16, round 1, V4) | deferred | 2026-12-27 |
 | DEF-016 | Screen `open-items-list`: a focus rectangle around the app title "Open Items" in the shell bar (desktop and tablet), and on desktop about 40 % of the viewport empty below the six rows | S10 | ui-reviewer (S17 handover) | deferred | 2026-12-28 |
 | DEF-017 | Screens `assistant-answer` and `assistant-answer-de`, tablet: a grey strip of about 12 px to the right of the white page header, as in DEF-015, outside the screens DEF-015 names | S14 | ui-reviewer (S18 handover) | deferred | 2026-12-28 |
+| DEF-018 | MCP tool `findGaps` ignores an unknown operating company and returns the suppliers of all companies without a note | S14 | Claude Code (MCP tool reference) | open | 2026-12-30 |
+| DEF-019 | MCP tool `inquiries` ignores an unknown message state and returns all e-mails without a note | S14 | Claude Code (MCP tool reference) | open | 2026-12-30 |
+| DEF-020 | MCP tool `requestException` stores a duplicate when called again for the same requirement; five repeats use up the limit of five open actions | S16 | Claude Code (MCP tool reference) | open | 2026-12-30 |
 
 ## DEF-001
 
@@ -245,3 +248,21 @@ S19 result of 28 December 2026 (DEF-017), status stays open for the owner: check
 Status change of 28 December 2026 (DEF-016): deferred by the project owner. Part (a), the focus rectangle on the shell title, was fixed in S19 (accepted-S19). Part (b), the empty space below the six rows on desktop, stays: it follows from the six open items of the seed data, and seed data is not added only to fill the screen.
 
 Status change of 28 December 2026 (DEF-017): deferred by the project owner, as DEF-015. In Chrome at 1024 px width the visible scrollbar takes the 12 px and no strip shows (S19 measurement above); the strip appears only in the headless browser of the UI check, which draws no scrollbar. The app is not changed.
+
+## DEF-018
+
+Steps: `findGaps` with `{"operatingCompany": "zzz"}` and Anna's key. Observed on 30 December 2026: seven suppliers, all of Operating Company A, no note. Expected: `found: 0` with a note, as for an unknown product group. Cause: `findGaps` in `srv/assistant/tools.js` checks only the product group for a missing match. An agent could present the list as filtered.
+
+Not fixed: no slice is in work. Proposal: `docs/control/proposals/MCP-DEFECT-FIXES-S20.md`.
+
+## DEF-019
+
+Steps: `inquiries` with `{"state": "zzz"}` and Anna's key. Observed on 30 December 2026: all seven e-mails, no note. Expected: `found: 0` with a note. Cause: `inquiries` in `srv/assistant/tools.js` leaves out the filter when the state has no match.
+
+Not fixed: no slice is in work. Proposal as for DEF-018.
+
+## DEF-020
+
+Steps: `requestException` with `{"supplier": "Salzach", "requirement": "HSE questionnaire for work on site"}` and Anna's key, six times. Observed on 30 December 2026: five preparations are stored; the sixth call, and `sendReply` for M5 after it, are refused because of the limit of five. Expected: a repeated call replaces the earlier preparation, as `sendReply` and `routeMessage` do. Cause: `prepareExceptionRequest` in `srv/readiness-service.js` inserts without removing the user's earlier preparation of the same requirement.
+
+Not fixed: no slice is in work. Proposal as for DEF-018.
